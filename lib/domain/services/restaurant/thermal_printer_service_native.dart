@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_thermal_printer/flutter_thermal_printer.dart';
 import 'package:flutter_thermal_printer/utils/printer.dart';
 import 'package:flutter_thermal_printer/flutter_thermal_printer_platform_interface.dart';
@@ -85,6 +86,39 @@ class ThermalPrinterService {
     } catch (e, s) {
       debugPrint('[USB] printData FAILED: $e\n$s');
       rethrow;
+    }
+  }
+
+  static const _classicBt = MethodChannel('billberry/classic_bt');
+
+  /// Classic Bluetooth (SPP) print, Android only. Built-in POS printers such as
+  /// "InnerPrinter" are classic-only and have no BLE characteristic for
+  /// [printData] to write to. Returns false when the device is BLE-only or the
+  /// send fails, so the caller can fall back to the BLE path.
+  Future<bool> printViaClassicBluetooth(String address, List<int> bytes) async {
+    if (!Platform.isAndroid) return false;
+    try {
+      final outcome = await _classicBt.invokeMethod<String>('print', {
+        'address': address,
+        'bytes': Uint8List.fromList(bytes),
+      });
+      debugPrint('[BT-SPP] $address → $outcome');
+      return outcome == 'ok';
+    } catch (e) {
+      debugPrint('[BT-SPP] $address → error $e');
+      return false;
+    }
+  }
+
+  /// Address of the paired built-in POS printer ("InnerPrinter"), or null when
+  /// there is none, the platform is not Android, or Bluetooth access is denied.
+  Future<String?> findBuiltInPrinterAddress() async {
+    if (!Platform.isAndroid) return null;
+    try {
+      return await _classicBt.invokeMethod<String>('findBuiltInPrinter');
+    } catch (e) {
+      debugPrint('[BT-SPP] findBuiltInPrinter → error $e');
+      return null;
     }
   }
 

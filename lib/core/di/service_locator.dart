@@ -224,6 +224,7 @@ Future<void> setupServiceLocator() async {
   // Without this, printKOT() would find null defaults and fall through to PDF.
   // Async side-effect, so it runs after every common registration above.
   await locator<PrinterStore>().loadSavedPrinters();
+  unawaited(locator<PrinterStore>().autoSetupBuiltInPrinter());
 
   // Register business-specific dependencies based on mode
   // If mode is not set yet (during setup), we'll register them later

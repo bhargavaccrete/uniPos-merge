@@ -36,6 +36,11 @@ class ThermalPrinterService {
 
   Future<bool> isUsbPresent(DiscoveredPrinter device) async => false;
 
+  Future<bool> printViaClassicBluetooth(String address, List<int> bytes) async =>
+      false;
+
+  Future<String?> findBuiltInPrinterAddress() async => null;
+
   /// WiFi printing via raw TCP socket — not available on web.
   Future<bool> sendViaWifi(List<int> bytes, String ip, int port) async {
     return false;
