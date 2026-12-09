@@ -34,6 +34,8 @@ class AppSettings {
     // When ON, paying a dine-in table instantly serves + completes it (settle →
     // past COMPLETED). OFF (default) = current settle-then-serve behavior.
     "Auto Serve Dine In On Payment": false,
+    // Show the live cart on a customer-facing second screen (dual-screen POS).
+    "Customer Display": false,
 
     // Staff & Shifts
     "Shift Handover": true, // Enable 2-step cash handover between staff shifts
@@ -229,6 +231,8 @@ class AppSettings {
   static bool get generateKOT => values["Generate KOT"] ?? false;
   static bool get autoServeDineInOnPayment =>
       values["Auto Serve Dine In On Payment"] ?? false;
+  static bool get customerDisplayEnabled =>
+      values["Customer Display"] ?? false;
   static bool get menuGridView => values["Menu Grid View"] ?? false;
   static bool get keepCategoriesOpen =>
       values["Keep Categories Open"] ?? false;

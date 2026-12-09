@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:billberrylite/domain/services/restaurant/customer_display_service.dart';
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:billberrylite/core/config/tax_label_rule.dart';
@@ -260,6 +261,18 @@ class _CustomerdetailsState extends State<Customerdetails> {
       calculations = buildCalc(pointsDiscount.toDouble());
     }
     final double netPayable = calculations.grandTotal;
+    final upiEntries = _paymentEntries.where((e) => e.method == 'upi');
+    CustomerDisplayService.instance.showOrder(
+      items: widget.cartitems ?? widget.existingModel?.items ?? [],
+      calc: calculations,
+      // Split payment: the UPI part; single UPI entry with no amount yet: total.
+      upiAmount: upiEntries.isEmpty
+          ? null
+          : (() {
+              final sum = upiEntries.fold<double>(0, (t, e) => t + e.amount);
+              return sum > 0 ? sum : netPayable;
+            })(),
+    );
     // Balance-due: if this order was already partly settled (e.g. items added
     // after a prior payment), collect ONLY the outstanding balance — never the
     // full bill again. alreadyPaid = 0 for a fresh order.
@@ -1433,6 +1446,8 @@ class _CustomerdetailsState extends State<Customerdetails> {
             await tableStore.updateTableStatus(widget.tableid!, 'Available');
           }
           NotificationService.instance.showSuccess('Order served & completed');
+          CustomerDisplayService.instance.showPaid(
+              settledInFull ? calculations.grandTotal : _totalPaid);
           await _showOrderSuccessDialog(completedOrder, calculations,
               billNumber: completedBillNumber, pointsUsed: pointsUsed);
           return;
@@ -1458,6 +1473,8 @@ class _CustomerdetailsState extends State<Customerdetails> {
         }
 
         // Show success + print dialog (same as completed orders)
+        CustomerDisplayService.instance.showPaid(
+            settledInFull ? calculations.grandTotal : _totalPaid);
         await _showOrderSuccessDialog(orderWithBill, calculations, billNumber: billNumber, pointsUsed: pointsUsed);
         return;
       }
@@ -1486,6 +1503,8 @@ class _CustomerdetailsState extends State<Customerdetails> {
       );
 
       // Show success dialog with print option
+      CustomerDisplayService.instance.showPaid(
+          settledInFull ? calculations.grandTotal : _totalPaid);
       await _showOrderSuccessDialog(completedOrder, calculations, billNumber: billNumber, pointsUsed: pointsUsed);
     } catch (e) {
       NotificationService.instance.showError(
@@ -1686,6 +1705,7 @@ class _CustomerdetailsState extends State<Customerdetails> {
         );
 
         // Show success dialog with bill number for printing
+        CustomerDisplayService.instance.showPaid(calculations.grandTotal);
         await _showOrderSuccessDialogWithBillNumber(pastOrder, calculations, billNumber, pointsUsed: pointsUsed);
       } catch (e) {
         NotificationService.instance.showError(

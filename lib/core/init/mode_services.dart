@@ -8,6 +8,7 @@ import 'package:billberrylite/domain/services/common/firebase_messaging_service.
 import 'package:billberrylite/domain/services/common/local_notification_service.dart';
 import 'package:billberrylite/domain/services/common/notification_sync.dart';
 import 'package:billberrylite/core/di/service_locator.dart';
+import 'package:billberrylite/domain/services/restaurant/customer_display_service.dart';
 import 'package:billberrylite/server/server.dart';
 import 'package:billberrylite/util/common/currency_helper.dart';
 import 'package:billberrylite/util/common/decimal_settings.dart';
@@ -137,6 +138,10 @@ class ModeServices {
       steps.initRestaurantLifecycle(); // pause/resume handling for auto-logout
       debugPrint('   ✅ Restaurant settings loaded');
       steps.startLanServer();
+      // Customer-facing second screen: no-op unless the device has one and
+      // the setting is ON. Never blocks startup.
+      unawaited(CustomerDisplayService.instance.sync().catchError(
+          (Object e) => debugPrint('   ⚠️  Customer display failed: $e')));
     } else {
       // WF-3: the session file too, before the first sale can read the shift.
       await Future.wait([steps.loadRetailSettings(), steps.loadRetailSession()]);

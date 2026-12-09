@@ -17,9 +17,13 @@ import java.util.concurrent.Executors
 class MainActivity : FlutterActivity() {
     private val classicBtExecutor = Executors.newSingleThreadExecutor()
     private val mainHandler = Handler(Looper.getMainLooper())
+    private var customerDisplay: CustomerDisplayController? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        customerDisplay?.dispose()
+        customerDisplay =
+            CustomerDisplayController(this, flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CLASSIC_BT_CHANNEL)
             .setMethodCallHandler { call, result ->
                 if (call.method == "findBuiltInPrinter") {
@@ -131,6 +135,8 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onDestroy() {
+        customerDisplay?.dispose()
+        customerDisplay = null
         classicBtExecutor.shutdown()
         super.onDestroy()
     }

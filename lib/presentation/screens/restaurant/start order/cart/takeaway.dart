@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:billberrylite/domain/services/restaurant/customer_display_service.dart';
 import 'package:flutter/services.dart';
 
 import 'package:google_fonts/google_fonts.dart';
@@ -1528,6 +1529,7 @@ class _TakeawayState extends State<Takeaway> {
 
   @override
   void dispose() {
+    CustomerDisplayService.instance.releaseOrder();
     nameController.dispose();
     mobileController.dispose();
     emailController.dispose();
@@ -1544,6 +1546,7 @@ class _TakeawayState extends State<Takeaway> {
   @override
   void initState() {
     super.initState();
+    CustomerDisplayService.instance.beginOrder();
     _paymentMethodStore = locator<PaymentMethodStore>();
     if (_paymentMethodStore.paymentMethods.isEmpty) {
       _paymentMethodStore.init();
@@ -1994,6 +1997,14 @@ class _TakeawayState extends State<Takeaway> {
             isDeliveryOrder: widget.isdelivery,
             isTaxInclusive: AppSettings.isTaxInclusive,
           );
+    CustomerDisplayService.instance.showOrder(
+      items: plainItems,
+      calc: calculations,
+      baseItems: [
+        for (final w in widget.cartItems)
+          if (w.isActive) w.item,
+      ],
+    );
 
     final height = MediaQuery.of(context).size.height;
     final width = MediaQuery.of(context).size.width;
@@ -3419,6 +3430,8 @@ class _TakeawayState extends State<Takeaway> {
     await restaurantCartStore.clearCart();
 
     // 5. Show success notification and print dialog
+    CustomerDisplayService.instance.showPaid(calculations.grandTotal);
+
     if (mounted) {
       NotificationService.instance.showSuccess('Quick Settle Successful');
       await _showOrderSuccessDialogWithBillNumber(
