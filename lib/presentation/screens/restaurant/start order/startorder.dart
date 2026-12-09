@@ -1,3 +1,4 @@
+import 'package:billberrylite/domain/services/restaurant/customer_display_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -134,6 +135,7 @@ class _StartorderState extends State<Startorder>
   void initState() {
     super.initState();
     _open.add(this);
+    CustomerDisplayService.instance.posScreenOpened();
     tabController = TabController(length: _tabCount, vsync: this);
 
     // Initialize state based on what was passed to the widget
@@ -191,6 +193,7 @@ class _StartorderState extends State<Startorder>
   @override
   void dispose() {
     _open.remove(this);
+    CustomerDisplayService.instance.posScreenClosed();
     tabController.dispose();
     super.dispose();
   }

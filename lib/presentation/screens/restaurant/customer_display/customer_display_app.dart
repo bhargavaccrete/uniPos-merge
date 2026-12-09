@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -17,7 +18,6 @@ void runCustomerDisplay() {
 class _Palette {
   static const Color page = Color(0xFFF6F8FC);
   static const Color primary = AppColors.primary;
-  static const Color primarySoft = Color(0xFFDFE9FB);
   static const Color card = Color(0xFFFFFFFF);
   static const Color text = AppColors.textPrimary;
   static const Color textSoft = AppColors.textSecondary;
@@ -52,8 +52,9 @@ class _CustomerDisplayScreen extends StatefulWidget {
 class _CustomerDisplayScreenState extends State<_CustomerDisplayScreen> {
   static const _channel = MethodChannel('billberry/customer_display/content');
 
-  CustomerDisplaySnapshot _snapshot =
-      const CustomerDisplaySnapshot(mode: CustomerDisplayMode.idle);
+  CustomerDisplaySnapshot _snapshot = const CustomerDisplaySnapshot(
+    mode: CustomerDisplayMode.idle,
+  );
   Uint8List? _logo;
   String _storeName = '';
 
@@ -79,43 +80,48 @@ class _CustomerDisplayScreenState extends State<_CustomerDisplayScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: LayoutBuilder(builder: (context, c) {
-        // One scale for the whole fixed-size customer screen.
-        final unit = c.maxHeight / 28;
-        final Widget body;
-        switch (_snapshot.mode) {
-          case CustomerDisplayMode.idle:
-            body = _IdleView(snapshot: _snapshot, unit: unit);
-          case CustomerDisplayMode.cart:
-            body = _CartView(snapshot: _snapshot, unit: unit);
-          case CustomerDisplayMode.paid:
-            body = _PaidView(snapshot: _snapshot, unit: unit);
-        }
-        return Column(
-          children: [
-            // Brand bar stays put on every screen.
-            _BrandBar(logo: _logo, storeName: _storeName, unit: unit),
-            Expanded(
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 450),
-                switchInCurve: Curves.easeOutCubic,
-                switchOutCurve: Curves.easeInCubic,
-                transitionBuilder: (child, anim) => FadeTransition(
-                  opacity: anim,
-                  child: SlideTransition(
-                    position: Tween<Offset>(
-                      begin: const Offset(0, 0.03),
-                      end: Offset.zero,
-                    ).animate(anim),
-                    child: child,
+      body: LayoutBuilder(
+        builder: (context, c) {
+          // One scale for the whole fixed-size customer screen.
+          final unit = c.maxHeight / 28;
+          final Widget body;
+          switch (_snapshot.mode) {
+            case CustomerDisplayMode.idle:
+              body = _IdleView(snapshot: _snapshot, unit: unit);
+            case CustomerDisplayMode.cart:
+              body = _CartView(snapshot: _snapshot, unit: unit);
+            case CustomerDisplayMode.paid:
+              body = _PaidView(snapshot: _snapshot, unit: unit);
+          }
+          return Column(
+            children: [
+              // Brand bar stays put on every screen.
+              _BrandBar(logo: _logo, storeName: _storeName, unit: unit),
+              Expanded(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 450),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  transitionBuilder: (child, anim) => FadeTransition(
+                    opacity: anim,
+                    child: SlideTransition(
+                      position: Tween<Offset>(
+                        begin: const Offset(0, 0.03),
+                        end: Offset.zero,
+                      ).animate(anim),
+                      child: child,
+                    ),
+                  ),
+                  child: KeyedSubtree(
+                    key: ValueKey(_snapshot.mode),
+                    child: body,
                   ),
                 ),
-                child: KeyedSubtree(key: ValueKey(_snapshot.mode), child: body),
               ),
-            ),
-          ],
-        );
-      }),
+            ],
+          );
+        },
+      ),
     );
   }
 }
@@ -127,8 +133,11 @@ class _BrandBar extends StatelessWidget {
   final String storeName;
   final double unit;
 
-  const _BrandBar(
-      {required this.logo, required this.storeName, required this.unit});
+  const _BrandBar({
+    required this.logo,
+    required this.storeName,
+    required this.unit,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -183,7 +192,7 @@ class _BrandBar extends StatelessWidget {
   }
 }
 
-// ── Idle: floating serving dome + welcome ──────────────────────────────────
+// ── Idle: floating gold serving dome with steam + welcome ─────────────────
 
 class _IdleView extends StatelessWidget {
   final CustomerDisplaySnapshot snapshot;
@@ -193,28 +202,39 @@ class _IdleView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final name = snapshot.storeName.trim();
+    final welcomeStyle = TextStyle(
+      fontSize: unit * 2.2,
+      fontWeight: FontWeight.w800,
+      color: _Palette.text,
+    );
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           _FloatingDome(width: unit * 11),
-          SizedBox(height: unit * 0.8),
-          Text(
-            'Welcome!',
-            style: TextStyle(
-              fontSize: unit * 2.2,
-              fontWeight: FontWeight.w800,
-              color: _Palette.text,
+          SizedBox(height: unit * 0.6),
+          Text.rich(
+            TextSpan(
+              style: welcomeStyle,
+              children: name.isEmpty
+                  ? const [TextSpan(text: 'Welcome!')]
+                  : [
+                      const TextSpan(text: 'Welcome to '),
+                      TextSpan(
+                        text: name,
+                        style: const TextStyle(color: _Palette.primary),
+                      ),
+                      const TextSpan(text: '!'),
+                    ],
             ),
+            textAlign: TextAlign.center,
           ),
           SizedBox(height: unit * 0.3),
           Text(
             'Your order details will appear here',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: unit * 0.95,
-              color: _Palette.textSoft,
-            ),
+            style: TextStyle(fontSize: unit * 0.95, color: _Palette.textSoft),
           ),
         ],
       ),
@@ -222,7 +242,7 @@ class _IdleView extends StatelessWidget {
   }
 }
 
-/// Serving dome (cloche) that bobs gently up and down.
+/// Gold serving dome (cloche) that bobs gently, with steam rising from it.
 class _FloatingDome extends StatefulWidget {
   final double width;
   const _FloatingDome({required this.width});
@@ -232,50 +252,61 @@ class _FloatingDome extends StatefulWidget {
 }
 
 class _FloatingDomeState extends State<_FloatingDome>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
+    with TickerProviderStateMixin {
+  late final AnimationController _bob = AnimationController(
     vsync: this,
     duration: const Duration(seconds: 2),
   )..repeat(reverse: true);
+  late final AnimationController _steam = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 3600),
+  )..repeat();
 
   @override
   void dispose() {
-    _c.dispose();
+    _bob.dispose();
+    _steam.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final w = widget.width;
-    final h = w * 0.6;
     return SizedBox(
       width: w,
-      height: h,
+      height: w * 0.9, // dome block (0.6) + room for steam above
       child: AnimatedBuilder(
-        animation: _c,
-        builder: (_, _) {
-          final t = Curves.easeInOut.transform(_c.value);
-          return CustomPaint(painter: _DomePainter(lift: t));
-        },
+        animation: Listenable.merge([_bob, _steam]),
+        builder: (_, _) => CustomPaint(
+          painter: _DomePainter(
+            lift: Curves.easeInOut.transform(_bob.value),
+            steam: _steam.value,
+          ),
+        ),
       ),
     );
   }
 }
 
 class _DomePainter extends CustomPainter {
-  final double lift; // 0..1
-  _DomePainter({required this.lift});
+  final double lift; // 0..1, dome bob
+  final double steam; // 0..1, loops
+  _DomePainter({required this.lift, required this.steam});
+
+  static const _goldLight = Color(0xFFFFDD85);
+  static const _goldDeep = Color(0xFFE2A21F);
 
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
-    final h = size.height;
+    final h = w * 0.6; // dome block height
+    final top = size.height - h; // steam room above the block
     final dy = -h * 0.06 * lift;
 
     // Shadow shrinks as the dome rises.
     canvas.drawOval(
       Rect.fromCenter(
-        center: Offset(w / 2, h * 0.92),
+        center: Offset(w / 2, top + h * 0.92),
         width: w * (0.70 - 0.08 * lift),
         height: h * 0.10,
       ),
@@ -283,40 +314,84 @@ class _DomePainter extends CustomPainter {
     );
 
     canvas.save();
-    canvas.translate(0, dy);
+    canvas.translate(0, top + dy);
+
+    // Steam: three soft wisps rising from the knob, staggered, fading out.
+    final knob = Offset(w / 2, h * 0.14);
+    for (var i = 0; i < 3; i++) {
+      final p = (steam + i / 3) % 1.0;
+      final x = knob.dx + (i - 1) * w * 0.07;
+      final baseY = knob.dy - h * 0.08 - p * top * 0.75;
+      final len = h * 0.22;
+      final path = Path()..moveTo(x, baseY);
+      for (var k = 1; k <= 12; k++) {
+        final f = k / 12;
+        path.lineTo(
+          x + math.sin(f * math.pi * 2 + p * math.pi * 2 + i) * w * 0.018,
+          baseY - f * len,
+        );
+      }
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = _Palette.textSoft.withValues(
+            alpha: 0.45 * math.sin(math.pi * p),
+          )
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = h * 0.03
+          ..strokeCap = StrokeCap.round,
+      );
+    }
+
     // Tray
     final tray = RRect.fromRectAndRadius(
       Rect.fromLTWH(w * 0.12, h * 0.66, w * 0.76, h * 0.09),
       Radius.circular(h * 0.045),
     );
     canvas.drawRRect(tray, Paint()..color = _Palette.primary);
-    // Dome
+
+    // Gold dome with a soft vertical gradient for depth.
+    final domeRect = Rect.fromLTWH(w * 0.18, h * 0.16, w * 0.64, h * 0.50);
     final dome = Path()
       ..moveTo(w * 0.18, h * 0.66)
-      ..arcToPoint(Offset(w * 0.82, h * 0.66),
-          radius: Radius.elliptical(w * 0.32, h * 0.5));
-    canvas.drawPath(dome, Paint()..color = _Palette.primarySoft);
-    // Highlight
+      ..arcToPoint(
+        Offset(w * 0.82, h * 0.66),
+        radius: Radius.elliptical(w * 0.32, h * 0.5),
+      );
+    canvas.drawPath(
+      dome,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [_goldLight, _goldDeep],
+        ).createShader(domeRect),
+    );
+
+    // Shine
     final highlight = Path()
       ..moveTo(w * 0.27, h * 0.62)
-      ..arcToPoint(Offset(w * 0.45, h * 0.30),
-          radius: Radius.elliptical(w * 0.25, h * 0.4));
+      ..arcToPoint(
+        Offset(w * 0.45, h * 0.30),
+        radius: Radius.elliptical(w * 0.25, h * 0.4),
+      );
     canvas.drawPath(
       highlight,
       Paint()
-        ..color = Colors.white.withValues(alpha: 0.85)
+        ..color = Colors.white.withValues(alpha: 0.75)
         ..style = PaintingStyle.stroke
         ..strokeWidth = h * 0.035
         ..strokeCap = StrokeCap.round,
     );
+
     // Knob
-    canvas.drawCircle(
-        Offset(w / 2, h * 0.14), h * 0.055, Paint()..color = _Palette.primary);
+    canvas.drawCircle(knob, h * 0.055, Paint()..color = _Palette.primary);
     canvas.restore();
   }
 
   @override
-  bool shouldRepaint(_DomePainter old) => old.lift != lift;
+  bool shouldRepaint(_DomePainter old) =>
+      old.lift != lift || old.steam != steam;
 }
 
 // ── Cart: item list + totals (+ UPI QR at settle) ──────────────────────────
@@ -355,7 +430,9 @@ class _CartView extends StatelessWidget {
                 children: [
                   Padding(
                     padding: EdgeInsets.symmetric(
-                        horizontal: unit * 0.8, vertical: unit * 0.6),
+                      horizontal: unit * 0.8,
+                      vertical: unit * 0.6,
+                    ),
                     child: Text(
                       'Your Order (${lines.length})',
                       style: TextStyle(
@@ -400,7 +477,7 @@ class _CartView extends StatelessWidget {
                             caption: snapshot.upiCaption,
                             unit: unit,
                           )
-                        : const SizedBox.shrink(key: ValueKey('none')),
+                        : _CartArt(key: const ValueKey('art'), unit: unit),
                   ),
                 ),
                 SizedBox(height: unit * 0.6),
@@ -440,13 +517,287 @@ class _Card extends StatelessWidget {
   }
 }
 
+/// Fills the space above the totals: a pulsing order icon and a beating
+/// heart, alternating every few seconds. Neutral, so it suits any business.
+class _CartArt extends StatefulWidget {
+  final double unit;
+  const _CartArt({super.key, required this.unit});
+
+  @override
+  State<_CartArt> createState() => _CartArtState();
+}
+
+class _CartArtState extends State<_CartArt> {
+  static const _swapEvery = Duration(seconds: 8);
+  Timer? _timer;
+  bool _showHeart = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(_swapEvery, (_) {
+      if (mounted) setState(() => _showHeart = !_showHeart);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 600),
+        transitionBuilder: (child, anim) => FadeTransition(
+          opacity: anim,
+          child: ScaleTransition(
+            scale: Tween(begin: 0.92, end: 1.0).animate(anim),
+            child: child,
+          ),
+        ),
+        child: _showHeart
+            ? _HeartArt(key: const ValueKey('heart'), unit: widget.unit)
+            : _PulseArt(key: const ValueKey('pulse'), unit: widget.unit),
+      ),
+    );
+  }
+}
+
+/// Soft rings pulsing out from a blue cart icon.
+class _PulseArt extends StatefulWidget {
+  final double unit;
+  const _PulseArt({super.key, required this.unit});
+
+  @override
+  State<_PulseArt> createState() => _PulseArtState();
+}
+
+class _PulseArtState extends State<_PulseArt>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2400),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final size = widget.unit * 8;
+    final core = size * 0.46;
+    return SizedBox.square(
+      dimension: size,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          AnimatedBuilder(
+            animation: _c,
+            builder: (_, _) => CustomPaint(
+              size: Size.square(size),
+              painter: _RingsPainter(_c.value),
+            ),
+          ),
+          Container(
+            width: core,
+            height: core,
+            decoration: const BoxDecoration(
+              color: _Palette.primary,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.shopping_cart_rounded,
+              color: Colors.white,
+              size: core * 0.5,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RingsPainter extends CustomPainter {
+  final double t; // 0..1, loops
+  _RingsPainter(this.t);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final base = size.width * 0.23;
+    for (var i = 0; i < 3; i++) {
+      final p = (t + i / 3) % 1.0;
+      canvas.drawCircle(
+        c,
+        base * (1 + p * 1.15),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = size.width * 0.018
+          ..color = (i == 2 ? _Palette.gold : _Palette.primary).withValues(
+            alpha: 0.7 * (1 - p),
+          ),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RingsPainter old) => old.t != t;
+}
+
+/// A heart beating gently with gold sparkles and "Made with love".
+class _HeartArt extends StatefulWidget {
+  final double unit;
+  const _HeartArt({super.key, required this.unit});
+
+  @override
+  State<_HeartArt> createState() => _HeartArtState();
+}
+
+class _HeartArtState extends State<_HeartArt>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1200),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  /// Double "lub-dub" beat.
+  static double _beat(double t) {
+    if (t < 0.15) return 1 + 0.12 * (t / 0.15);
+    if (t < 0.30) return 1.12 - 0.14 * ((t - 0.15) / 0.15);
+    if (t < 0.45) return 0.98 + 0.10 * ((t - 0.30) / 0.15);
+    if (t < 0.70) return 1.08 - 0.08 * ((t - 0.45) / 0.25);
+    return 1;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final unit = widget.unit;
+    final size = unit * 8;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox.square(
+          dimension: size,
+          child: AnimatedBuilder(
+            animation: _c,
+            builder: (_, _) => CustomPaint(
+              painter: _HeartPainter(scale: _beat(_c.value), t: _c.value),
+            ),
+          ),
+        ),
+        Text(
+          'Made with love',
+          style: TextStyle(
+            fontSize: unit * 0.85,
+            fontWeight: FontWeight.w600,
+            color: _Palette.textSoft,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _HeartPainter extends CustomPainter {
+  final double scale;
+  final double t; // 0..1 per beat, drives the sparkle twinkle
+  _HeartPainter({required this.scale, required this.t});
+
+  static const _pink = Color(0xFFFF8FA3);
+  static const _red = Color(0xFFE53950);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    // Sparkles, each twinkling on its own phase.
+    const spots = [
+      (0.16, 0.22, 0.09, 0.0),
+      (0.84, 0.16, 0.07, 0.33),
+      (0.86, 0.70, 0.06, 0.66),
+    ];
+    for (final (x, y, r, phase) in spots) {
+      final k = 0.5 + 0.5 * math.sin((t + phase) * 2 * math.pi);
+      _sparkle(
+        canvas,
+        Offset(w * x, h * y),
+        w * r * (0.4 + 0.6 * k),
+        _Palette.gold.withValues(alpha: 0.3 + 0.7 * k),
+      );
+    }
+
+    canvas.save();
+    canvas.translate(w / 2, h * 0.55);
+    canvas.scale(scale);
+    final s = w * 0.36;
+    final heart = Path()
+      ..moveTo(0, s * 0.85)
+      ..cubicTo(-s * 1.2, s * 0.05, -s * 0.95, -s * 0.95, 0, -s * 0.38)
+      ..cubicTo(s * 0.95, -s * 0.95, s * 1.2, s * 0.05, 0, s * 0.85)
+      ..close();
+    canvas.drawPath(
+      heart,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [_pink, _red],
+        ).createShader(Rect.fromLTRB(-s, -s, s, s)),
+    );
+    // Shine
+    canvas.drawArc(
+      Rect.fromCircle(center: Offset(-s * 0.42, -s * 0.28), radius: s * 0.28),
+      math.pi * 1.05,
+      math.pi * 0.5,
+      false,
+      Paint()
+        ..color = Colors.white.withValues(alpha: 0.55)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = s * 0.09
+        ..strokeCap = StrokeCap.round,
+    );
+    canvas.restore();
+  }
+
+  void _sparkle(Canvas canvas, Offset c, double r, Color color) {
+    final path = Path()
+      ..moveTo(c.dx, c.dy - r)
+      ..quadraticBezierTo(c.dx, c.dy, c.dx + r, c.dy)
+      ..quadraticBezierTo(c.dx, c.dy, c.dx, c.dy + r)
+      ..quadraticBezierTo(c.dx, c.dy, c.dx - r, c.dy)
+      ..quadraticBezierTo(c.dx, c.dy, c.dx, c.dy - r)
+      ..close();
+    canvas.drawPath(path, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_HeartPainter old) => old.scale != scale || old.t != t;
+}
+
 class _UpiQrCard extends StatelessWidget {
   final Uint8List qr;
   final String caption;
   final double unit;
 
-  const _UpiQrCard(
-      {super.key, required this.qr, required this.caption, required this.unit});
+  const _UpiQrCard({
+    super.key,
+    required this.qr,
+    required this.caption,
+    required this.unit,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -497,7 +848,9 @@ class _TotalsCard extends StatelessWidget {
         if (rows.isNotEmpty)
           _Card(
             padding: EdgeInsets.symmetric(
-                horizontal: unit * 0.6, vertical: unit * 0.4),
+              horizontal: unit * 0.6,
+              vertical: unit * 0.4,
+            ),
             child: Column(
               children: [
                 for (final t in rows)
@@ -532,7 +885,9 @@ class _TotalsCard extends StatelessWidget {
           Container(
             margin: EdgeInsets.only(top: unit * 0.5),
             padding: EdgeInsets.symmetric(
-                horizontal: unit * 0.8, vertical: unit * 0.6),
+              horizontal: unit * 0.8,
+              vertical: unit * 0.6,
+            ),
             decoration: BoxDecoration(
               color: _Palette.primary,
               borderRadius: BorderRadius.circular(10),
@@ -592,9 +947,13 @@ class _NewLineEntranceState extends State<_NewLineEntrance>
   @override
   Widget build(BuildContext context) {
     final slide = CurvedAnimation(
-        parent: _c, curve: const Interval(0, 0.3, curve: Curves.easeOutCubic));
+      parent: _c,
+      curve: const Interval(0, 0.3, curve: Curves.easeOutCubic),
+    );
     final glow = CurvedAnimation(
-        parent: _c, curve: const Interval(0.3, 1, curve: Curves.easeOut));
+      parent: _c,
+      curve: const Interval(0.3, 1, curve: Curves.easeOut),
+    );
     return AnimatedBuilder(
       animation: _c,
       builder: (_, child) => Opacity(
@@ -626,21 +985,29 @@ class _LineRow extends StatelessWidget {
       color: _Palette.text,
     );
     return Padding(
-      padding:
-          EdgeInsets.symmetric(horizontal: unit * 0.8, vertical: unit * 0.45),
+      padding: EdgeInsets.symmetric(
+        horizontal: unit * 0.8,
+        vertical: unit * 0.45,
+      ),
       child: Row(
         children: [
           SizedBox(
             width: unit * 2.6,
-            child: Text('${line.quantity} ×',
-                style: main.copyWith(color: _Palette.primary)),
+            child: Text(
+              '${line.quantity} ×',
+              style: main.copyWith(color: _Palette.primary),
+            ),
           ),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(line.name,
-                    maxLines: 2, overflow: TextOverflow.ellipsis, style: main),
+                Text(
+                  line.name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: main,
+                ),
                 if (line.detail.isNotEmpty)
                   Text(
                     line.detail,
@@ -691,9 +1058,13 @@ class _PaidViewState extends State<_PaidView>
   Widget build(BuildContext context) {
     final unit = widget.unit;
     final tick = CurvedAnimation(
-        parent: _c, curve: const Interval(0, 0.35, curve: Curves.easeOut));
+      parent: _c,
+      curve: const Interval(0, 0.35, curve: Curves.easeOut),
+    );
     final text = CurvedAnimation(
-        parent: _c, curve: const Interval(0.25, 0.55, curve: Curves.easeOut));
+      parent: _c,
+      curve: const Interval(0.25, 0.55, curve: Curves.easeOut),
+    );
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -782,12 +1153,16 @@ class _TickPainter extends CustomPainter {
     final p3 = Offset(s * 0.72, s * 0.38);
     final path = Path()..moveTo(p1.dx, p1.dy);
     final firstLeg = (tickT / 0.4).clamp(0.0, 1.0);
-    path.lineTo(p1.dx + (p2.dx - p1.dx) * firstLeg,
-        p1.dy + (p2.dy - p1.dy) * firstLeg);
+    path.lineTo(
+      p1.dx + (p2.dx - p1.dx) * firstLeg,
+      p1.dy + (p2.dy - p1.dy) * firstLeg,
+    );
     if (tickT > 0.4) {
       final secondLeg = ((tickT - 0.4) / 0.6).clamp(0.0, 1.0);
-      path.lineTo(p2.dx + (p3.dx - p2.dx) * secondLeg,
-          p2.dy + (p3.dy - p2.dy) * secondLeg);
+      path.lineTo(
+        p2.dx + (p3.dx - p2.dx) * secondLeg,
+        p2.dy + (p3.dy - p2.dy) * secondLeg,
+      );
     }
     canvas.drawPath(path, pen);
   }

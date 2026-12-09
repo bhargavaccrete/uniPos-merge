@@ -1529,7 +1529,9 @@ class _TakeawayState extends State<Takeaway> {
 
   @override
   void dispose() {
-    CustomerDisplayService.instance.releaseOrder();
+    CustomerDisplayService.instance
+      ..releaseOrder()
+      ..posScreenClosed();
     nameController.dispose();
     mobileController.dispose();
     emailController.dispose();
@@ -1546,7 +1548,9 @@ class _TakeawayState extends State<Takeaway> {
   @override
   void initState() {
     super.initState();
-    CustomerDisplayService.instance.beginOrder();
+    CustomerDisplayService.instance
+      ..beginOrder()
+      ..posScreenOpened();
     _paymentMethodStore = locator<PaymentMethodStore>();
     if (_paymentMethodStore.paymentMethods.isEmpty) {
       _paymentMethodStore.init();

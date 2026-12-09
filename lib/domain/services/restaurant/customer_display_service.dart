@@ -48,6 +48,9 @@ class CustomerDisplayService {
   // Set on payment: closing checkout screens rebuild and would re-push the
   // paid order. Cleared by new cart activity or a cart screen opening.
   bool _orderPushBlocked = false;
+  // Open order-taking screens (Start Order, cart, settle). The cart is kept
+  // between visits, so with none open the customer sees the welcome screen.
+  int _posScreens = 0;
   String? _lastSignature;
 
   // UPI "scan to pay" at settle. Config mirrors the printed bill's UPI box.
@@ -200,6 +203,16 @@ class CustomerDisplayService {
     }
   }
 
+  void posScreenOpened() {
+    _posScreens++;
+    _schedule();
+  }
+
+  void posScreenClosed() {
+    if (_posScreens > 0) _posScreens--;
+    _schedule();
+  }
+
   /// A cart screen opened for a new or reopened order.
   void beginOrder() {
     _orderPushBlocked = false;
@@ -254,8 +267,9 @@ class CustomerDisplayService {
 
   void _publish() {
     if (!_active || _paidTimer != null) return;
-    final List<CartItem> items = _orderItems ??
-        [..._baseItems, ...restaurantCartStore.cartItems];
+    final List<CartItem> items = _posScreens == 0
+        ? const []
+        : _orderItems ?? [..._baseItems, ...restaurantCartStore.cartItems];
     if (items.isEmpty) {
       _send(CustomerDisplaySnapshot(
         mode: CustomerDisplayMode.idle,
