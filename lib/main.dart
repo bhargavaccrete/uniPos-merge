@@ -29,10 +29,16 @@ import 'domain/services/restaurant/void_order_commit.dart';
 import 'domain/services/common/local_notification_service.dart';
 import 'package:billberrylite/presentation/screens/retail/login_screen.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
+import 'package:billberrylite/presentation/screens/restaurant/customer_display/customer_display_app.dart';
 final appStore = AppStore();
 
 final GlobalKey<ScaffoldMessengerState> rootScaffoldMessengerKey = GlobalKey<ScaffoldMessengerState>();
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+
+/// Entry point of the customer-facing second screen, started by
+/// CustomerDisplayController.kt in its own engine. Must live in this library.
+@pragma('vm:entry-point')
+void customerDisplayMain() => runCustomerDisplay();
 
 void main() {
   // AND-34: no app logs in release builds. The outer zone also covers the

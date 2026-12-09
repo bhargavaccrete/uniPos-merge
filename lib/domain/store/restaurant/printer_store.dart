@@ -124,6 +124,29 @@ abstract class _PrinterStore with Store {
     }
   }
 
+  /// On a POS terminal with a built-in printer (paired as "InnerPrinter"),
+  /// save it and make it the bill and KOT printer — but only while no printer
+  /// is saved, so it never replaces one the user chose.
+  Future<void> autoSetupBuiltInPrinter() async {
+    if (savedPrinters.isNotEmpty) return;
+    final address = await _thermalService.findBuiltInPrinterAddress();
+    if (address == null || address.isEmpty) return;
+    if (savedPrinters.isNotEmpty) return;
+    final printer = SavedPrinterModel(
+      id: const Uuid().v4(),
+      name: 'Built-in Printer',
+      type: 'bluetooth',
+      address: address,
+      // Landi C20 Pro reports 576 dots (80 mm); width can't be read over BT.
+      paperSize: 80,
+      role: 'both',
+      isDefault: true,
+    );
+    await savePrinter(printer);
+    await setDefaultForRole(printer.id, 'receipt');
+    await setDefaultForRole(printer.id, 'kot');
+  }
+
   @action
   Future<void> savePrinter(SavedPrinterModel printer) async {
     try {
@@ -405,6 +428,11 @@ abstract class _PrinterStore with Store {
   }
 
   Future<bool> _sendViaBluetooth(List<int> bytes, String address) async {
+    // Classic (SPP) first: built-in POS printers like "InnerPrinter" are
+    // classic-only. A BLE-only device or a failed send falls through to BLE.
+    if (await _thermalService.printViaClassicBluetooth(address, bytes)) {
+      return true;
+    }
     try {
       final device = DiscoveredPrinter(address: address, connectionType: 'BLE');
       await _thermalService.printData(device, bytes);

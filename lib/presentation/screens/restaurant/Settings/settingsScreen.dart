@@ -14,6 +14,7 @@ import 'package:billberrylite/util/color.dart';
 import 'package:billberrylite/util/common/app_responsive.dart';
 import 'package:billberrylite/util/restaurant/restaurant_session.dart';
 import 'package:billberrylite/util/restaurant/staticswitch.dart';
+import 'package:billberrylite/domain/services/restaurant/customer_display_service.dart';
 
 /// Restaurant Settings.
 ///
@@ -231,6 +232,7 @@ class _SettingsscreenState extends State<Settingsscreen> {
                     if (_can('settings')) ...[
                       const CurrencySettingTile(),
                       const DecimalPrecisionSettingTile(),
+                      const _CustomerDisplayTile(),
                       SettingsNavTile(
                         title: 'Personalization',
                         subtitle: 'Menu layout, KOT and order display options',
@@ -336,6 +338,49 @@ class _SettingsscreenState extends State<Settingsscreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Live cart on the customer-facing second screen. Hidden on devices
+/// without one, so phones, tablets and desktops never see it.
+class _CustomerDisplayTile extends StatefulWidget {
+  const _CustomerDisplayTile();
+
+  @override
+  State<_CustomerDisplayTile> createState() => _CustomerDisplayTileState();
+}
+
+class _CustomerDisplayTileState extends State<_CustomerDisplayTile> {
+  late final Future<bool> _hasDisplay =
+      CustomerDisplayService.instance.hasDisplay();
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<bool>(
+      future: _hasDisplay,
+      builder: (context, snap) {
+        if (snap.data != true) return const SizedBox.shrink();
+        return ListenableBuilder(
+          listenable: AppSettings.settingsNotifier,
+          builder: (context, _) {
+            final on = AppSettings.customerDisplayEnabled;
+            return SettingsSwitchTile(
+              title: 'Customer Display',
+              subtitle: on
+                  ? 'Second screen shows the live order to the customer'
+                  : 'Show the live order on the customer-facing screen',
+              icon: Icons.connected_tv_rounded,
+              color: AppColors.primary,
+              value: on,
+              onChanged: (v) async {
+                await AppSettings.updateSetting('Customer Display', v);
+                await CustomerDisplayService.instance.sync();
+              },
+            );
+          },
+        );
+      },
     );
   }
 }

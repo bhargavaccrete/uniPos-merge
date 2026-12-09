@@ -11,10 +11,12 @@ class UpiQrHelper {
   const UpiQrHelper._();
 
   /// UPI deep link, e.g. `upi://pay?pa=merchant@okhdfc&pn=My%20Store&cu=INR`.
-  static String buildUpiUri(String upiId, {String? payee}) {
+  /// [amount] (optional) is baked in as `am=` so the payer's app pre-fills it.
+  static String buildUpiUri(String upiId, {String? payee, double? amount}) {
     final params = <String, String>{'pa': upiId.trim(), 'cu': 'INR'};
     final name = payee?.trim();
     if (name != null && name.isNotEmpty) params['pn'] = name;
+    if (amount != null && amount > 0) params['am'] = amount.toStringAsFixed(2);
     final query = params.entries
         .map((e) => '${e.key}=${Uri.encodeComponent(e.value)}')
         .join('&');
@@ -26,12 +28,13 @@ class UpiQrHelper {
   static Future<Uint8List?> generateQrBytes(
     String upiId, {
     String? payee,
+    double? amount,
     double size = 512,
   }) async {
     if (upiId.trim().isEmpty) return null;
 
     final painter = QrPainter(
-      data: buildUpiUri(upiId, payee: payee),
+      data: buildUpiUri(upiId, payee: payee, amount: amount),
       version: QrVersions.auto,
       gapless: true,
       eyeStyle: const QrEyeStyle(

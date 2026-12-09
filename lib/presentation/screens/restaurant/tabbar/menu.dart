@@ -1583,7 +1583,8 @@ class _MenuScreenState extends State<MenuScreen>
       ),
       child: Observer(
         builder: (_) {
-          final items = restaurantCartStore.cartItems.toList();
+          // Newest line first so the item just tapped is always in view.
+          final items = restaurantCartStore.cartItems.reversed.toList();
           return Column(
             children: [
               _buildCartPaneHeader(context, items.length),

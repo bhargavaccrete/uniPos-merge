@@ -11,6 +11,8 @@ import 'dart:ui' as ui;
 class EscPosImage {
   EscPosImage._();
 
+  static const int _bandRows = 128;
+
   /// Encodes [imageBytes] to an ESC/POS `GS v 0` raster, resized to exactly
   /// [targetWidth] printer dots (e.g. 384 @58mm / 576 @80mm for a full receipt,
   /// ~240/360 for just a logo).
@@ -50,13 +52,21 @@ class EscPosImage {
         }
       }
 
-      // GS v 0 — print raster bitmap: m=0 (normal), width in BYTES, height in dots.
-      return <int>[
-        0x1D, 0x76, 0x30, 0x00,
-        bytesPerRow & 0xFF, (bytesPerRow >> 8) & 0xFF,
-        h & 0xFF, (h >> 8) & 0xFF,
-        ...raster,
-      ];
+      // GS v 0 — print raster bitmap: m=0 (normal), width in BYTES, height in
+      // dots. Sent in bands: built-in printers (e.g. Landi C20 Pro) decode one
+      // tall block but print nothing; strips print identically everywhere.
+      final out = <int>[];
+      for (int top = 0; top < h; top += _bandRows) {
+        final rows = (h - top) < _bandRows ? (h - top) : _bandRows;
+        out.addAll([
+          0x1D, 0x76, 0x30, 0x00,
+          bytesPerRow & 0xFF, (bytesPerRow >> 8) & 0xFF,
+          rows & 0xFF, (rows >> 8) & 0xFF,
+        ]);
+        out.addAll(raster.sublist(
+            top * bytesPerRow, (top + rows) * bytesPerRow));
+      }
+      return out;
     } catch (_) {
       return null; // never block printing on a logo conversion failure
     }
