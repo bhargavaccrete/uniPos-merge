@@ -8,7 +8,7 @@ part of 'bundle_component_model.dart';
 
 class BundleComponentModelAdapter extends TypeAdapter<BundleComponentModel> {
   @override
-  final int typeId = 183;
+  final typeId = 183;
 
   @override
   BundleComponentModel read(BinaryReader reader) {
@@ -18,7 +18,7 @@ class BundleComponentModelAdapter extends TypeAdapter<BundleComponentModel> {
     };
     return BundleComponentModel(
       componentVariantId: fields[0] as String,
-      quantity: fields[1] as int,
+      quantity: (fields[1] as num).toInt(),
       note: fields[2] as String?,
     );
   }

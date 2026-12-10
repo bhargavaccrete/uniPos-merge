@@ -8,7 +8,7 @@ part of 'sale_item_model_204.dart';
 
 class SaleItemModelAdapter extends TypeAdapter<SaleItemModel> {
   @override
-  final int typeId = 154;
+  final typeId = 154;
 
   @override
   SaleItemModel read(BinaryReader reader) {
@@ -24,27 +24,27 @@ class SaleItemModelAdapter extends TypeAdapter<SaleItemModel> {
       productName: fields[4] as String?,
       size: fields[5] as String?,
       color: fields[6] as String?,
-      price: fields[7] as double,
-      qty: fields[8] as double,
-      total: fields[9] as double,
-      discountAmount: fields[10] as double?,
-      taxAmount: fields[11] as double?,
+      price: (fields[7] as num).toDouble(),
+      qty: (fields[8] as num).toDouble(),
+      total: (fields[9] as num).toDouble(),
+      discountAmount: (fields[10] as num?)?.toDouble(),
+      taxAmount: (fields[11] as num?)?.toDouble(),
       barcode: fields[12] as String?,
-      gstRate: fields[13] as double?,
-      taxableAmount: fields[14] as double?,
-      gstAmount: fields[15] as double?,
+      gstRate: (fields[13] as num?)?.toDouble(),
+      taxableAmount: (fields[14] as num?)?.toDouble(),
+      gstAmount: (fields[15] as num?)?.toDouble(),
       hsnCode: fields[16] as String?,
-      cgstAmount: fields[17] as double?,
-      sgstAmount: fields[18] as double?,
+      cgstAmount: (fields[17] as num?)?.toDouble(),
+      sgstAmount: (fields[18] as num?)?.toDouble(),
       weight: fields[19] as String?,
       attributes: (fields[20] as Map?)?.cast<String, String>(),
-      costPrice: fields[21] as double?,
-      originalPrice: fields[22] as double?,
+      costPrice: (fields[21] as num?)?.toDouble(),
+      originalPrice: (fields[22] as num?)?.toDouble(),
       overrideReason: fields[23] as String?,
       overrideNote: fields[24] as String?,
       lineDiscountType: fields[25] as String?,
-      lineDiscountValue: fields[26] as double?,
-      lineDiscountAmount: fields[27] as double?,
+      lineDiscountValue: (fields[26] as num?)?.toDouble(),
+      lineDiscountAmount: (fields[27] as num?)?.toDouble(),
       lineDiscountReason: fields[28] as String?,
       lineDiscountNote: fields[29] as String?,
     );

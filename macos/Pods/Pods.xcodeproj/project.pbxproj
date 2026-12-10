@@ -22,37 +22,37 @@
 		03FF65672874530A3E9AE6BAB1764A4A /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9EE00D34B275026D4656C738BED5A001 /* Cocoa.framework */; };
 		0823E24B91057D3B2585737FDFF78D7F /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9EE00D34B275026D4656C738BED5A001 /* Cocoa.framework */; };
 		15B376A6D30085A450E91968B4CD6F2E /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9EE00D34B275026D4656C738BED5A001 /* Cocoa.framework */; };
-		1830170F3450B7A2ACC3DE837A9D6977 /* SystemUUID.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72FD35EB9E06A98C1017AC2AFFC38FC7 /* SystemUUID.swift */; };
+		1830170F3450B7A2ACC3DE837A9D6977 /* SystemUUID.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61273584168E7361A55F1DA34178610A /* SystemUUID.swift */; };
 		209EB6228CC64405A6EC19BD4E8DA0D6 /* flutter_thermal_printer-dummy.m in Sources */ = {isa = PBXBuildFile; fileRef = F4AEE8774E7247258BD5823886FF0F8A /* flutter_thermal_printer-dummy.m */; };
 		2A2E949860B6CCA38A16EE873A0875C4 /* flutter_timezone-dummy.m in Sources */ = {isa = PBXBuildFile; fileRef = B17445FA1113BBEAF4823B275661D0B0 /* flutter_timezone-dummy.m */; };
-		30CEE27FC427149F6BBAE71D3C88528B /* DeviceInfoPlusMacosPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD669BFF44ADD7FBA6C5DE595023C9DD /* DeviceInfoPlusMacosPlugin.swift */; };
-		312D410A7BCC4A327901075DD8A6006A /* Converters.m in Sources */ = {isa = PBXBuildFile; fileRef = 6D51156DD75FE46B31C60921F9AF1905 /* Converters.m */; };
-		34261360D1559DD299DE721BF36A914F /* PrintJob.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BF91D0E74869DEAB59AB038FA9DF60D /* PrintJob.swift */; };
-		36C924F7399E2D47F2BB5685C3202CC1 /* FlutterTimezonePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = B06B83D7DF231D9A29786BAC8CD3EB62 /* FlutterTimezonePlugin.swift */; };
+		30CEE27FC427149F6BBAE71D3C88528B /* DeviceInfoPlusMacosPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCD8E97B9E39E36BED42B67FF42C7BB2 /* DeviceInfoPlusMacosPlugin.swift */; };
+		312D410A7BCC4A327901075DD8A6006A /* Converters.m in Sources */ = {isa = PBXBuildFile; fileRef = 3C144886ED0506C27E8ACE2A0D6FE1D9 /* Converters.m */; };
+		34261360D1559DD299DE721BF36A914F /* PrintJob.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78096B720AF2C97DB7BE95654F63EB70 /* PrintJob.swift */; };
+		36C924F7399E2D47F2BB5685C3202CC1 /* FlutterTimezonePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DCF1147D669766F693ADF17B316598E /* FlutterTimezonePlugin.swift */; };
 		5D73BAF281EE38FF0A0B1827454F53E2 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9EE00D34B275026D4656C738BED5A001 /* Cocoa.framework */; };
-		5F7D1F86AA9B3531FE332E708A9569B8 /* PrintingPlugin.m in Sources */ = {isa = PBXBuildFile; fileRef = 3E6AE86B6DF2C59551E0F9114EEB6888 /* PrintingPlugin.m */; };
+		5F7D1F86AA9B3531FE332E708A9569B8 /* PrintingPlugin.m in Sources */ = {isa = PBXBuildFile; fileRef = 380555F95504593122D255825DCF7484 /* PrintingPlugin.m */; };
 		603AED8C251F177395F8797A9395D2A4 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9EE00D34B275026D4656C738BED5A001 /* Cocoa.framework */; };
 		604FE0471D673073214CBCA1D5CDFAAD /* flutter_thermal_printer-umbrella.h in Headers */ = {isa = PBXBuildFile; fileRef = 4B95E167478F4C59090C0D1FBB29EAFA /* flutter_thermal_printer-umbrella.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		700445354C23424BF7E10F9490A982EE /* Pods-Runner-umbrella.h in Headers */ = {isa = PBXBuildFile; fileRef = 499E3722E8DACDC2AAA6C15AD1796520 /* Pods-Runner-umbrella.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		83D6F988B4129EC6807A6B97F6AC1DEB /* flutter_local_notifications-umbrella.h in Headers */ = {isa = PBXBuildFile; fileRef = 44A4B65BEB77C3D027DB6C4AD7DD2B68 /* flutter_local_notifications-umbrella.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		898B44923247641AB0A8520DAB74ACEE /* flutter_timezone-umbrella.h in Headers */ = {isa = PBXBuildFile; fileRef = EB197B7B313F401988F30B817EE0E092 /* flutter_timezone-umbrella.h */; settings = {ATTRIBUTES = (Public, ); }; };
-		8B5E6EFBC2FE849427A0E1017FD6AFE1 /* CwlSysctl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 485EC8E26B546A263A1A468CCC8B729A /* CwlSysctl.swift */; };
+		8B5E6EFBC2FE849427A0E1017FD6AFE1 /* CwlSysctl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 025EA7923B8238D4A900184E0349A563 /* CwlSysctl.swift */; };
 		A0903012A5840F23F747B2E4B619CE76 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9EE00D34B275026D4656C738BED5A001 /* Cocoa.framework */; };
 		A216ED8CEEF39A2E545876C7165EF238 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9EE00D34B275026D4656C738BED5A001 /* Cocoa.framework */; };
-		A3044B4CC2B62C0E85CE87B221F26323 /* PrintingPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37F95F36AA0F203070B0F2CACE6F8E4B /* PrintingPlugin.swift */; };
+		A3044B4CC2B62C0E85CE87B221F26323 /* PrintingPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A65BECAE8F1F9C8BD38923596DA57DB8 /* PrintingPlugin.swift */; };
 		B2B1CCFF7560DCE4432A0645890F36C4 /* flutter_local_notifications-dummy.m in Sources */ = {isa = PBXBuildFile; fileRef = 879EF0E80B5B39584BED7EDA17E67726 /* flutter_local_notifications-dummy.m */; };
 		B375EA128E6579366091BAA390BBDD34 /* Pods-RunnerTests-dummy.m in Sources */ = {isa = PBXBuildFile; fileRef = 4D3DB54C128E3D88C0C9C7DDEA475ED7 /* Pods-RunnerTests-dummy.m */; };
 		BBAE147D8DC7AC93180E94D3FF199858 /* printing-umbrella.h in Headers */ = {isa = PBXBuildFile; fileRef = 2F116263E9EF969D3A630833456B21D2 /* printing-umbrella.h */; settings = {ATTRIBUTES = (Public, ); }; };
-		BFDA68C96FB81BF81A9C366FB6C7BCB0 /* Converters.h in Headers */ = {isa = PBXBuildFile; fileRef = 90D37924CFD857887BB279E298ED4293 /* Converters.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		BFDA68C96FB81BF81A9C366FB6C7BCB0 /* Converters.h in Headers */ = {isa = PBXBuildFile; fileRef = 93F16B2BE78A9F2FF07154F7FB60004E /* Converters.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		D477D70FC4A3FB3D12DD641EAD8E48B3 /* flutter_local_notifications-flutter_local_notifications_privacy in Resources */ = {isa = PBXBuildFile; fileRef = 513486288D9850EF657161C39358ED93 /* flutter_local_notifications-flutter_local_notifications_privacy */; };
-		D66BB20E3E26310E27C3235B4D9DC9F6 /* usb_watcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63D6B8C902FD7846CEA8D0A63ABB1629 /* usb_watcher.swift */; };
+		D66BB20E3E26310E27C3235B4D9DC9F6 /* usb_watcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06AED796A49B6672932147DE28524C31 /* usb_watcher.swift */; };
 		D94A13483BEB79BB0BDEE9FE8119CC9D /* printing-dummy.m in Sources */ = {isa = PBXBuildFile; fileRef = 04D5CC62450037BF2A6F5B8A502A0D0A /* printing-dummy.m */; };
-		DA16A2ABB2BBBA1FDB8703923A9A4C02 /* FlutterThermalPrinterPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49D7D4D4882943A78B7E650726C0A7CF /* FlutterThermalPrinterPlugin.swift */; };
+		DA16A2ABB2BBBA1FDB8703923A9A4C02 /* FlutterThermalPrinterPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 119A85DD88239EFC2DA2F109424FD1F0 /* FlutterThermalPrinterPlugin.swift */; };
 		E77B9E6DFC1890406C9FC1C3092A31E5 /* device_info_plus-dummy.m in Sources */ = {isa = PBXBuildFile; fileRef = 6444608FFEE227F043EAB3E82837BB47 /* device_info_plus-dummy.m */; };
-		EAE75222650A5CCDABB0DED1EC5717F2 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 3534C0FE3328BF7A8801939952EE9035 /* PrivacyInfo.xcprivacy */; };
+		EAE75222650A5CCDABB0DED1EC5717F2 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A5EC1B543FE89477135DCEF2CF4CCE73 /* PrivacyInfo.xcprivacy */; };
 		EB2DC96CDCF638AB89007D2DB0F3119A /* Pods-RunnerTests-umbrella.h in Headers */ = {isa = PBXBuildFile; fileRef = 9E9B12BCE5540D02A80250C3EC16D399 /* Pods-RunnerTests-umbrella.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		ED1A766B9041D74D0F3230368E5B7DF8 /* Pods-Runner-dummy.m in Sources */ = {isa = PBXBuildFile; fileRef = E794494AB90477BA94C681E994ADF341 /* Pods-Runner-dummy.m */; };
-		EE11FBD0101E3BDD2B3F03B739B98A83 /* FlutterLocalNotificationsPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F2AEC10144377554BC00826DD291329 /* FlutterLocalNotificationsPlugin.swift */; };
+		EE11FBD0101E3BDD2B3F03B739B98A83 /* FlutterLocalNotificationsPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2CDFB1C57A4A62FEE966C628286C336 /* FlutterLocalNotificationsPlugin.swift */; };
 		FB09F1EFF31B945D7FDAE958F16A4A75 /* device_info_plus-umbrella.h in Headers */ = {isa = PBXBuildFile; fileRef = C62C38F19DAFEC09868FEB18BB216425 /* device_info_plus-umbrella.h */; settings = {ATTRIBUTES = (Public, ); }; };
 /* End PBXBuildFile section */
 
@@ -151,12 +151,14 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		025EA7923B8238D4A900184E0349A563 /* CwlSysctl.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = CwlSysctl.swift; path = "../../../../../../../../../../../../.pub-cache/hosted/pub.dev/device_info_plus-10.1.2/macos/Classes/CwlSysctl.swift"; sourceTree = "<group>"; };
 		02A736E1BDACFC0A6CAE810130768C55 /* device_info_plus */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; name = device_info_plus; path = device_info_plus.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		03E8AD2E8B75443E12D3D3BD12A9900E /* Pods-RunnerTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = "Pods-RunnerTests.debug.xcconfig"; sourceTree = "<group>"; };
 		04D5CC62450037BF2A6F5B8A502A0D0A /* printing-dummy.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = "printing-dummy.m"; sourceTree = "<group>"; };
+		06AED796A49B6672932147DE28524C31 /* usb_watcher.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = usb_watcher.swift; path = "../../../../../../../../../../../../.pub-cache/hosted/pub.dev/flutter_thermal_printer-1.2.1+1/macos/Classes/usb_watcher.swift"; sourceTree = "<group>"; };
 		0AFB643DA4919253F749E2836A5AAFDC /* Pods-Runner-Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = "Pods-Runner-Info.plist"; sourceTree = "<group>"; };
-		0F2AEC10144377554BC00826DD291329 /* FlutterLocalNotificationsPlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = FlutterLocalNotificationsPlugin.swift; path = "../../../../../../../../../../../../.pub-cache/hosted/pub.dev/flutter_local_notifications-17.2.4/macos/Classes/FlutterLocalNotificationsPlugin.swift"; sourceTree = "<group>"; };
 		1119382E808A49C2E69F4472782343D6 /* flutter_timezone-prefix.pch */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "flutter_timezone-prefix.pch"; sourceTree = "<group>"; };
+		119A85DD88239EFC2DA2F109424FD1F0 /* FlutterThermalPrinterPlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = FlutterThermalPrinterPlugin.swift; path = "../../../../../../../../../../../../.pub-cache/hosted/pub.dev/flutter_thermal_printer-1.2.1+1/macos/Classes/FlutterThermalPrinterPlugin.swift"; sourceTree = "<group>"; };
 		11AA7018F95317D959D9D2E76CBB2377 /* Pods-RunnerTests-acknowledgements.markdown */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text; path = "Pods-RunnerTests-acknowledgements.markdown"; sourceTree = "<group>"; };
 		12DB6C1356D4EC320A1F09FC91CDA45D /* flutter_timezone-Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = "flutter_timezone-Info.plist"; sourceTree = "<group>"; };
 		14BCB62DDBB5B8DD119E816FCA88B405 /* flutter_timezone */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; name = flutter_timezone; path = flutter_timezone.framework; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -168,13 +170,10 @@
 		2F116263E9EF969D3A630833456B21D2 /* printing-umbrella.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "printing-umbrella.h"; sourceTree = "<group>"; };
 		3140E783F8EAD2C28A27AAD5B8E6B0FC /* flutter_thermal_printer-Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = "flutter_thermal_printer-Info.plist"; sourceTree = "<group>"; };
 		352EEBB54978BE84A351DA681F08F8C7 /* printing.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = printing.release.xcconfig; sourceTree = "<group>"; };
-		3534C0FE3328BF7A8801939952EE9035 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; name = PrivacyInfo.xcprivacy; path = "../../../../../../../../../../../../.pub-cache/hosted/pub.dev/flutter_local_notifications-17.2.4/macos/Resources/PrivacyInfo.xcprivacy"; sourceTree = "<group>"; };
-		37F95F36AA0F203070B0F2CACE6F8E4B /* PrintingPlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = PrintingPlugin.swift; path = "../../../../../../../../../../../../.pub-cache/hosted/pub.dev/printing-5.14.3/macos/Classes/PrintingPlugin.swift"; sourceTree = "<group>"; };
-		3E6AE86B6DF2C59551E0F9114EEB6888 /* PrintingPlugin.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; name = PrintingPlugin.m; path = "../../../../../../../../../../../../.pub-cache/hosted/pub.dev/printing-5.14.3/macos/Classes/PrintingPlugin.m"; sourceTree = "<group>"; };
+		380555F95504593122D255825DCF7484 /* PrintingPlugin.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; name = PrintingPlugin.m; path = "../../../../../../../../../../../../.pub-cache/hosted/pub.dev/printing-5.14.3/macos/Classes/PrintingPlugin.m"; sourceTree = "<group>"; };
+		3C144886ED0506C27E8ACE2A0D6FE1D9 /* Converters.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; name = Converters.m; path = "../../../../../../../../../../../../.pub-cache/hosted/pub.dev/flutter_local_notifications-17.2.4/macos/Classes/Converters.m"; sourceTree = "<group>"; };
 		44A4B65BEB77C3D027DB6C4AD7DD2B68 /* flutter_local_notifications-umbrella.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "flutter_local_notifications-umbrella.h"; sourceTree = "<group>"; };
-		485EC8E26B546A263A1A468CCC8B729A /* CwlSysctl.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = CwlSysctl.swift; path = "../../../../../../../../../../../../.pub-cache/hosted/pub.dev/device_info_plus-10.1.2/macos/Classes/CwlSysctl.swift"; sourceTree = "<group>"; };
 		499E3722E8DACDC2AAA6C15AD1796520 /* Pods-Runner-umbrella.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "Pods-Runner-umbrella.h"; sourceTree = "<group>"; };
-		49D7D4D4882943A78B7E650726C0A7CF /* FlutterThermalPrinterPlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = FlutterThermalPrinterPlugin.swift; path = "../../../../../../../../../../../../.pub-cache/hosted/pub.dev/flutter_thermal_printer-1.2.1+1/macos/Classes/FlutterThermalPrinterPlugin.swift"; sourceTree = "<group>"; };
 		4AEAA6EE3802D7F68104E1D4C1BFB38D /* device_info_plus.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = device_info_plus.release.xcconfig; sourceTree = "<group>"; };
 		4B0357EF2F7D9B083BBA9FDBFDF13013 /* flutter_timezone.modulemap */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.module; path = flutter_timezone.modulemap; sourceTree = "<group>"; };
 		4B95E167478F4C59090C0D1FBB29EAFA /* flutter_thermal_printer-umbrella.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "flutter_thermal_printer-umbrella.h"; sourceTree = "<group>"; };
@@ -182,33 +181,34 @@
 		4D3DB54C128E3D88C0C9C7DDEA475ED7 /* Pods-RunnerTests-dummy.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = "Pods-RunnerTests-dummy.m"; sourceTree = "<group>"; };
 		513486288D9850EF657161C39358ED93 /* flutter_local_notifications-flutter_local_notifications_privacy */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; name = "flutter_local_notifications-flutter_local_notifications_privacy"; path = flutter_local_notifications_privacy.bundle; sourceTree = BUILT_PRODUCTS_DIR; };
 		5666D6E79E942B3A94272FFFC4F52E0E /* printing.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = printing.debug.xcconfig; sourceTree = "<group>"; };
-		5BF91D0E74869DEAB59AB038FA9DF60D /* PrintJob.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = PrintJob.swift; path = "../../../../../../../../../../../../.pub-cache/hosted/pub.dev/printing-5.14.3/macos/Classes/PrintJob.swift"; sourceTree = "<group>"; };
 		5F0D2D470A1B80CB6885DF5EC4F80C51 /* device_info_plus.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = device_info_plus.debug.xcconfig; sourceTree = "<group>"; };
 		5F25CAB97A7DF83C205ACBDD394E343F /* flutter_thermal_printer.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = flutter_thermal_printer.debug.xcconfig; sourceTree = "<group>"; };
 		6096607AEA5F01F219BEA003C6122ABC /* flutter_thermal_printer.modulemap */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.module; path = flutter_thermal_printer.modulemap; sourceTree = "<group>"; };
-		63D6B8C902FD7846CEA8D0A63ABB1629 /* usb_watcher.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = usb_watcher.swift; path = "../../../../../../../../../../../../.pub-cache/hosted/pub.dev/flutter_thermal_printer-1.2.1+1/macos/Classes/usb_watcher.swift"; sourceTree = "<group>"; };
+		61273584168E7361A55F1DA34178610A /* SystemUUID.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SystemUUID.swift; path = "../../../../../../../../../../../../.pub-cache/hosted/pub.dev/device_info_plus-10.1.2/macos/Classes/SystemUUID.swift"; sourceTree = "<group>"; };
 		6444608FFEE227F043EAB3E82837BB47 /* device_info_plus-dummy.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = "device_info_plus-dummy.m"; sourceTree = "<group>"; };
 		669E8F25E1897672BDB80B7EB784DA24 /* Pods-Runner */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; name = "Pods-Runner"; path = Pods_Runner.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		6C3345B1B3CAEDF5B03B1F731FDC492E /* Pods-RunnerTests */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; name = "Pods-RunnerTests"; path = Pods_RunnerTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		6D51156DD75FE46B31C60921F9AF1905 /* Converters.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; name = Converters.m; path = "../../../../../../../../../../../../.pub-cache/hosted/pub.dev/flutter_local_notifications-17.2.4/macos/Classes/Converters.m"; sourceTree = "<group>"; };
 		728A5ED1DD60BAC8C8F382A87B976F84 /* Pods-Runner.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = "Pods-Runner.debug.xcconfig"; sourceTree = "<group>"; };
-		72FD35EB9E06A98C1017AC2AFFC38FC7 /* SystemUUID.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SystemUUID.swift; path = "../../../../../../../../../../../../.pub-cache/hosted/pub.dev/device_info_plus-10.1.2/macos/Classes/SystemUUID.swift"; sourceTree = "<group>"; };
 		773BFCE41424EB8EBB72EF3F6A5FB719 /* Pods-Runner-frameworks.sh */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.script.sh; path = "Pods-Runner-frameworks.sh"; sourceTree = "<group>"; };
+		78096B720AF2C97DB7BE95654F63EB70 /* PrintJob.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = PrintJob.swift; path = "../../../../../../../../../../../../.pub-cache/hosted/pub.dev/printing-5.14.3/macos/Classes/PrintJob.swift"; sourceTree = "<group>"; };
 		78AD63415A02A9D88AAFD7AC661AA3F8 /* flutter_local_notifications-Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = "flutter_local_notifications-Info.plist"; sourceTree = "<group>"; };
 		79F83F4D505FA40C1CD18A8029181D59 /* Pods-RunnerTests-acknowledgements.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = "Pods-RunnerTests-acknowledgements.plist"; sourceTree = "<group>"; };
 		879EF0E80B5B39584BED7EDA17E67726 /* flutter_local_notifications-dummy.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = "flutter_local_notifications-dummy.m"; sourceTree = "<group>"; };
-		90D37924CFD857887BB279E298ED4293 /* Converters.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; name = Converters.h; path = "../../../../../../../../../../../../.pub-cache/hosted/pub.dev/flutter_local_notifications-17.2.4/macos/Classes/Converters.h"; sourceTree = "<group>"; };
+		8DCF1147D669766F693ADF17B316598E /* FlutterTimezonePlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = FlutterTimezonePlugin.swift; path = "../../../../../../../../../../../../.pub-cache/hosted/pub.dev/flutter_timezone-3.0.1/macos/Classes/FlutterTimezonePlugin.swift"; sourceTree = "<group>"; };
 		9252CC660152CCC600A1C22A1FCB82CF /* LICENSE */ = {isa = PBXFileReference; includeInIndex = 1; name = LICENSE; path = "../../../../../../../../../../../.pub-cache/hosted/pub.dev/flutter_thermal_printer-1.2.1+1/LICENSE"; sourceTree = "<group>"; };
 		9267CD5FFC6F1BE2CB5F834513EEBD05 /* printing */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; name = printing; path = printing.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		93F16B2BE78A9F2FF07154F7FB60004E /* Converters.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; name = Converters.h; path = "../../../../../../../../../../../../.pub-cache/hosted/pub.dev/flutter_local_notifications-17.2.4/macos/Classes/Converters.h"; sourceTree = "<group>"; };
 		9D940727FF8FB9C785EB98E56350EF41 /* Podfile */ = {isa = PBXFileReference; explicitFileType = text.script.ruby; includeInIndex = 1; indentWidth = 2; lastKnownFileType = text; name = Podfile; path = ../Podfile; sourceTree = SOURCE_ROOT; tabWidth = 2; xcLanguageSpecificationIdentifier = xcode.lang.ruby; };
 		9E9B12BCE5540D02A80250C3EC16D399 /* Pods-RunnerTests-umbrella.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "Pods-RunnerTests-umbrella.h"; sourceTree = "<group>"; };
 		9EE00D34B275026D4656C738BED5A001 /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.0.sdk/System/Library/Frameworks/Cocoa.framework; sourceTree = DEVELOPER_DIR; };
 		9FFB27BD52F17750B3A23BA29C8174DC /* FlutterMacOS.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = FlutterMacOS.release.xcconfig; sourceTree = "<group>"; };
+		A2CDFB1C57A4A62FEE966C628286C336 /* FlutterLocalNotificationsPlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = FlutterLocalNotificationsPlugin.swift; path = "../../../../../../../../../../../../.pub-cache/hosted/pub.dev/flutter_local_notifications-17.2.4/macos/Classes/FlutterLocalNotificationsPlugin.swift"; sourceTree = "<group>"; };
 		A55DB22641BAF3CD4CB3208434DC41FB /* flutter_thermal_printer-prefix.pch */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "flutter_thermal_printer-prefix.pch"; sourceTree = "<group>"; };
+		A5EC1B543FE89477135DCEF2CF4CCE73 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; name = PrivacyInfo.xcprivacy; path = "../../../../../../../../../../../../.pub-cache/hosted/pub.dev/flutter_local_notifications-17.2.4/macos/Resources/PrivacyInfo.xcprivacy"; sourceTree = "<group>"; };
+		A65BECAE8F1F9C8BD38923596DA57DB8 /* PrintingPlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = PrintingPlugin.swift; path = "../../../../../../../../../../../../.pub-cache/hosted/pub.dev/printing-5.14.3/macos/Classes/PrintingPlugin.swift"; sourceTree = "<group>"; };
 		AA985D7BCCBFDF5F3BE475AF1DD2BF4F /* flutter_local_notifications.modulemap */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.module; path = flutter_local_notifications.modulemap; sourceTree = "<group>"; };
 		AC8FE152530FBDCE460186B326C1A8FB /* Pods-RunnerTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = "Pods-RunnerTests.release.xcconfig"; sourceTree = "<group>"; };
 		B00A5ECAED4CA0C16FF7C65365BC0334 /* Pods-RunnerTests-Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = "Pods-RunnerTests-Info.plist"; sourceTree = "<group>"; };
-		B06B83D7DF231D9A29786BAC8CD3EB62 /* FlutterTimezonePlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = FlutterTimezonePlugin.swift; path = "../../../../../../../../../../../../.pub-cache/hosted/pub.dev/flutter_timezone-3.0.1/macos/Classes/FlutterTimezonePlugin.swift"; sourceTree = "<group>"; };
 		B0BD57AB3672E53828D11C2A3368023A /* Pods-RunnerTests.modulemap */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.module; path = "Pods-RunnerTests.modulemap"; sourceTree = "<group>"; };
 		B17445FA1113BBEAF4823B275661D0B0 /* flutter_timezone-dummy.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = "flutter_timezone-dummy.m"; sourceTree = "<group>"; };
 		B5322DCAD76501576ACE19B32E5B0339 /* LICENSE */ = {isa = PBXFileReference; includeInIndex = 1; name = LICENSE; path = "../../../../../../../../../../../.pub-cache/hosted/pub.dev/device_info_plus-10.1.2/LICENSE"; sourceTree = "<group>"; };
@@ -220,13 +220,13 @@
 		C50FD10CD19FF6999637BA5ECAF1681B /* Pods-Runner.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = "Pods-Runner.profile.xcconfig"; sourceTree = "<group>"; };
 		C62C38F19DAFEC09868FEB18BB216425 /* device_info_plus-umbrella.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "device_info_plus-umbrella.h"; sourceTree = "<group>"; };
 		C9F384C5C56220E88536EC8FB3CFEAAF /* flutter_thermal_printer */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; name = flutter_thermal_printer; path = flutter_thermal_printer.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		CCD8E97B9E39E36BED42B67FF42C7BB2 /* DeviceInfoPlusMacosPlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = DeviceInfoPlusMacosPlugin.swift; path = "../../../../../../../../../../../../.pub-cache/hosted/pub.dev/device_info_plus-10.1.2/macos/Classes/DeviceInfoPlusMacosPlugin.swift"; sourceTree = "<group>"; };
 		CD5BE566F746C24B5E9402A4CADD842F /* printing.modulemap */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.module; path = printing.modulemap; sourceTree = "<group>"; };
 		CE0AB5027650743DCEB50BAFCB91E64B /* FlutterMacOS.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = FlutterMacOS.debug.xcconfig; sourceTree = "<group>"; };
 		D206B1985E6B4120F8F546B74AE15A42 /* printing-Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = "printing-Info.plist"; sourceTree = "<group>"; };
 		D2818DB76C14B8736924E987E37A9823 /* flutter_local_notifications */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; name = flutter_local_notifications; path = flutter_local_notifications.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		D2D5C9FCC8A3461D6A7CFEB33E60FD6E /* LICENSE */ = {isa = PBXFileReference; includeInIndex = 1; name = LICENSE; path = "../../../../../../../../../../../.pub-cache/hosted/pub.dev/flutter_local_notifications-17.2.4/LICENSE"; sourceTree = "<group>"; };
 		D921BB323DC1D9C8C9C974F99E4DFEA4 /* flutter_timezone.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = flutter_timezone.release.xcconfig; sourceTree = "<group>"; };
-		DD669BFF44ADD7FBA6C5DE595023C9DD /* DeviceInfoPlusMacosPlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = DeviceInfoPlusMacosPlugin.swift; path = "../../../../../../../../../../../../.pub-cache/hosted/pub.dev/device_info_plus-10.1.2/macos/Classes/DeviceInfoPlusMacosPlugin.swift"; sourceTree = "<group>"; };
 		E039E7B08D6367FB6908ACB5EC5ED055 /* printing.podspec */ = {isa = PBXFileReference; explicitFileType = text.script.ruby; includeInIndex = 1; indentWidth = 2; lastKnownFileType = text; name = printing.podspec; path = "../../../../../../../../../../../.pub-cache/hosted/pub.dev/printing-5.14.3/macos/printing.podspec"; sourceTree = "<group>"; tabWidth = 2; xcLanguageSpecificationIdentifier = xcode.lang.ruby; };
 		E736E0C9C5B73D27B8865E363E2108AC /* Pods-RunnerTests.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = "Pods-RunnerTests.profile.xcconfig"; sourceTree = "<group>"; };
 		E794494AB90477BA94C681E994ADF341 /* Pods-Runner-dummy.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = "Pods-Runner-dummy.m"; sourceTree = "<group>"; };
@@ -310,22 +310,22 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		00584CDE659F6D5F65365024880CE474 /* .symlinks */ = {
+		08DB2823CC7963B9568809943658B885 /* flutter_timezone */ = {
 			isa = PBXGroup;
 			children = (
-				9E885041622D49315000AF3756393C93 /* plugins */,
+				EF2BCA739E457484A0EBF3A50A013CA7 /* macos */,
 			);
-			name = .symlinks;
-			path = .symlinks;
+			name = flutter_timezone;
+			path = flutter_timezone;
 			sourceTree = "<group>";
 		};
-		0A70F680DDB7C4AF59E9F673DB4614B5 /* device_info_plus */ = {
+		092B377D26455DB609C2671A6C7D8B9F /* ephemeral */ = {
 			isa = PBXGroup;
 			children = (
-				8FD46B62A9B17BEB8840ADA922412392 /* macos */,
+				B2049B657050DBC6EF62E3DF7A9867AB /* .symlinks */,
 			);
-			name = device_info_plus;
-			path = device_info_plus;
+			name = ephemeral;
+			path = ephemeral;
 			sourceTree = "<group>";
 		};
 		0B941A78FD0D9CA9EF8CF432093678A1 /* .. */ = {
@@ -337,60 +337,40 @@
 			path = ..;
 			sourceTree = "<group>";
 		};
-		0C877F149A966EC2376BB2C1FD759A71 /* flutter_timezone */ = {
+		10718B43671E27C2E3CEF4449A1123EA /* plugins */ = {
 			isa = PBXGroup;
 			children = (
-				3451A02C6AC8F47F237940BC94C72965 /* macos */,
+				698767DB314A4D6C91A27D8439028263 /* device_info_plus */,
 			);
-			name = flutter_timezone;
-			path = flutter_timezone;
+			name = plugins;
+			path = plugins;
 			sourceTree = "<group>";
 		};
-		0E38641C6AF18CE561AF3D729C020E6E /* printing */ = {
+		11937029A9AC6BFD4AC17377A8C76901 /* Billberry Lite App */ = {
 			isa = PBXGroup;
 			children = (
-				FB4C883BEBE81FF74B0CDE43919E0F39 /* macos */,
+				6D9644A075EAE240F13B03A464EAE43F /* macos */,
 			);
-			name = printing;
-			path = printing;
+			name = "Billberry Lite App";
+			path = "Billberry Lite App";
 			sourceTree = "<group>";
 		};
-		0E76E096B4D2FF2F22D5BC88E66D4332 /* Flutter */ = {
+		11AB3F0C1A6221E6979ADF01FAD75B10 /* macos */ = {
 			isa = PBXGroup;
 			children = (
-				60A138039669FCC5BEB8B4D57D18F0D7 /* ephemeral */,
+				1C10BE88A68700AAFD550CC8D22E24A6 /* Flutter */,
 			);
-			name = Flutter;
-			path = Flutter;
+			name = macos;
+			path = macos;
 			sourceTree = "<group>";
 		};
-		105DA77B7454E5FB18B0BB6504077A0C /* UniPOS (Universal POS for all platforms) */ = {
+		1437B8C6DF35FA2BF9718A854314F2C0 /* .symlinks */ = {
 			isa = PBXGroup;
 			children = (
-				EB916F4E29E06C97DA27F002952CE11D /* Billberry Lite */,
+				ACDC353166626C8E8C3DDE3B8887D3A0 /* plugins */,
 			);
-			name = "UniPOS (Universal POS for all platforms)";
-			path = "UniPOS (Universal POS for all platforms)";
-			sourceTree = "<group>";
-		};
-		15C388112B4C8E7B461AA4FE78452B8D /* Classes */ = {
-			isa = PBXGroup;
-			children = (
-				485EC8E26B546A263A1A468CCC8B729A /* CwlSysctl.swift */,
-				DD669BFF44ADD7FBA6C5DE595023C9DD /* DeviceInfoPlusMacosPlugin.swift */,
-				72FD35EB9E06A98C1017AC2AFFC38FC7 /* SystemUUID.swift */,
-			);
-			name = Classes;
-			path = Classes;
-			sourceTree = "<group>";
-		};
-		178B0544BEF6657C2EFFEC3E581D6B51 /* Billberry Lite */ = {
-			isa = PBXGroup;
-			children = (
-				67C19F16B6F86A0D11A4FDCBBF219874 /* macos */,
-			);
-			name = "Billberry Lite";
-			path = "Billberry Lite";
+			name = .symlinks;
+			path = .symlinks;
 			sourceTree = "<group>";
 		};
 		18E58C9EB4181AB8D114E1AEAE2004F9 /* .. */ = {
@@ -402,24 +382,22 @@
 			path = "../../../../../../../../../../../.pub-cache/hosted/pub.dev/flutter_timezone-3.0.1/macos";
 			sourceTree = "<group>";
 		};
-		1A04E271497058B57AAFC3AF86DBB514 /* ephemeral */ = {
+		1A16199F0EDF6CBCDA4725E09DA12581 /* Billberry Lite App */ = {
 			isa = PBXGroup;
 			children = (
-				99736929B2E00BC3FBDCC93FD094D3F2 /* .symlinks */,
+				6FAFB92274C5A071DD4E3F3AB3F8076E /* macos */,
 			);
-			name = ephemeral;
-			path = ephemeral;
+			name = "Billberry Lite App";
+			path = "Billberry Lite App";
 			sourceTree = "<group>";
 		};
-		1E3B22514FED10888A85B7B7D83C9B37 /* Classes */ = {
+		1C10BE88A68700AAFD550CC8D22E24A6 /* Flutter */ = {
 			isa = PBXGroup;
 			children = (
-				90D37924CFD857887BB279E298ED4293 /* Converters.h */,
-				6D51156DD75FE46B31C60921F9AF1905 /* Converters.m */,
-				0F2AEC10144377554BC00826DD291329 /* FlutterLocalNotificationsPlugin.swift */,
+				D0D93633DA45F3CA701145005E8B408C /* ephemeral */,
 			);
-			name = Classes;
-			path = Classes;
+			name = Flutter;
+			path = Flutter;
 			sourceTree = "<group>";
 		};
 		20312DD0916B18CCDA7532C132E1B435 /* .. */ = {
@@ -431,6 +409,24 @@
 			path = "../../../../../../../../../../../.pub-cache/hosted/pub.dev/printing-5.14.3/macos";
 			sourceTree = "<group>";
 		};
+		25FADD7890866945C7B2391CC4509315 /* BillBerry Lite */ = {
+			isa = PBXGroup;
+			children = (
+				6F521709211D99DCE0B39724A8E2F746 /* Billberry Lite App */,
+			);
+			name = "BillBerry Lite";
+			path = "BillBerry Lite";
+			sourceTree = "<group>";
+		};
+		2C41F6A55D095740856F02998279EF47 /* ephemeral */ = {
+			isa = PBXGroup;
+			children = (
+				57C1F216E5444B002A386883C63342BD /* .symlinks */,
+			);
+			name = ephemeral;
+			path = ephemeral;
+			sourceTree = "<group>";
+		};
 		2DB8426A477BA92773F00012EBA84D53 /* Targets Support Files */ = {
 			isa = PBXGroup;
 			children = (
@@ -440,33 +436,13 @@
 			name = "Targets Support Files";
 			sourceTree = "<group>";
 		};
-		30F3230AAF33BF49F977294188BEA3E9 /* Classes */ = {
+		342B1C2F4F4823FA1E4794A6CC70654B /* Proj */ = {
 			isa = PBXGroup;
 			children = (
-				3E6AE86B6DF2C59551E0F9114EEB6888 /* PrintingPlugin.m */,
-				37F95F36AA0F203070B0F2CACE6F8E4B /* PrintingPlugin.swift */,
-				5BF91D0E74869DEAB59AB038FA9DF60D /* PrintJob.swift */,
+				8B55E42B904F99011092B54BDCD6712A /* BillBerry Lite */,
 			);
-			name = Classes;
-			path = Classes;
-			sourceTree = "<group>";
-		};
-		3451A02C6AC8F47F237940BC94C72965 /* macos */ = {
-			isa = PBXGroup;
-			children = (
-				5D4A763FDAD0486757841CD1F6C526E0 /* Classes */,
-			);
-			name = macos;
-			path = macos;
-			sourceTree = "<group>";
-		};
-		3653E6C6B49781E8626B28B94BE11F86 /* flutter_thermal_printer */ = {
-			isa = PBXGroup;
-			children = (
-				A264014FFD059C6F76A80E3B328E673A /* macos */,
-			);
-			name = flutter_thermal_printer;
-			path = flutter_thermal_printer;
+			name = Proj;
+			path = Proj;
 			sourceTree = "<group>";
 		};
 		37509795F067E372DC0E0960858F85F9 /* .. */ = {
@@ -496,22 +472,33 @@
 			path = ..;
 			sourceTree = "<group>";
 		};
-		3A58EA2E002C9EDCC1FB43534F4109C2 /* UniPOS (Universal POS for all platforms) */ = {
+		3F5D7DB38BF58164727E985F845465AF /* Proj */ = {
 			isa = PBXGroup;
 			children = (
-				F4D339E3C45390C8506744164DF35793 /* Billberry Lite */,
-			);
-			name = "UniPOS (Universal POS for all platforms)";
-			path = "UniPOS (Universal POS for all platforms)";
-			sourceTree = "<group>";
-		};
-		3D947C47495FE4247A434118857D6987 /* Proj */ = {
-			isa = PBXGroup;
-			children = (
-				3A58EA2E002C9EDCC1FB43534F4109C2 /* UniPOS (Universal POS for all platforms) */,
+				9EE9CC8565E411DEA6F81DFAD77A8C9E /* BillBerry Lite */,
 			);
 			name = Proj;
 			path = Proj;
+			sourceTree = "<group>";
+		};
+		46443D5D86DC708656C50656BB9AEF9C /* BillBerry Lite */ = {
+			isa = PBXGroup;
+			children = (
+				BCFB679BDFADC40628E8483E787D3C91 /* Billberry Lite App */,
+			);
+			name = "BillBerry Lite";
+			path = "BillBerry Lite";
+			sourceTree = "<group>";
+		};
+		484BA40374B3698ECF392382E4345A92 /* Classes */ = {
+			isa = PBXGroup;
+			children = (
+				380555F95504593122D255825DCF7484 /* PrintingPlugin.m */,
+				A65BECAE8F1F9C8BD38923596DA57DB8 /* PrintingPlugin.swift */,
+				78096B720AF2C97DB7BE95654F63EB70 /* PrintJob.swift */,
+			);
+			name = Classes;
+			path = Classes;
 			sourceTree = "<group>";
 		};
 		486FFE323B10B1024B706DA38DEC05F9 /* .. */ = {
@@ -529,15 +516,6 @@
 				E9BFB26AD1E672DC9AD4069B16F03DF3 /* FlutterMacOS.podspec */,
 			);
 			name = Pod;
-			sourceTree = "<group>";
-		};
-		4CCDF1F2F96B6C490F2FCE8ADDD9C357 /* UniPOS (Universal POS for all platforms) */ = {
-			isa = PBXGroup;
-			children = (
-				A977038FBB0F0D31728626FFE59CE703 /* Billberry Lite */,
-			);
-			name = "UniPOS (Universal POS for all platforms)";
-			path = "UniPOS (Universal POS for all platforms)";
 			sourceTree = "<group>";
 		};
 		4D5359CE280CC6E23E0E389460369440 /* .. */ = {
@@ -575,6 +553,15 @@
 			path = ..;
 			sourceTree = "<group>";
 		};
+		57C1F216E5444B002A386883C63342BD /* .symlinks */ = {
+			isa = PBXGroup;
+			children = (
+				10718B43671E27C2E3CEF4449A1123EA /* plugins */,
+			);
+			name = .symlinks;
+			path = .symlinks;
+			sourceTree = "<group>";
+		};
 		590BDB97021BFD1BA6A1EA4C26CE8E1D /* Support Files */ = {
 			isa = PBXGroup;
 			children = (
@@ -605,40 +592,13 @@
 			path = "../../../../../../Pods/Target Support Files/device_info_plus";
 			sourceTree = "<group>";
 		};
-		5C8C6CB396142010135DA45776135461 /* macos */ = {
+		5D63B181B7524E2BC336BE827BBBFC2F /* macos */ = {
 			isa = PBXGroup;
 			children = (
-				7E160BBD99B3BD1A355E2F4C5316257A /* Flutter */,
+				DDF67FFC5869B4BCE6FFD84825B6FE5D /* Flutter */,
 			);
 			name = macos;
 			path = macos;
-			sourceTree = "<group>";
-		};
-		5D4A763FDAD0486757841CD1F6C526E0 /* Classes */ = {
-			isa = PBXGroup;
-			children = (
-				B06B83D7DF231D9A29786BAC8CD3EB62 /* FlutterTimezonePlugin.swift */,
-			);
-			name = Classes;
-			path = Classes;
-			sourceTree = "<group>";
-		};
-		5EB3EDDBC5FD993B18AA9EEF70E3FEEE /* .symlinks */ = {
-			isa = PBXGroup;
-			children = (
-				E9B4032587188C51A59330200DE2DC24 /* plugins */,
-			);
-			name = .symlinks;
-			path = .symlinks;
-			sourceTree = "<group>";
-		};
-		5EBBA291F5AA8E8C1F990354A1BCB272 /* flutter_local_notifications */ = {
-			isa = PBXGroup;
-			children = (
-				85DB9DC76E76303A66539E11EAD0D0B8 /* macos */,
-			);
-			name = flutter_local_notifications;
-			path = flutter_local_notifications;
 			sourceTree = "<group>";
 		};
 		600DBFE737FF9BFA36DEE97AC0C74BDC /* .. */ = {
@@ -650,49 +610,32 @@
 			path = ..;
 			sourceTree = "<group>";
 		};
-		60A138039669FCC5BEB8B4D57D18F0D7 /* ephemeral */ = {
+		6231F2AE71B01613EA73FAC0B7D9439F /* Classes */ = {
 			isa = PBXGroup;
 			children = (
-				95CDEF0241B08C9CA44DD3C87186272F /* .symlinks */,
+				119A85DD88239EFC2DA2F109424FD1F0 /* FlutterThermalPrinterPlugin.swift */,
+				06AED796A49B6672932147DE28524C31 /* usb_watcher.swift */,
 			);
-			name = ephemeral;
-			path = ephemeral;
+			name = Classes;
+			path = Classes;
 			sourceTree = "<group>";
 		};
 		62774FFBC5F70FCA5CC8D9FD02DE84B4 /* Documents */ = {
 			isa = PBXGroup;
 			children = (
-				3D947C47495FE4247A434118857D6987 /* Proj */,
+				342B1C2F4F4823FA1E4794A6CC70654B /* Proj */,
 			);
 			name = Documents;
 			path = Documents;
 			sourceTree = "<group>";
 		};
-		64A49D61A8D999B6236EF47D9A2A6414 /* plugins */ = {
+		63F3CE78A7F4E542A08081278B18EEA6 /* Proj */ = {
 			isa = PBXGroup;
 			children = (
-				5EBBA291F5AA8E8C1F990354A1BCB272 /* flutter_local_notifications */,
+				46443D5D86DC708656C50656BB9AEF9C /* BillBerry Lite */,
 			);
-			name = plugins;
-			path = plugins;
-			sourceTree = "<group>";
-		};
-		6660D0C83E05FA9EE79D73CC8F19259C /* plugins */ = {
-			isa = PBXGroup;
-			children = (
-				3653E6C6B49781E8626B28B94BE11F86 /* flutter_thermal_printer */,
-			);
-			name = plugins;
-			path = plugins;
-			sourceTree = "<group>";
-		};
-		67C19F16B6F86A0D11A4FDCBBF219874 /* macos */ = {
-			isa = PBXGroup;
-			children = (
-				A1799219758A781E582DBEAEDBAE2C45 /* Flutter */,
-			);
-			name = macos;
-			path = macos;
+			name = Proj;
+			path = Proj;
 			sourceTree = "<group>";
 		};
 		693F96A46879A262F5DAC8F413306AFB /* .. */ = {
@@ -704,13 +647,13 @@
 			path = ..;
 			sourceTree = "<group>";
 		};
-		6B539424A04B600E986D1FCC9CF03C56 /* .symlinks */ = {
+		698767DB314A4D6C91A27D8439028263 /* device_info_plus */ = {
 			isa = PBXGroup;
 			children = (
-				87B66DB36D0D3017D23E70F4043B8EF4 /* plugins */,
+				CDF70E6B05E1B5C442895042B62E183B /* macos */,
 			);
-			name = .symlinks;
-			path = .symlinks;
+			name = device_info_plus;
+			path = device_info_plus;
 			sourceTree = "<group>";
 		};
 		6BE648ECBDA8FE88E42A6747F6629D64 /* Pod */ = {
@@ -729,6 +672,15 @@
 			name = "OS X";
 			sourceTree = "<group>";
 		};
+		6D9644A075EAE240F13B03A464EAE43F /* macos */ = {
+			isa = PBXGroup;
+			children = (
+				E578CEA04106025F17F26E8C1CD9043D /* Flutter */,
+			);
+			name = macos;
+			path = macos;
+			sourceTree = "<group>";
+		};
 		6E9D4F29C11B57B15F3629479AB1C7A7 /* Products */ = {
 			isa = PBXGroup;
 			children = (
@@ -744,13 +696,22 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
-		7212E213BDCF84F7A2384175E4584FB5 /* ephemeral */ = {
+		6F521709211D99DCE0B39724A8E2F746 /* Billberry Lite App */ = {
 			isa = PBXGroup;
 			children = (
-				5EB3EDDBC5FD993B18AA9EEF70E3FEEE /* .symlinks */,
+				5D63B181B7524E2BC336BE827BBBFC2F /* macos */,
 			);
-			name = ephemeral;
-			path = ephemeral;
+			name = "Billberry Lite App";
+			path = "Billberry Lite App";
+			sourceTree = "<group>";
+		};
+		6FAFB92274C5A071DD4E3F3AB3F8076E /* macos */ = {
+			isa = PBXGroup;
+			children = (
+				E0C5E78FCFFD398323F969E031A60BD0 /* Flutter */,
+			);
+			name = macos;
+			path = macos;
 			sourceTree = "<group>";
 		};
 		739FD53E901DDB263433D73FB74A2EBA /* Support Files */ = {
@@ -771,19 +732,10 @@
 		7632EA6E41EB3AAB7721BE0C792305D9 /* Documents */ = {
 			isa = PBXGroup;
 			children = (
-				BCB654A0AB21FBB5797F0BB118A3C7E4 /* Proj */,
+				63F3CE78A7F4E542A08081278B18EEA6 /* Proj */,
 			);
 			name = Documents;
 			path = Documents;
-			sourceTree = "<group>";
-		};
-		77AF626449D4EF591D515FD9EAF3C18A /* UniPOS (Universal POS for all platforms) */ = {
-			isa = PBXGroup;
-			children = (
-				7C9F5AA1DDB2AA7CFAC4AC7842B76492 /* Billberry Lite */,
-			);
-			name = "UniPOS (Universal POS for all platforms)";
-			path = "UniPOS (Universal POS for all platforms)";
 			sourceTree = "<group>";
 		};
 		78E6C6E1409079EB56A8D00B39D3CC7F /* flutter_timezone */ = {
@@ -797,42 +749,6 @@
 			path = ../Flutter/ephemeral/.symlinks/plugins/flutter_timezone/macos;
 			sourceTree = "<group>";
 		};
-		7AB5084307AB63CFA10B859C36A17A73 /* Proj */ = {
-			isa = PBXGroup;
-			children = (
-				77AF626449D4EF591D515FD9EAF3C18A /* UniPOS (Universal POS for all platforms) */,
-			);
-			name = Proj;
-			path = Proj;
-			sourceTree = "<group>";
-		};
-		7B1762A46E8E5CC04CB121EC5CBDBFFF /* Resources */ = {
-			isa = PBXGroup;
-			children = (
-				3534C0FE3328BF7A8801939952EE9035 /* PrivacyInfo.xcprivacy */,
-			);
-			name = Resources;
-			path = Resources;
-			sourceTree = "<group>";
-		};
-		7C9F5AA1DDB2AA7CFAC4AC7842B76492 /* Billberry Lite */ = {
-			isa = PBXGroup;
-			children = (
-				F5D86D761378FBA0A2653F83ACCE30DF /* macos */,
-			);
-			name = "Billberry Lite";
-			path = "Billberry Lite";
-			sourceTree = "<group>";
-		};
-		7E160BBD99B3BD1A355E2F4C5316257A /* Flutter */ = {
-			isa = PBXGroup;
-			children = (
-				AB4022862DFEF88FE0DE88B25FDAE1B6 /* ephemeral */,
-			);
-			name = Flutter;
-			path = Flutter;
-			sourceTree = "<group>";
-		};
 		7FDC9E6E4D553727A2811FA7AB855DAE /* .. */ = {
 			isa = PBXGroup;
 			children = (
@@ -840,6 +756,15 @@
 			);
 			name = ..;
 			path = ..;
+			sourceTree = "<group>";
+		};
+		800A2097A413AD8886E435D6713087FA /* ephemeral */ = {
+			isa = PBXGroup;
+			children = (
+				AE4DEA781CF48FDC297043FE6B0FF738 /* .symlinks */,
+			);
+			name = ephemeral;
+			path = ephemeral;
 			sourceTree = "<group>";
 		};
 		8291B2780435ACC721B6976F3A406F98 /* .. */ = {
@@ -851,21 +776,10 @@
 			path = ..;
 			sourceTree = "<group>";
 		};
-		85965FA2AF2384D18F33CEB40DA05E2C /* Classes */ = {
+		82CC815B104FD30F2A81932F57578493 /* macos */ = {
 			isa = PBXGroup;
 			children = (
-				49D7D4D4882943A78B7E650726C0A7CF /* FlutterThermalPrinterPlugin.swift */,
-				63D6B8C902FD7846CEA8D0A63ABB1629 /* usb_watcher.swift */,
-			);
-			name = Classes;
-			path = Classes;
-			sourceTree = "<group>";
-		};
-		85DB9DC76E76303A66539E11EAD0D0B8 /* macos */ = {
-			isa = PBXGroup;
-			children = (
-				1E3B22514FED10888A85B7B7D83C9B37 /* Classes */,
-				7B1762A46E8E5CC04CB121EC5CBDBFFF /* Resources */,
+				484BA40374B3698ECF392382E4345A92 /* Classes */,
 			);
 			name = macos;
 			path = macos;
@@ -880,49 +794,58 @@
 			path = ..;
 			sourceTree = "<group>";
 		};
-		87B66DB36D0D3017D23E70F4043B8EF4 /* plugins */ = {
+		8A85132DAB75CCAA1596ACF6D6168C90 /* plugins */ = {
 			isa = PBXGroup;
 			children = (
-				0E38641C6AF18CE561AF3D729C020E6E /* printing */,
+				08DB2823CC7963B9568809943658B885 /* flutter_timezone */,
 			);
 			name = plugins;
 			path = plugins;
 			sourceTree = "<group>";
 		};
-		8B8BFF97B7EDDE26057FCEF4295CC67C /* Proj */ = {
+		8B55E42B904F99011092B54BDCD6712A /* BillBerry Lite */ = {
 			isa = PBXGroup;
 			children = (
-				FEFAD2560B05A5AA5714D695F8F89AEA /* UniPOS (Universal POS for all platforms) */,
+				1A16199F0EDF6CBCDA4725E09DA12581 /* Billberry Lite App */,
 			);
-			name = Proj;
-			path = Proj;
+			name = "BillBerry Lite";
+			path = "BillBerry Lite";
 			sourceTree = "<group>";
 		};
-		8FD46B62A9B17BEB8840ADA922412392 /* macos */ = {
+		8CAF25B33BDC2535A2C8B4CCEDFB5B42 /* macos */ = {
 			isa = PBXGroup;
 			children = (
-				15C388112B4C8E7B461AA4FE78452B8D /* Classes */,
+				A90D89946B3178390973D2AE690B7F87 /* Flutter */,
 			);
 			name = macos;
 			path = macos;
 			sourceTree = "<group>";
 		};
+		91628AC474B91A1BAD32E97C92DA7386 /* Classes */ = {
+			isa = PBXGroup;
+			children = (
+				8DCF1147D669766F693ADF17B316598E /* FlutterTimezonePlugin.swift */,
+			);
+			name = Classes;
+			path = Classes;
+			sourceTree = "<group>";
+		};
+		92E31DDBB75C031999282228D9F614EA /* plugins */ = {
+			isa = PBXGroup;
+			children = (
+				FECCAC20E0665252C940822A2330E7F6 /* printing */,
+			);
+			name = plugins;
+			path = plugins;
+			sourceTree = "<group>";
+		};
 		950D429C4908DBB3F8FCDB0CE8C33600 /* Documents */ = {
 			isa = PBXGroup;
 			children = (
-				8B8BFF97B7EDDE26057FCEF4295CC67C /* Proj */,
+				3F5D7DB38BF58164727E985F845465AF /* Proj */,
 			);
 			name = Documents;
 			path = Documents;
-			sourceTree = "<group>";
-		};
-		95CDEF0241B08C9CA44DD3C87186272F /* .symlinks */ = {
-			isa = PBXGroup;
-			children = (
-				64A49D61A8D999B6236EF47D9A2A6414 /* plugins */,
-			);
-			name = .symlinks;
-			path = .symlinks;
 			sourceTree = "<group>";
 		};
 		967E453986D9A85AEA560EE21E2B229B /* .. */ = {
@@ -934,13 +857,40 @@
 			path = ..;
 			sourceTree = "<group>";
 		};
-		99736929B2E00BC3FBDCC93FD094D3F2 /* .symlinks */ = {
+		979E03F11150DCDE8132183C0631CC21 /* flutter_thermal_printer */ = {
 			isa = PBXGroup;
 			children = (
-				6660D0C83E05FA9EE79D73CC8F19259C /* plugins */,
+				CBF178F351A1A4560CC98240D091223A /* macos */,
+			);
+			name = flutter_thermal_printer;
+			path = flutter_thermal_printer;
+			sourceTree = "<group>";
+		};
+		989A16BAB7B41AAD0EBE512D405D3F2D /* .symlinks */ = {
+			isa = PBXGroup;
+			children = (
+				8A85132DAB75CCAA1596ACF6D6168C90 /* plugins */,
 			);
 			name = .symlinks;
 			path = .symlinks;
+			sourceTree = "<group>";
+		};
+		99AD4C8BC2F232B752BC54144216625E /* plugins */ = {
+			isa = PBXGroup;
+			children = (
+				979E03F11150DCDE8132183C0631CC21 /* flutter_thermal_printer */,
+			);
+			name = plugins;
+			path = plugins;
+			sourceTree = "<group>";
+		};
+		9CBB9CACD70734E9984B163C103FA7FB /* flutter_local_notifications */ = {
+			isa = PBXGroup;
+			children = (
+				9E30BF59B774E9C49C9350FF8CEFE47C /* macos */,
+			);
+			name = flutter_local_notifications;
+			path = flutter_local_notifications;
 			sourceTree = "<group>";
 		};
 		9DA276215707B89028D46B535E0E7742 /* device_info_plus */ = {
@@ -954,22 +904,23 @@
 			path = ../Flutter/ephemeral/.symlinks/plugins/device_info_plus/macos;
 			sourceTree = "<group>";
 		};
-		9E885041622D49315000AF3756393C93 /* plugins */ = {
+		9E30BF59B774E9C49C9350FF8CEFE47C /* macos */ = {
 			isa = PBXGroup;
 			children = (
-				0C877F149A966EC2376BB2C1FD759A71 /* flutter_timezone */,
+				C1B298BD69677955D8EE14BE196560E4 /* Classes */,
+				F7DAC67DCC38327804369B8BA78E452D /* Resources */,
 			);
-			name = plugins;
-			path = plugins;
+			name = macos;
+			path = macos;
 			sourceTree = "<group>";
 		};
-		A1799219758A781E582DBEAEDBAE2C45 /* Flutter */ = {
+		9EE9CC8565E411DEA6F81DFAD77A8C9E /* BillBerry Lite */ = {
 			isa = PBXGroup;
 			children = (
-				7212E213BDCF84F7A2384175E4584FB5 /* ephemeral */,
+				11937029A9AC6BFD4AC17377A8C76901 /* Billberry Lite App */,
 			);
-			name = Flutter;
-			path = Flutter;
+			name = "BillBerry Lite";
+			path = "BillBerry Lite";
 			sourceTree = "<group>";
 		};
 		A2507F08316CF457911A5BFDDE9C3278 /* .. */ = {
@@ -979,15 +930,6 @@
 			);
 			name = ..;
 			path = ..;
-			sourceTree = "<group>";
-		};
-		A264014FFD059C6F76A80E3B328E673A /* macos */ = {
-			isa = PBXGroup;
-			children = (
-				85965FA2AF2384D18F33CEB40DA05E2C /* Classes */,
-			);
-			name = macos;
-			path = macos;
 			sourceTree = "<group>";
 		};
 		A58692A9973611E7FB48AB30215A0A7B /* .. */ = {
@@ -1017,13 +959,24 @@
 			path = ..;
 			sourceTree = "<group>";
 		};
-		A977038FBB0F0D31728626FFE59CE703 /* Billberry Lite */ = {
+		A8833B575F05C6AB5D35E4046EFEEE93 /* Classes */ = {
 			isa = PBXGroup;
 			children = (
-				AA93CFEABE82F3AA2E8E943FB9A30D3E /* macos */,
+				025EA7923B8238D4A900184E0349A563 /* CwlSysctl.swift */,
+				CCD8E97B9E39E36BED42B67FF42C7BB2 /* DeviceInfoPlusMacosPlugin.swift */,
+				61273584168E7361A55F1DA34178610A /* SystemUUID.swift */,
 			);
-			name = "Billberry Lite";
-			path = "Billberry Lite";
+			name = Classes;
+			path = Classes;
+			sourceTree = "<group>";
+		};
+		A90D89946B3178390973D2AE690B7F87 /* Flutter */ = {
+			isa = PBXGroup;
+			children = (
+				092B377D26455DB609C2671A6C7D8B9F /* ephemeral */,
+			);
+			name = Flutter;
+			path = Flutter;
 			sourceTree = "<group>";
 		};
 		AA15ECC3EE40CC956B596B1E4DC5CCAA /* Pod */ = {
@@ -1035,24 +988,6 @@
 			name = Pod;
 			sourceTree = "<group>";
 		};
-		AA93CFEABE82F3AA2E8E943FB9A30D3E /* macos */ = {
-			isa = PBXGroup;
-			children = (
-				0E76E096B4D2FF2F22D5BC88E66D4332 /* Flutter */,
-			);
-			name = macos;
-			path = macos;
-			sourceTree = "<group>";
-		};
-		AB4022862DFEF88FE0DE88B25FDAE1B6 /* ephemeral */ = {
-			isa = PBXGroup;
-			children = (
-				6B539424A04B600E986D1FCC9CF03C56 /* .symlinks */,
-			);
-			name = ephemeral;
-			path = ephemeral;
-			sourceTree = "<group>";
-		};
 		AB623A048A911CA9D67C4DCA43749DA9 /* Pod */ = {
 			isa = PBXGroup;
 			children = (
@@ -1060,6 +995,33 @@
 				D2D5C9FCC8A3461D6A7CFEB33E60FD6E /* LICENSE */,
 			);
 			name = Pod;
+			sourceTree = "<group>";
+		};
+		ACDC353166626C8E8C3DDE3B8887D3A0 /* plugins */ = {
+			isa = PBXGroup;
+			children = (
+				9CBB9CACD70734E9984B163C103FA7FB /* flutter_local_notifications */,
+			);
+			name = plugins;
+			path = plugins;
+			sourceTree = "<group>";
+		};
+		AE4DEA781CF48FDC297043FE6B0FF738 /* .symlinks */ = {
+			isa = PBXGroup;
+			children = (
+				99AD4C8BC2F232B752BC54144216625E /* plugins */,
+			);
+			name = .symlinks;
+			path = .symlinks;
+			sourceTree = "<group>";
+		};
+		B2049B657050DBC6EF62E3DF7A9867AB /* .symlinks */ = {
+			isa = PBXGroup;
+			children = (
+				92E31DDBB75C031999282228D9F614EA /* plugins */,
+			);
+			name = .symlinks;
+			path = .symlinks;
 			sourceTree = "<group>";
 		};
 		B49B9812817F7B6609722FED35490AE6 /* .. */ = {
@@ -1089,19 +1051,10 @@
 			path = ..;
 			sourceTree = "<group>";
 		};
-		B73CD19EDD08A168928EB050F8650670 /* ephemeral */ = {
-			isa = PBXGroup;
-			children = (
-				00584CDE659F6D5F65365024880CE474 /* .symlinks */,
-			);
-			name = ephemeral;
-			path = ephemeral;
-			sourceTree = "<group>";
-		};
 		B8F4170607F282B01D942A37079496F6 /* Documents */ = {
 			isa = PBXGroup;
 			children = (
-				E139E3EEB6C52F73FC250B5A1F261C84 /* Proj */,
+				F6ABB065223D4AE4AA47A04476EF508C /* Proj */,
 			);
 			name = Documents;
 			path = Documents;
@@ -1118,13 +1071,13 @@
 			path = ../Flutter/ephemeral/.symlinks/plugins/flutter_local_notifications/macos;
 			sourceTree = "<group>";
 		};
-		BCB654A0AB21FBB5797F0BB118A3C7E4 /* Proj */ = {
+		BCFB679BDFADC40628E8483E787D3C91 /* Billberry Lite App */ = {
 			isa = PBXGroup;
 			children = (
-				105DA77B7454E5FB18B0BB6504077A0C /* UniPOS (Universal POS for all platforms) */,
+				8CAF25B33BDC2535A2C8B4CCEDFB5B42 /* macos */,
 			);
-			name = Proj;
-			path = Proj;
+			name = "Billberry Lite App";
+			path = "Billberry Lite App";
 			sourceTree = "<group>";
 		};
 		BD85039DA90323F99592D9A0E5DA96DA /* .. */ = {
@@ -1134,6 +1087,17 @@
 			);
 			name = ..;
 			path = "../../../../../../../../../../../.pub-cache/hosted/pub.dev/flutter_local_notifications-17.2.4/macos";
+			sourceTree = "<group>";
+		};
+		C1B298BD69677955D8EE14BE196560E4 /* Classes */ = {
+			isa = PBXGroup;
+			children = (
+				93F16B2BE78A9F2FF07154F7FB60004E /* Converters.h */,
+				3C144886ED0506C27E8ACE2A0D6FE1D9 /* Converters.m */,
+				A2CDFB1C57A4A62FEE966C628286C336 /* FlutterLocalNotificationsPlugin.swift */,
+			);
+			name = Classes;
+			path = Classes;
 			sourceTree = "<group>";
 		};
 		C1E7D582F56C95F0513E28E8B99683BD /* .. */ = {
@@ -1161,7 +1125,7 @@
 		C913084496A4002986BFB5B7E9A273BC /* Documents */ = {
 			isa = PBXGroup;
 			children = (
-				7AB5084307AB63CFA10B859C36A17A73 /* Proj */,
+				D1F85033E1A0683B39972D7672412FB4 /* Proj */,
 			);
 			name = Documents;
 			path = Documents;
@@ -1183,6 +1147,15 @@
 			path = "../../../../../../Pods/Target Support Files/flutter_local_notifications";
 			sourceTree = "<group>";
 		};
+		CBF178F351A1A4560CC98240D091223A /* macos */ = {
+			isa = PBXGroup;
+			children = (
+				6231F2AE71B01613EA73FAC0B7D9439F /* Classes */,
+			);
+			name = macos;
+			path = macos;
+			sourceTree = "<group>";
+		};
 		CC62D788E7843F0CA35B0E6D7FFB3343 /* .. */ = {
 			isa = PBXGroup;
 			children = (
@@ -1190,6 +1163,15 @@
 			);
 			name = ..;
 			path = ..;
+			sourceTree = "<group>";
+		};
+		CDF70E6B05E1B5C442895042B62E183B /* macos */ = {
+			isa = PBXGroup;
+			children = (
+				A8833B575F05C6AB5D35E4046EFEEE93 /* Classes */,
+			);
+			name = macos;
+			path = macos;
 			sourceTree = "<group>";
 		};
 		CF1408CF629C7361332E53B88F7BD30C = {
@@ -1201,6 +1183,33 @@
 				6E9D4F29C11B57B15F3629479AB1C7A7 /* Products */,
 				2DB8426A477BA92773F00012EBA84D53 /* Targets Support Files */,
 			);
+			sourceTree = "<group>";
+		};
+		D0D93633DA45F3CA701145005E8B408C /* ephemeral */ = {
+			isa = PBXGroup;
+			children = (
+				1437B8C6DF35FA2BF9718A854314F2C0 /* .symlinks */,
+			);
+			name = ephemeral;
+			path = ephemeral;
+			sourceTree = "<group>";
+		};
+		D123BA9F81D0AFE8E885241977A4D4AB /* BillBerry Lite */ = {
+			isa = PBXGroup;
+			children = (
+				FDDDCEA270E9F2DB5BDB782253713445 /* Billberry Lite App */,
+			);
+			name = "BillBerry Lite";
+			path = "BillBerry Lite";
+			sourceTree = "<group>";
+		};
+		D1F85033E1A0683B39972D7672412FB4 /* Proj */ = {
+			isa = PBXGroup;
+			children = (
+				25FADD7890866945C7B2391CC4509315 /* BillBerry Lite */,
+			);
+			name = Proj;
+			path = Proj;
 			sourceTree = "<group>";
 		};
 		D20B102D7CF22A36B7FC6C0336823BDB /* Support Files */ = {
@@ -1231,15 +1240,6 @@
 			path = ..;
 			sourceTree = "<group>";
 		};
-		D987B128410E562CFD573F655C4650CD /* Flutter */ = {
-			isa = PBXGroup;
-			children = (
-				1A04E271497058B57AAFC3AF86DBB514 /* ephemeral */,
-			);
-			name = Flutter;
-			path = Flutter;
-			sourceTree = "<group>";
-		};
 		D9CEDD46422791A8A72B931131296C67 /* Support Files */ = {
 			isa = PBXGroup;
 			children = (
@@ -1265,6 +1265,15 @@
 			path = ../Flutter/ephemeral;
 			sourceTree = "<group>";
 		};
+		DDF67FFC5869B4BCE6FFD84825B6FE5D /* Flutter */ = {
+			isa = PBXGroup;
+			children = (
+				800A2097A413AD8886E435D6713087FA /* ephemeral */,
+			);
+			name = Flutter;
+			path = Flutter;
+			sourceTree = "<group>";
+		};
 		DF33519D4B1916D3AD567DB75D1F4A27 /* .. */ = {
 			isa = PBXGroup;
 			children = (
@@ -1282,13 +1291,22 @@
 			name = Frameworks;
 			sourceTree = "<group>";
 		};
-		E139E3EEB6C52F73FC250B5A1F261C84 /* Proj */ = {
+		E0C5E78FCFFD398323F969E031A60BD0 /* Flutter */ = {
 			isa = PBXGroup;
 			children = (
-				4CCDF1F2F96B6C490F2FCE8ADDD9C357 /* UniPOS (Universal POS for all platforms) */,
+				F4F6C627F6009813E56A42E1C4B49F92 /* ephemeral */,
 			);
-			name = Proj;
-			path = Proj;
+			name = Flutter;
+			path = Flutter;
+			sourceTree = "<group>";
+		};
+		E578CEA04106025F17F26E8C1CD9043D /* Flutter */ = {
+			isa = PBXGroup;
+			children = (
+				2C41F6A55D095740856F02998279EF47 /* ephemeral */,
+			);
+			name = Flutter;
+			path = Flutter;
 			sourceTree = "<group>";
 		};
 		E806A4F97D48F5FD3B4CA1BC617EA1F5 /* Pods-Runner */ = {
@@ -1309,33 +1327,6 @@
 			path = "Target Support Files/Pods-Runner";
 			sourceTree = "<group>";
 		};
-		E9B4032587188C51A59330200DE2DC24 /* plugins */ = {
-			isa = PBXGroup;
-			children = (
-				0A70F680DDB7C4AF59E9F673DB4614B5 /* device_info_plus */,
-			);
-			name = plugins;
-			path = plugins;
-			sourceTree = "<group>";
-		};
-		EB916F4E29E06C97DA27F002952CE11D /* Billberry Lite */ = {
-			isa = PBXGroup;
-			children = (
-				5C8C6CB396142010135DA45776135461 /* macos */,
-			);
-			name = "Billberry Lite";
-			path = "Billberry Lite";
-			sourceTree = "<group>";
-		};
-		EEBB23BF9DFA144E71B482341512EAA1 /* macos */ = {
-			isa = PBXGroup;
-			children = (
-				F69AFBA43C49A2E08D4196B5DE4F3FA8 /* Flutter */,
-			);
-			name = macos;
-			path = macos;
-			sourceTree = "<group>";
-		};
 		EEFB59094A944369DA108C9AB12A57DF /* .. */ = {
 			isa = PBXGroup;
 			children = (
@@ -1343,6 +1334,15 @@
 			);
 			name = ..;
 			path = ..;
+			sourceTree = "<group>";
+		};
+		EF2BCA739E457484A0EBF3A50A013CA7 /* macos */ = {
+			isa = PBXGroup;
+			children = (
+				91628AC474B91A1BAD32E97C92DA7386 /* Classes */,
+			);
+			name = macos;
+			path = macos;
 			sourceTree = "<group>";
 		};
 		EF707372FD94C321BE2CD6BF6964E34A /* .. */ = {
@@ -1363,31 +1363,22 @@
 			path = ..;
 			sourceTree = "<group>";
 		};
-		F4D339E3C45390C8506744164DF35793 /* Billberry Lite */ = {
+		F4F6C627F6009813E56A42E1C4B49F92 /* ephemeral */ = {
 			isa = PBXGroup;
 			children = (
-				EEBB23BF9DFA144E71B482341512EAA1 /* macos */,
+				989A16BAB7B41AAD0EBE512D405D3F2D /* .symlinks */,
 			);
-			name = "Billberry Lite";
-			path = "Billberry Lite";
+			name = ephemeral;
+			path = ephemeral;
 			sourceTree = "<group>";
 		};
-		F5D86D761378FBA0A2653F83ACCE30DF /* macos */ = {
+		F6ABB065223D4AE4AA47A04476EF508C /* Proj */ = {
 			isa = PBXGroup;
 			children = (
-				D987B128410E562CFD573F655C4650CD /* Flutter */,
+				D123BA9F81D0AFE8E885241977A4D4AB /* BillBerry Lite */,
 			);
-			name = macos;
-			path = macos;
-			sourceTree = "<group>";
-		};
-		F69AFBA43C49A2E08D4196B5DE4F3FA8 /* Flutter */ = {
-			isa = PBXGroup;
-			children = (
-				B73CD19EDD08A168928EB050F8650670 /* ephemeral */,
-			);
-			name = Flutter;
-			path = Flutter;
+			name = Proj;
+			path = Proj;
 			sourceTree = "<group>";
 		};
 		F6EC7F755BBFCABB8D638F5B35E29E84 /* .. */ = {
@@ -1397,6 +1388,15 @@
 			);
 			name = ..;
 			path = ..;
+			sourceTree = "<group>";
+		};
+		F7DAC67DCC38327804369B8BA78E452D /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				A5EC1B543FE89477135DCEF2CF4CCE73 /* PrivacyInfo.xcprivacy */,
+			);
+			name = Resources;
+			path = Resources;
 			sourceTree = "<group>";
 		};
 		F83D81A47659C16BFE79757FDDB8E347 /* printing */ = {
@@ -1410,13 +1410,22 @@
 			path = ../Flutter/ephemeral/.symlinks/plugins/printing/macos;
 			sourceTree = "<group>";
 		};
-		FB4C883BEBE81FF74B0CDE43919E0F39 /* macos */ = {
+		FDDDCEA270E9F2DB5BDB782253713445 /* Billberry Lite App */ = {
 			isa = PBXGroup;
 			children = (
-				30F3230AAF33BF49F977294188BEA3E9 /* Classes */,
+				11AB3F0C1A6221E6979ADF01FAD75B10 /* macos */,
 			);
-			name = macos;
-			path = macos;
+			name = "Billberry Lite App";
+			path = "Billberry Lite App";
+			sourceTree = "<group>";
+		};
+		FECCAC20E0665252C940822A2330E7F6 /* printing */ = {
+			isa = PBXGroup;
+			children = (
+				82CC815B104FD30F2A81932F57578493 /* macos */,
+			);
+			name = printing;
+			path = printing;
 			sourceTree = "<group>";
 		};
 		FEE4CEB43EBECCA89C17A4E53D983F88 /* flutter_thermal_printer */ = {
@@ -1428,15 +1437,6 @@
 			);
 			name = flutter_thermal_printer;
 			path = ../Flutter/ephemeral/.symlinks/plugins/flutter_thermal_printer/macos;
-			sourceTree = "<group>";
-		};
-		FEFAD2560B05A5AA5714D695F8F89AEA /* UniPOS (Universal POS for all platforms) */ = {
-			isa = PBXGroup;
-			children = (
-				178B0544BEF6657C2EFFEC3E581D6B51 /* Billberry Lite */,
-			);
-			name = "UniPOS (Universal POS for all platforms)";
-			path = "UniPOS (Universal POS for all platforms)";
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */

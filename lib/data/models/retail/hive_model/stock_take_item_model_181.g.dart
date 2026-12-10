@@ -8,7 +8,7 @@ part of 'stock_take_item_model_181.dart';
 
 class StockTakeItemModelAdapter extends TypeAdapter<StockTakeItemModel> {
   @override
-  final int typeId = 181;
+  final typeId = 181;
 
   @override
   StockTakeItemModel read(BinaryReader reader) {
@@ -23,11 +23,11 @@ class StockTakeItemModelAdapter extends TypeAdapter<StockTakeItemModel> {
       productId: fields[3] as String,
       productName: fields[4] as String?,
       variantInfo: fields[5] as String?,
-      systemQty: fields[6] as double,
-      countedQty: fields[7] as double,
-      costPrice: fields[8] as double?,
+      systemQty: (fields[6] as num).toDouble(),
+      countedQty: (fields[7] as num).toDouble(),
+      costPrice: (fields[8] as num?)?.toDouble(),
       countedAt: fields[9] as String,
-      appliedQty: fields[10] as double?,
+      appliedQty: (fields[10] as num?)?.toDouble(),
     );
   }
 

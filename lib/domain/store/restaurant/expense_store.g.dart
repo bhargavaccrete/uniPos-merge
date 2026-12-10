@@ -12,34 +12,38 @@ mixin _$ExpenseStore on _ExpenseStore, Store {
   Computed<List<Expense>>? _$filteredExpensesComputed;
 
   @override
-  List<Expense> get filteredExpenses => (_$filteredExpensesComputed ??=
-          Computed<List<Expense>>(() => super.filteredExpenses,
-              name: '_ExpenseStore.filteredExpenses'))
-      .value;
+  List<Expense> get filteredExpenses =>
+      (_$filteredExpensesComputed ??= Computed<List<Expense>>(
+        () => super.filteredExpenses,
+        name: '_ExpenseStore.filteredExpenses',
+      )).value;
   Computed<double>? _$totalExpensesComputed;
 
   @override
-  double get totalExpenses =>
-      (_$totalExpensesComputed ??= Computed<double>(() => super.totalExpenses,
-              name: '_ExpenseStore.totalExpenses'))
-          .value;
+  double get totalExpenses => (_$totalExpensesComputed ??= Computed<double>(
+    () => super.totalExpenses,
+    name: '_ExpenseStore.totalExpenses',
+  )).value;
   Computed<double>? _$filteredTotalExpensesComputed;
 
   @override
-  double get filteredTotalExpenses => (_$filteredTotalExpensesComputed ??=
-          Computed<double>(() => super.filteredTotalExpenses,
-              name: '_ExpenseStore.filteredTotalExpenses'))
-      .value;
+  double get filteredTotalExpenses =>
+      (_$filteredTotalExpensesComputed ??= Computed<double>(
+        () => super.filteredTotalExpenses,
+        name: '_ExpenseStore.filteredTotalExpenses',
+      )).value;
   Computed<int>? _$totalExpenseCountComputed;
 
   @override
   int get totalExpenseCount => (_$totalExpenseCountComputed ??= Computed<int>(
-          () => super.totalExpenseCount,
-          name: '_ExpenseStore.totalExpenseCount'))
-      .value;
+    () => super.totalExpenseCount,
+    name: '_ExpenseStore.totalExpenseCount',
+  )).value;
 
-  late final _$expensesAtom =
-      Atom(name: '_ExpenseStore.expenses', context: context);
+  late final _$expensesAtom = Atom(
+    name: '_ExpenseStore.expenses',
+    context: context,
+  );
 
   @override
   ObservableList<Expense> get expenses {
@@ -54,8 +58,10 @@ mixin _$ExpenseStore on _ExpenseStore, Store {
     });
   }
 
-  late final _$isLoadingAtom =
-      Atom(name: '_ExpenseStore.isLoading', context: context);
+  late final _$isLoadingAtom = Atom(
+    name: '_ExpenseStore.isLoading',
+    context: context,
+  );
 
   @override
   bool get isLoading {
@@ -70,8 +76,10 @@ mixin _$ExpenseStore on _ExpenseStore, Store {
     });
   }
 
-  late final _$errorMessageAtom =
-      Atom(name: '_ExpenseStore.errorMessage', context: context);
+  late final _$errorMessageAtom = Atom(
+    name: '_ExpenseStore.errorMessage',
+    context: context,
+  );
 
   @override
   String? get errorMessage {
@@ -86,8 +94,10 @@ mixin _$ExpenseStore on _ExpenseStore, Store {
     });
   }
 
-  late final _$searchQueryAtom =
-      Atom(name: '_ExpenseStore.searchQuery', context: context);
+  late final _$searchQueryAtom = Atom(
+    name: '_ExpenseStore.searchQuery',
+    context: context,
+  );
 
   @override
   String get searchQuery {
@@ -102,8 +112,10 @@ mixin _$ExpenseStore on _ExpenseStore, Store {
     });
   }
 
-  late final _$selectedCategoryAtom =
-      Atom(name: '_ExpenseStore.selectedCategory', context: context);
+  late final _$selectedCategoryAtom = Atom(
+    name: '_ExpenseStore.selectedCategory',
+    context: context,
+  );
 
   @override
   String? get selectedCategory {
@@ -118,8 +130,10 @@ mixin _$ExpenseStore on _ExpenseStore, Store {
     });
   }
 
-  late final _$startDateAtom =
-      Atom(name: '_ExpenseStore.startDate', context: context);
+  late final _$startDateAtom = Atom(
+    name: '_ExpenseStore.startDate',
+    context: context,
+  );
 
   @override
   DateTime? get startDate {
@@ -134,8 +148,10 @@ mixin _$ExpenseStore on _ExpenseStore, Store {
     });
   }
 
-  late final _$endDateAtom =
-      Atom(name: '_ExpenseStore.endDate', context: context);
+  late final _$endDateAtom = Atom(
+    name: '_ExpenseStore.endDate',
+    context: context,
+  );
 
   @override
   DateTime? get endDate {
@@ -150,79 +166,100 @@ mixin _$ExpenseStore on _ExpenseStore, Store {
     });
   }
 
-  late final _$loadExpensesAsyncAction =
-      AsyncAction('_ExpenseStore.loadExpenses', context: context);
+  late final _$loadExpensesAsyncAction = AsyncAction(
+    '_ExpenseStore.loadExpenses',
+    context: context,
+  );
 
   @override
   Future<void> loadExpenses() {
     return _$loadExpensesAsyncAction.run(() => super.loadExpenses());
   }
 
-  late final _$refreshAsyncAction =
-      AsyncAction('_ExpenseStore.refresh', context: context);
+  late final _$refreshAsyncAction = AsyncAction(
+    '_ExpenseStore.refresh',
+    context: context,
+  );
 
   @override
   Future<void> refresh() {
     return _$refreshAsyncAction.run(() => super.refresh());
   }
 
-  late final _$addExpenseAsyncAction =
-      AsyncAction('_ExpenseStore.addExpense', context: context);
+  late final _$addExpenseAsyncAction = AsyncAction(
+    '_ExpenseStore.addExpense',
+    context: context,
+  );
 
   @override
   Future<bool> addExpense(Expense expense) {
     return _$addExpenseAsyncAction.run(() => super.addExpense(expense));
   }
 
-  late final _$getExpenseByIdAsyncAction =
-      AsyncAction('_ExpenseStore.getExpenseById', context: context);
+  late final _$getExpenseByIdAsyncAction = AsyncAction(
+    '_ExpenseStore.getExpenseById',
+    context: context,
+  );
 
   @override
   Future<Expense?> getExpenseById(String id) {
     return _$getExpenseByIdAsyncAction.run(() => super.getExpenseById(id));
   }
 
-  late final _$updateExpenseAsyncAction =
-      AsyncAction('_ExpenseStore.updateExpense', context: context);
+  late final _$updateExpenseAsyncAction = AsyncAction(
+    '_ExpenseStore.updateExpense',
+    context: context,
+  );
 
   @override
   Future<bool> updateExpense(Expense updatedExpense) {
-    return _$updateExpenseAsyncAction
-        .run(() => super.updateExpense(updatedExpense));
+    return _$updateExpenseAsyncAction.run(
+      () => super.updateExpense(updatedExpense),
+    );
   }
 
-  late final _$deleteExpenseAsyncAction =
-      AsyncAction('_ExpenseStore.deleteExpense', context: context);
+  late final _$deleteExpenseAsyncAction = AsyncAction(
+    '_ExpenseStore.deleteExpense',
+    context: context,
+  );
 
   @override
   Future<bool> deleteExpense(String id) {
     return _$deleteExpenseAsyncAction.run(() => super.deleteExpense(id));
   }
 
-  late final _$getTodaysExpensesAsyncAction =
-      AsyncAction('_ExpenseStore.getTodaysExpenses', context: context);
+  late final _$getTodaysExpensesAsyncAction = AsyncAction(
+    '_ExpenseStore.getTodaysExpenses',
+    context: context,
+  );
 
   @override
   Future<List<Expense>> getTodaysExpenses() {
     return _$getTodaysExpensesAsyncAction.run(() => super.getTodaysExpenses());
   }
 
-  late final _$getTotalExpensesByCategoryAsyncAction =
-      AsyncAction('_ExpenseStore.getTotalExpensesByCategory', context: context);
+  late final _$getTotalExpensesByCategoryAsyncAction = AsyncAction(
+    '_ExpenseStore.getTotalExpensesByCategory',
+    context: context,
+  );
 
   @override
   Future<double> getTotalExpensesByCategory(String categoryId) {
-    return _$getTotalExpensesByCategoryAsyncAction
-        .run(() => super.getTotalExpensesByCategory(categoryId));
+    return _$getTotalExpensesByCategoryAsyncAction.run(
+      () => super.getTotalExpensesByCategory(categoryId),
+    );
   }
 
-  late final _$_ExpenseStoreActionController =
-      ActionController(name: '_ExpenseStore', context: context);
+  late final _$_ExpenseStoreActionController = ActionController(
+    name: '_ExpenseStore',
+    context: context,
+  );
 
   @override
   void setSearchQuery(String query) {
     final _$actionInfo = _$_ExpenseStoreActionController.startAction(
-        name: '_ExpenseStore.setSearchQuery');
+      name: '_ExpenseStore.setSearchQuery',
+    );
     try {
       return super.setSearchQuery(query);
     } finally {
@@ -233,7 +270,8 @@ mixin _$ExpenseStore on _ExpenseStore, Store {
   @override
   void setCategoryFilter(String? category) {
     final _$actionInfo = _$_ExpenseStoreActionController.startAction(
-        name: '_ExpenseStore.setCategoryFilter');
+      name: '_ExpenseStore.setCategoryFilter',
+    );
     try {
       return super.setCategoryFilter(category);
     } finally {
@@ -244,7 +282,8 @@ mixin _$ExpenseStore on _ExpenseStore, Store {
   @override
   void setDateRange(DateTime? start, DateTime? end) {
     final _$actionInfo = _$_ExpenseStoreActionController.startAction(
-        name: '_ExpenseStore.setDateRange');
+      name: '_ExpenseStore.setDateRange',
+    );
     try {
       return super.setDateRange(start, end);
     } finally {
@@ -255,7 +294,8 @@ mixin _$ExpenseStore on _ExpenseStore, Store {
   @override
   void clearDateFilter() {
     final _$actionInfo = _$_ExpenseStoreActionController.startAction(
-        name: '_ExpenseStore.clearDateFilter');
+      name: '_ExpenseStore.clearDateFilter',
+    );
     try {
       return super.clearDateFilter();
     } finally {
@@ -266,7 +306,8 @@ mixin _$ExpenseStore on _ExpenseStore, Store {
   @override
   void clearFilters() {
     final _$actionInfo = _$_ExpenseStoreActionController.startAction(
-        name: '_ExpenseStore.clearFilters');
+      name: '_ExpenseStore.clearFilters',
+    );
     try {
       return super.clearFilters();
     } finally {
@@ -277,7 +318,8 @@ mixin _$ExpenseStore on _ExpenseStore, Store {
   @override
   void clearError() {
     final _$actionInfo = _$_ExpenseStoreActionController.startAction(
-        name: '_ExpenseStore.clearError');
+      name: '_ExpenseStore.clearError',
+    );
     try {
       return super.clearError();
     } finally {

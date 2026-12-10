@@ -1,4 +1,5 @@
-import 'package:hive/hive.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:hive_ce/hive.dart';
 
 import '../../models/retail/hive_model/attribute_model_219.dart';
 import '../../models/retail/hive_model/attribute_value_model_220.dart';
@@ -41,7 +42,7 @@ class AttributeRepository {
         final value = box.get(key);
         if (value != null) result.add(value);
       } catch (e) {
-        print('Skipping corrupted record (key $key): $e');
+        debugPrint('Skipping corrupted record (key $key): $e');
       }
     }
     return result;
@@ -62,7 +63,7 @@ class AttributeRepository {
       attributesBox.values.length; // forces deserialization; throws if corrupt
       return false;
     } catch (e) {
-      print('⚠️ Detected unreadable attribute record(s); reads will skip them. '
+      debugPrint('⚠️ Detected unreadable attribute record(s); reads will skip them. '
           'Data is preserved. ($e)');
       return true;
     }
@@ -90,9 +91,9 @@ class AttributeRepository {
       _valuesBox = await Hive.openBox<AttributeValueModel>(_attributeValuesBoxName);
       _productAttributesBox = await Hive.openBox<ProductAttributeModel>(_productAttributesBoxName);
 
-      print('✅ Attribute boxes reset successfully');
+      debugPrint('✅ Attribute boxes reset successfully');
     } catch (e) {
-      print('❌ Error resetting boxes: $e');
+      debugPrint('❌ Error resetting boxes: $e');
     }
   }
 
@@ -105,7 +106,7 @@ class AttributeRepository {
       return box.values.where((a) => a.isActive).toList()
         ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
     } catch (e) {
-      print('Error loading attributes: $e');
+      debugPrint('Error loading attributes: $e');
       // Try to recover by loading one by one
       final List<AttributeModel> validAttributes = [];
       for (var key in box.keys) {
@@ -115,7 +116,7 @@ class AttributeRepository {
             validAttributes.add(attr);
           }
         } catch (itemError) {
-          print('Skipping corrupted attribute with key $key: $itemError');
+          debugPrint('Skipping corrupted attribute with key $key: $itemError');
         }
       }
       validAttributes.sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
@@ -191,7 +192,7 @@ class AttributeRepository {
           .toList()
         ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
     } catch (e) {
-      print('Error loading values for attribute $attributeId: $e');
+      debugPrint('Error loading values for attribute $attributeId: $e');
       // Try to recover by loading one by one
       final List<AttributeValueModel> validValues = [];
       for (var key in box.keys) {
@@ -201,7 +202,7 @@ class AttributeRepository {
             validValues.add(value);
           }
         } catch (itemError) {
-          print('Skipping corrupted value with key $key: $itemError');
+          debugPrint('Skipping corrupted value with key $key: $itemError');
         }
       }
       validValues.sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
@@ -273,7 +274,7 @@ class AttributeRepository {
       return box.values.where((pa) => pa.productId == productId).toList()
         ..sort((a, b) => a.position.compareTo(b.position));
     } catch (e) {
-      print('Error loading product attributes for $productId: $e');
+      debugPrint('Error loading product attributes for $productId: $e');
       // Try to recover by loading one by one
       final List<ProductAttributeModel> validProductAttrs = [];
       for (var key in box.keys) {
@@ -283,7 +284,7 @@ class AttributeRepository {
             validProductAttrs.add(prodAttr);
           }
         } catch (itemError) {
-          print('Skipping corrupted product attribute with key $key: $itemError');
+          debugPrint('Skipping corrupted product attribute with key $key: $itemError');
         }
       }
       validProductAttrs.sort((a, b) => a.position.compareTo(b.position));
@@ -401,7 +402,7 @@ class AttributeRepository {
           a.name.toLowerCase() == name.toLowerCase() &&
           (excludeId == null || a.attributeId != excludeId));
     } catch (e) {
-      print('⚠️ Error checking attribute name exists: $e');
+      debugPrint('⚠️ Error checking attribute name exists: $e');
       // If we can't read the box, try to check one by one
       try {
         final box = attributesBox;
@@ -420,7 +421,7 @@ class AttributeRepository {
         }
         return false;
       } catch (e2) {
-        print('❌ Cannot check attribute existence: $e2');
+        debugPrint('❌ Cannot check attribute existence: $e2');
         return false; // Assume doesn't exist if we can't check
       }
     }

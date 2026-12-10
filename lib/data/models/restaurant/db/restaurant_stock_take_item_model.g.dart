@@ -9,7 +9,7 @@ part of 'restaurant_stock_take_item_model.dart';
 class RestaurantStockTakeItemModelAdapter
     extends TypeAdapter<RestaurantStockTakeItemModel> {
   @override
-  final int typeId = 149;
+  final typeId = 149;
 
   @override
   RestaurantStockTakeItemModel read(BinaryReader reader) {
@@ -22,11 +22,11 @@ class RestaurantStockTakeItemModelAdapter
       takeId: fields[1] as String,
       itemId: fields[2] as String,
       itemName: fields[3] as String?,
-      systemQty: fields[4] as double,
-      countedQty: fields[5] as double,
-      costPrice: fields[6] as double?,
+      systemQty: (fields[4] as num).toDouble(),
+      countedQty: (fields[5] as num).toDouble(),
+      costPrice: (fields[6] as num?)?.toDouble(),
       countedAt: fields[7] as String,
-      appliedQty: fields[8] as double?,
+      appliedQty: (fields[8] as num?)?.toDouble(),
     );
   }
 

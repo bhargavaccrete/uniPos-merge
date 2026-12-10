@@ -8,7 +8,7 @@ part of 'billing_tab_model_173.dart';
 
 class BillingTabModelAdapter extends TypeAdapter<BillingTabModel> {
   @override
-  final int typeId = 173;
+  final typeId = 173;
 
   @override
   BillingTabModel read(BinaryReader reader) {

@@ -114,12 +114,12 @@ class RouteNames {
   static const restaurantStaffPerformance = '/restaurant-staff-performance';
   static const restaurantCashDrawer = '/restaurant-cash-drawer';
   static const restaurantCashDrawerHistory = '/restaurant-cash-drawer-history';
-  // static const restaurantReportsPerformanceStatistics  = '/restaurant-report-performanxestatisticsreport';
 
   // Restaurant - Settings
   static const restaurantSettings = '/restaurant-settings';
   static const restaurantStoreInfo = '/restaurant-store-info';
   static const restaurantUsageLimit = '/restaurant-usage-limit';
+  static const restaurantPlanDetails = '/restaurant-plan-details';
   static const restaurantLicensing = '/restaurant-licensing';
   static const restaurantOrderSettings = '/restaurant-order-settings';
   static const restaurantPaymentMethods = '/restaurant-payment-methods';
@@ -146,8 +146,8 @@ class RouteNames {
   static const restaurantCustomizationDrawer = '/restaurant-customization';
   static const restaurantAddPrinter = '/restaurant-addprinter';
   static const restaurantBulkImport = '/restaurant-bulk-import';
-  static const restaurantDataGenratorScreen = '/restaurant-datageneratorscreen';
-  static const restaurantSplashPreview = '/restaurant-splash-preview';
+  // [DEV-ONLY] static const restaurantDataGenratorScreen = '/restaurant-datageneratorscreen';
+  // [DEV-ONLY] static const restaurantSplashPreview = '/restaurant-splash-preview';
   static const restaurantlogin = '/restaurant-login';
 
   // Retail

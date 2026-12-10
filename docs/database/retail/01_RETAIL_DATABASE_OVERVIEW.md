@@ -44,8 +44,8 @@ Retail data is stored in **Hive**. Hive is a **key-value** database written in p
 | Package | Version | `pubspec.yaml` line | What retail uses it for |
 |---|---|---|---|
 | `hive` | ^2.2.3 | 42 | All domain data |
-| `hive_flutter` | ^1.1.0 | 43 | `Hive.initFlutter()` (`hive_init.dart:108`) |
-| `hive_generator` (dev) | ^2.0.1 | 140 | Generates the `*.g.dart` adapters |
+| `hive_ce_flutter` | ^2.6.0 | 43 | `Hive.initFlutter()` (`hive_init.dart:108`) |
+| `hive_ce_generator` (dev) | ^1.12.0 | 140 | Generates the `*.g.dart` adapters |
 | `shared_preferences` | ^2.2.2 | 64 | Settings, login session, store info (§6.2) |
 | `flutter_secure_storage` | ^10.0.0 | 96 | Backup password, license token and manifest (§6.3) |
 | `encrypt` | ^5.0.3 | 97 | AES-256-CBC for backups |

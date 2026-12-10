@@ -221,6 +221,9 @@ class _LicenseLockScreenState extends State<LicenseLockScreen> {
     } else if (_isExpired) {
       msg =
           'Your license has expired. Contact Bill Berry for a new key to continue using Bill Berry Lite.';
+    } else if (_store.removedNotice != null) {
+      // Key was deleted by the provider (server reason 'DELETED').
+      msg = _store.removedNotice!;
     } else {
       msg =
           'This device is not licensed. Enter your license key to unlock the app.';

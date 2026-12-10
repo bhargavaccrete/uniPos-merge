@@ -8,7 +8,7 @@ part of 'grn_item_model_214.dart';
 
 class GRNItemModelAdapter extends TypeAdapter<GRNItemModel> {
   @override
-  final int typeId = 164;
+  final typeId = 164;
 
   @override
   GRNItemModel read(BinaryReader reader) {
@@ -24,16 +24,16 @@ class GRNItemModelAdapter extends TypeAdapter<GRNItemModel> {
       productId: fields[4] as String,
       productName: fields[5] as String?,
       variantInfo: fields[6] as String?,
-      orderedQty: fields[7] as double,
-      receivedQty: fields[8] as double,
-      acceptedQty: fields[9] as double,
-      damagedQty: fields[10] as double?,
+      orderedQty: (fields[7] as num).toDouble(),
+      receivedQty: (fields[8] as num).toDouble(),
+      acceptedQty: (fields[9] as num).toDouble(),
+      damagedQty: (fields[10] as num?)?.toDouble(),
       damagedHandling: fields[11] as String?,
-      costPrice: fields[12] as double?,
-      totalAmount: fields[13] as double?,
+      costPrice: (fields[12] as num?)?.toDouble(),
+      totalAmount: (fields[13] as num?)?.toDouble(),
       remarks: fields[14] as String?,
       createdAt: fields[15] as String,
-      damagedAmount: fields[16] as double?,
+      damagedAmount: (fields[16] as num?)?.toDouble(),
     );
   }
 

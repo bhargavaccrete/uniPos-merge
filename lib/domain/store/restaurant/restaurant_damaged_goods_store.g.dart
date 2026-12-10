@@ -12,41 +12,43 @@ mixin _$RestaurantDamagedGoodsStore on _RestaurantDamagedGoodsStore, Store {
   Computed<int>? _$openReturnCountComputed;
 
   @override
-  int get openReturnCount =>
-      (_$openReturnCountComputed ??= Computed<int>(() => super.openReturnCount,
-              name: '_RestaurantDamagedGoodsStore.openReturnCount'))
-          .value;
+  int get openReturnCount => (_$openReturnCountComputed ??= Computed<int>(
+    () => super.openReturnCount,
+    name: '_RestaurantDamagedGoodsStore.openReturnCount',
+  )).value;
   Computed<int>? _$openClaimCountComputed;
 
   @override
-  int get openClaimCount =>
-      (_$openClaimCountComputed ??= Computed<int>(() => super.openClaimCount,
-              name: '_RestaurantDamagedGoodsStore.openClaimCount'))
-          .value;
+  int get openClaimCount => (_$openClaimCountComputed ??= Computed<int>(
+    () => super.openClaimCount,
+    name: '_RestaurantDamagedGoodsStore.openClaimCount',
+  )).value;
   Computed<double>? _$openClaimValueComputed;
 
   @override
-  double get openClaimValue =>
-      (_$openClaimValueComputed ??= Computed<double>(() => super.openClaimValue,
-              name: '_RestaurantDamagedGoodsStore.openClaimValue'))
-          .value;
+  double get openClaimValue => (_$openClaimValueComputed ??= Computed<double>(
+    () => super.openClaimValue,
+    name: '_RestaurantDamagedGoodsStore.openClaimValue',
+  )).value;
   Computed<double>? _$totalLossValueComputed;
 
   @override
-  double get totalLossValue =>
-      (_$totalLossValueComputed ??= Computed<double>(() => super.totalLossValue,
-              name: '_RestaurantDamagedGoodsStore.totalLossValue'))
-          .value;
+  double get totalLossValue => (_$totalLossValueComputed ??= Computed<double>(
+    () => super.totalLossValue,
+    name: '_RestaurantDamagedGoodsStore.totalLossValue',
+  )).value;
   Computed<double>? _$totalLossQtyComputed;
 
   @override
-  double get totalLossQty =>
-      (_$totalLossQtyComputed ??= Computed<double>(() => super.totalLossQty,
-              name: '_RestaurantDamagedGoodsStore.totalLossQty'))
-          .value;
+  double get totalLossQty => (_$totalLossQtyComputed ??= Computed<double>(
+    () => super.totalLossQty,
+    name: '_RestaurantDamagedGoodsStore.totalLossQty',
+  )).value;
 
   late final _$purchaseReturnsAtom = Atom(
-      name: '_RestaurantDamagedGoodsStore.purchaseReturns', context: context);
+    name: '_RestaurantDamagedGoodsStore.purchaseReturns',
+    context: context,
+  );
 
   @override
   ObservableList<RestaurantPurchaseReturnModel> get purchaseReturns {
@@ -62,7 +64,9 @@ mixin _$RestaurantDamagedGoodsStore on _RestaurantDamagedGoodsStore, Store {
   }
 
   late final _$supplierClaimsAtom = Atom(
-      name: '_RestaurantDamagedGoodsStore.supplierClaims', context: context);
+    name: '_RestaurantDamagedGoodsStore.supplierClaims',
+    context: context,
+  );
 
   @override
   ObservableList<RestaurantSupplierClaimModel> get supplierClaims {
@@ -78,7 +82,9 @@ mixin _$RestaurantDamagedGoodsStore on _RestaurantDamagedGoodsStore, Store {
   }
 
   late final _$inventoryLossesAtom = Atom(
-      name: '_RestaurantDamagedGoodsStore.inventoryLosses', context: context);
+    name: '_RestaurantDamagedGoodsStore.inventoryLosses',
+    context: context,
+  );
 
   @override
   ObservableList<RestaurantInventoryLossModel> get inventoryLosses {
@@ -93,8 +99,10 @@ mixin _$RestaurantDamagedGoodsStore on _RestaurantDamagedGoodsStore, Store {
     });
   }
 
-  late final _$isLoadingAtom =
-      Atom(name: '_RestaurantDamagedGoodsStore.isLoading', context: context);
+  late final _$isLoadingAtom = Atom(
+    name: '_RestaurantDamagedGoodsStore.isLoading',
+    context: context,
+  );
 
   @override
   bool get isLoading {
@@ -109,8 +117,10 @@ mixin _$RestaurantDamagedGoodsStore on _RestaurantDamagedGoodsStore, Store {
     });
   }
 
-  late final _$errorMessageAtom =
-      Atom(name: '_RestaurantDamagedGoodsStore.errorMessage', context: context);
+  late final _$errorMessageAtom = Atom(
+    name: '_RestaurantDamagedGoodsStore.errorMessage',
+    context: context,
+  );
 
   @override
   String? get errorMessage {
@@ -125,8 +135,10 @@ mixin _$RestaurantDamagedGoodsStore on _RestaurantDamagedGoodsStore, Store {
     });
   }
 
-  late final _$loadAllAsyncAction =
-      AsyncAction('_RestaurantDamagedGoodsStore.loadAll', context: context);
+  late final _$loadAllAsyncAction = AsyncAction(
+    '_RestaurantDamagedGoodsStore.loadAll',
+    context: context,
+  );
 
   @override
   Future<void> loadAll() {
@@ -134,65 +146,84 @@ mixin _$RestaurantDamagedGoodsStore on _RestaurantDamagedGoodsStore, Store {
   }
 
   late final _$recordFromGRNAsyncAction = AsyncAction(
-      '_RestaurantDamagedGoodsStore.recordFromGRN',
-      context: context);
+    '_RestaurantDamagedGoodsStore.recordFromGRN',
+    context: context,
+  );
 
   @override
-  Future<RestaurantDamagedGoodsOutcome> recordFromGRN(
-      {required RestaurantGRNModel grn,
-      required List<RestaurantGRNItemModel> items}) {
-    return _$recordFromGRNAsyncAction
-        .run(() => super.recordFromGRN(grn: grn, items: items));
+  Future<RestaurantDamagedGoodsOutcome> recordFromGRN({
+    required RestaurantGRNModel grn,
+    required List<RestaurantGRNItemModel> items,
+  }) {
+    return _$recordFromGRNAsyncAction.run(
+      () => super.recordFromGRN(grn: grn, items: items),
+    );
   }
 
   late final _$recordCreditNoteAsyncAction = AsyncAction(
-      '_RestaurantDamagedGoodsStore.recordCreditNote',
-      context: context);
+    '_RestaurantDamagedGoodsStore.recordCreditNote',
+    context: context,
+  );
 
   @override
-  Future<bool> recordCreditNote(
-      {required String returnId,
-      required String creditNoteNumber,
-      double? amount,
-      String? date}) {
-    return _$recordCreditNoteAsyncAction.run(() => super.recordCreditNote(
+  Future<bool> recordCreditNote({
+    required String returnId,
+    required String creditNoteNumber,
+    double? amount,
+    String? date,
+  }) {
+    return _$recordCreditNoteAsyncAction.run(
+      () => super.recordCreditNote(
         returnId: returnId,
         creditNoteNumber: creditNoteNumber,
         amount: amount,
-        date: date));
+        date: date,
+      ),
+    );
   }
 
   late final _$cancelPurchaseReturnAsyncAction = AsyncAction(
-      '_RestaurantDamagedGoodsStore.cancelPurchaseReturn',
-      context: context);
+    '_RestaurantDamagedGoodsStore.cancelPurchaseReturn',
+    context: context,
+  );
 
   @override
   Future<bool> cancelPurchaseReturn(String returnId, {String? reason}) {
-    return _$cancelPurchaseReturnAsyncAction
-        .run(() => super.cancelPurchaseReturn(returnId, reason: reason));
+    return _$cancelPurchaseReturnAsyncAction.run(
+      () => super.cancelPurchaseReturn(returnId, reason: reason),
+    );
   }
 
   late final _$updateClaimStatusAsyncAction = AsyncAction(
-      '_RestaurantDamagedGoodsStore.updateClaimStatus',
-      context: context);
+    '_RestaurantDamagedGoodsStore.updateClaimStatus',
+    context: context,
+  );
 
   @override
-  Future<bool> updateClaimStatus(
-      {required String claimId,
-      required RestaurantSupplierClaimStatus status,
-      String? resolutionNote}) {
-    return _$updateClaimStatusAsyncAction.run(() => super.updateClaimStatus(
-        claimId: claimId, status: status, resolutionNote: resolutionNote));
+  Future<bool> updateClaimStatus({
+    required String claimId,
+    required RestaurantSupplierClaimStatus status,
+    String? resolutionNote,
+  }) {
+    return _$updateClaimStatusAsyncAction.run(
+      () => super.updateClaimStatus(
+        claimId: claimId,
+        status: status,
+        resolutionNote: resolutionNote,
+      ),
+    );
   }
 
   late final _$writeOffRejectedClaimAsyncAction = AsyncAction(
-      '_RestaurantDamagedGoodsStore.writeOffRejectedClaim',
-      context: context);
+    '_RestaurantDamagedGoodsStore.writeOffRejectedClaim',
+    context: context,
+  );
 
   @override
   Future<List<String>> writeOffRejectedClaim(String claimId) {
-    return _$writeOffRejectedClaimAsyncAction
-        .run(() => super.writeOffRejectedClaim(claimId));
+    return _$writeOffRejectedClaimAsyncAction.run(
+      () => super.writeOffRejectedClaim(claimId),
+    );
   }
 
   @override

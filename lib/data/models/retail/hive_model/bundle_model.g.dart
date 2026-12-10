@@ -8,7 +8,7 @@ part of 'bundle_model.dart';
 
 class RetailBundleModelAdapter extends TypeAdapter<RetailBundleModel> {
   @override
-  final int typeId = 182;
+  final typeId = 182;
 
   @override
   RetailBundleModel read(BinaryReader reader) {
@@ -20,7 +20,9 @@ class RetailBundleModelAdapter extends TypeAdapter<RetailBundleModel> {
       id: fields[0] as String,
       productId: fields[1] as String,
       variantId: fields[2] as String,
-      components: (fields[3] as List).cast<BundleComponentModel>(),
+      components: fields[3] == null
+          ? const []
+          : (fields[3] as List).cast<BundleComponentModel>(),
       createdAt: fields[4] as String,
       updatedAt: fields[5] as String,
     );

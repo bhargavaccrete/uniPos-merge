@@ -8,7 +8,7 @@ part of 'payment_method.dart';
 
 class PaymentMethodAdapter extends TypeAdapter<PaymentMethod> {
   @override
-  final int typeId = 6;
+  final typeId = 6;
 
   @override
   PaymentMethod read(BinaryReader reader) {
@@ -21,8 +21,8 @@ class PaymentMethodAdapter extends TypeAdapter<PaymentMethod> {
       name: fields[1] as String,
       value: fields[2] as String,
       iconName: fields[3] as String,
-      isEnabled: fields[4] as bool,
-      sortOrder: fields[5] as int,
+      isEnabled: fields[4] == null ? true : fields[4] as bool,
+      sortOrder: fields[5] == null ? 0 : (fields[5] as num).toInt(),
     );
   }
 

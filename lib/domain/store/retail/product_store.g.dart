@@ -15,12 +15,15 @@ mixin _$ProductStore on _ProductStore, Store {
   Map<String, List<VarianteModel>> get variantsByProduct =>
       (_$variantsByProductComputed ??=
               Computed<Map<String, List<VarianteModel>>>(
-                  () => super.variantsByProduct,
-                  name: '_ProductStore.variantsByProduct'))
+                () => super.variantsByProduct,
+                name: '_ProductStore.variantsByProduct',
+              ))
           .value;
 
-  late final _$productsAtom =
-      Atom(name: '_ProductStore.products', context: context);
+  late final _$productsAtom = Atom(
+    name: '_ProductStore.products',
+    context: context,
+  );
 
   @override
   ObservableList<ProductModel> get products {
@@ -35,8 +38,10 @@ mixin _$ProductStore on _ProductStore, Store {
     });
   }
 
-  late final _$variantsAtom =
-      Atom(name: '_ProductStore.variants', context: context);
+  late final _$variantsAtom = Atom(
+    name: '_ProductStore.variants',
+    context: context,
+  );
 
   @override
   ObservableList<VarianteModel> get variants {
@@ -51,110 +56,140 @@ mixin _$ProductStore on _ProductStore, Store {
     });
   }
 
-  late final _$loadProductsAsyncAction =
-      AsyncAction('_ProductStore.loadProducts', context: context);
+  late final _$loadProductsAsyncAction = AsyncAction(
+    '_ProductStore.loadProducts',
+    context: context,
+  );
 
   @override
   Future<void> loadProducts() {
     return _$loadProductsAsyncAction.run(() => super.loadProducts());
   }
 
-  late final _$addProductAsyncAction =
-      AsyncAction('_ProductStore.addProduct', context: context);
+  late final _$addProductAsyncAction = AsyncAction(
+    '_ProductStore.addProduct',
+    context: context,
+  );
 
   @override
   Future<void> addProduct(ProductModel product) {
     return _$addProductAsyncAction.run(() => super.addProduct(product));
   }
 
-  late final _$createSimpleProductAsyncAction =
-      AsyncAction('_ProductStore.createSimpleProduct', context: context);
+  late final _$createSimpleProductAsyncAction = AsyncAction(
+    '_ProductStore.createSimpleProduct',
+    context: context,
+  );
 
   @override
-  Future<(ProductModel, VarianteModel)> createSimpleProduct(
-      {required String name,
-      required String categoryId,
-      required String barcode,
-      required double sellingPrice,
-      double? mrp,
-      double stockQty = 1}) {
-    return _$createSimpleProductAsyncAction.run(() => super.createSimpleProduct(
+  Future<(ProductModel, VarianteModel)> createSimpleProduct({
+    required String name,
+    required String categoryId,
+    required String barcode,
+    required double sellingPrice,
+    double? mrp,
+    double stockQty = 1,
+  }) {
+    return _$createSimpleProductAsyncAction.run(
+      () => super.createSimpleProduct(
         name: name,
         categoryId: categoryId,
         barcode: barcode,
         sellingPrice: sellingPrice,
         mrp: mrp,
-        stockQty: stockQty));
+        stockQty: stockQty,
+      ),
+    );
   }
 
-  late final _$updateProductAsyncAction =
-      AsyncAction('_ProductStore.updateProduct', context: context);
+  late final _$updateProductAsyncAction = AsyncAction(
+    '_ProductStore.updateProduct',
+    context: context,
+  );
 
   @override
   Future<void> updateProduct(ProductModel product) {
     return _$updateProductAsyncAction.run(() => super.updateProduct(product));
   }
 
-  late final _$deleteProductAsyncAction =
-      AsyncAction('_ProductStore.deleteProduct', context: context);
+  late final _$deleteProductAsyncAction = AsyncAction(
+    '_ProductStore.deleteProduct',
+    context: context,
+  );
 
   @override
   Future<void> deleteProduct(String productId) {
     return _$deleteProductAsyncAction.run(() => super.deleteProduct(productId));
   }
 
-  late final _$loadVariantsAsyncAction =
-      AsyncAction('_ProductStore.loadVariants', context: context);
+  late final _$loadVariantsAsyncAction = AsyncAction(
+    '_ProductStore.loadVariants',
+    context: context,
+  );
 
   @override
   Future<void> loadVariants() {
     return _$loadVariantsAsyncAction.run(() => super.loadVariants());
   }
 
-  late final _$addVariantAsyncAction =
-      AsyncAction('_ProductStore.addVariant', context: context);
+  late final _$addVariantAsyncAction = AsyncAction(
+    '_ProductStore.addVariant',
+    context: context,
+  );
 
   @override
   Future<VariantWriteResult> addVariant(VarianteModel variant) {
     return _$addVariantAsyncAction.run(() => super.addVariant(variant));
   }
 
-  late final _$updateVariantAsyncAction =
-      AsyncAction('_ProductStore.updateVariant', context: context);
+  late final _$updateVariantAsyncAction = AsyncAction(
+    '_ProductStore.updateVariant',
+    context: context,
+  );
 
   @override
   Future<VariantWriteResult> updateVariant(VarianteModel variant) {
     return _$updateVariantAsyncAction.run(() => super.updateVariant(variant));
   }
 
-  late final _$deleteVariantAsyncAction =
-      AsyncAction('_ProductStore.deleteVariant', context: context);
+  late final _$deleteVariantAsyncAction = AsyncAction(
+    '_ProductStore.deleteVariant',
+    context: context,
+  );
 
   @override
   Future<void> deleteVariant(String variantId) {
     return _$deleteVariantAsyncAction.run(() => super.deleteVariant(variantId));
   }
 
-  late final _$updateVariantStockAsyncAction =
-      AsyncAction('_ProductStore.updateVariantStock', context: context);
+  late final _$updateVariantStockAsyncAction = AsyncAction(
+    '_ProductStore.updateVariantStock',
+    context: context,
+  );
 
   @override
   Future<void> updateVariantStock(String variantId, double newStock) {
-    return _$updateVariantStockAsyncAction
-        .run(() => super.updateVariantStock(variantId, newStock));
+    return _$updateVariantStockAsyncAction.run(
+      () => super.updateVariantStock(variantId, newStock),
+    );
   }
 
-  late final _$updateVariantCostPriceAsyncAction =
-      AsyncAction('_ProductStore.updateVariantCostPrice', context: context);
+  late final _$updateVariantCostPriceAsyncAction = AsyncAction(
+    '_ProductStore.updateVariantCostPrice',
+    context: context,
+  );
 
   @override
   Future<void> updateVariantCostPrice(String variantId, double newCostPrice) {
-    return _$updateVariantCostPriceAsyncAction
-        .run(() => super.updateVariantCostPrice(variantId, newCostPrice));
+    return _$updateVariantCostPriceAsyncAction.run(
+      () => super.updateVariantCostPrice(variantId, newCostPrice),
+    );
   }
 
-  late final _$clearAllDataAsyncAction =
-      AsyncAction('_ProductStore.clearAllData', context: context);
+  late final _$clearAllDataAsyncAction = AsyncAction(
+    '_ProductStore.clearAllData',
+    context: context,
+  );
 
   @override
   Future<void> clearAllData() {

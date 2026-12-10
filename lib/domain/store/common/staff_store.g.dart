@@ -12,30 +12,33 @@ mixin _$StaffStore on _StaffStore, Store {
   Computed<List<StaffModel>>? _$filteredStaffComputed;
 
   @override
-  List<StaffModel> get filteredStaff => (_$filteredStaffComputed ??=
-          Computed<List<StaffModel>>(() => super.filteredStaff,
-              name: '_StaffStore.filteredStaff'))
-      .value;
+  List<StaffModel> get filteredStaff =>
+      (_$filteredStaffComputed ??= Computed<List<StaffModel>>(
+        () => super.filteredStaff,
+        name: '_StaffStore.filteredStaff',
+      )).value;
   Computed<List<StaffModel>>? _$activeStaffComputed;
 
   @override
-  List<StaffModel> get activeStaff => (_$activeStaffComputed ??=
-          Computed<List<StaffModel>>(() => super.activeStaff,
-              name: '_StaffStore.activeStaff'))
-      .value;
+  List<StaffModel> get activeStaff =>
+      (_$activeStaffComputed ??= Computed<List<StaffModel>>(
+        () => super.activeStaff,
+        name: '_StaffStore.activeStaff',
+      )).value;
   Computed<int>? _$totalStaffComputed;
 
   @override
-  int get totalStaff => (_$totalStaffComputed ??=
-          Computed<int>(() => super.totalStaff, name: '_StaffStore.totalStaff'))
-      .value;
+  int get totalStaff => (_$totalStaffComputed ??= Computed<int>(
+    () => super.totalStaff,
+    name: '_StaffStore.totalStaff',
+  )).value;
   Computed<int>? _$activeStaffCountComputed;
 
   @override
   int get activeStaffCount => (_$activeStaffCountComputed ??= Computed<int>(
-          () => super.activeStaffCount,
-          name: '_StaffStore.activeStaffCount'))
-      .value;
+    () => super.activeStaffCount,
+    name: '_StaffStore.activeStaffCount',
+  )).value;
 
   late final _$staffAtom = Atom(name: '_StaffStore.staff', context: context);
 
@@ -52,8 +55,10 @@ mixin _$StaffStore on _StaffStore, Store {
     });
   }
 
-  late final _$isLoadingAtom =
-      Atom(name: '_StaffStore.isLoading', context: context);
+  late final _$isLoadingAtom = Atom(
+    name: '_StaffStore.isLoading',
+    context: context,
+  );
 
   @override
   bool get isLoading {
@@ -68,8 +73,10 @@ mixin _$StaffStore on _StaffStore, Store {
     });
   }
 
-  late final _$errorMessageAtom =
-      Atom(name: '_StaffStore.errorMessage', context: context);
+  late final _$errorMessageAtom = Atom(
+    name: '_StaffStore.errorMessage',
+    context: context,
+  );
 
   @override
   String? get errorMessage {
@@ -84,8 +91,10 @@ mixin _$StaffStore on _StaffStore, Store {
     });
   }
 
-  late final _$searchQueryAtom =
-      Atom(name: '_StaffStore.searchQuery', context: context);
+  late final _$searchQueryAtom = Atom(
+    name: '_StaffStore.searchQuery',
+    context: context,
+  );
 
   @override
   String get searchQuery {
@@ -100,8 +109,10 @@ mixin _$StaffStore on _StaffStore, Store {
     });
   }
 
-  late final _$selectedCashierStatusAtom =
-      Atom(name: '_StaffStore.selectedCashierStatus', context: context);
+  late final _$selectedCashierStatusAtom = Atom(
+    name: '_StaffStore.selectedCashierStatus',
+    context: context,
+  );
 
   @override
   String? get selectedCashierStatus {
@@ -111,14 +122,19 @@ mixin _$StaffStore on _StaffStore, Store {
 
   @override
   set selectedCashierStatus(String? value) {
-    _$selectedCashierStatusAtom.reportWrite(value, super.selectedCashierStatus,
-        () {
-      super.selectedCashierStatus = value;
-    });
+    _$selectedCashierStatusAtom.reportWrite(
+      value,
+      super.selectedCashierStatus,
+      () {
+        super.selectedCashierStatus = value;
+      },
+    );
   }
 
-  late final _$showActiveOnlyAtom =
-      Atom(name: '_StaffStore.showActiveOnly', context: context);
+  late final _$showActiveOnlyAtom = Atom(
+    name: '_StaffStore.showActiveOnly',
+    context: context,
+  );
 
   @override
   bool get showActiveOnly {
@@ -133,78 +149,98 @@ mixin _$StaffStore on _StaffStore, Store {
     });
   }
 
-  late final _$loadStaffAsyncAction =
-      AsyncAction('_StaffStore.loadStaff', context: context);
+  late final _$loadStaffAsyncAction = AsyncAction(
+    '_StaffStore.loadStaff',
+    context: context,
+  );
 
   @override
   Future<void> loadStaff() {
     return _$loadStaffAsyncAction.run(() => super.loadStaff());
   }
 
-  late final _$refreshAsyncAction =
-      AsyncAction('_StaffStore.refresh', context: context);
+  late final _$refreshAsyncAction = AsyncAction(
+    '_StaffStore.refresh',
+    context: context,
+  );
 
   @override
   Future<void> refresh() {
     return _$refreshAsyncAction.run(() => super.refresh());
   }
 
-  late final _$addStaffAsyncAction =
-      AsyncAction('_StaffStore.addStaff', context: context);
+  late final _$addStaffAsyncAction = AsyncAction(
+    '_StaffStore.addStaff',
+    context: context,
+  );
 
   @override
   Future<bool> addStaff(StaffModel newStaff) {
     return _$addStaffAsyncAction.run(() => super.addStaff(newStaff));
   }
 
-  late final _$getStaffByIdAsyncAction =
-      AsyncAction('_StaffStore.getStaffById', context: context);
+  late final _$getStaffByIdAsyncAction = AsyncAction(
+    '_StaffStore.getStaffById',
+    context: context,
+  );
 
   @override
   Future<StaffModel?> getStaffById(String id) {
     return _$getStaffByIdAsyncAction.run(() => super.getStaffById(id));
   }
 
-  late final _$updateStaffAsyncAction =
-      AsyncAction('_StaffStore.updateStaff', context: context);
+  late final _$updateStaffAsyncAction = AsyncAction(
+    '_StaffStore.updateStaff',
+    context: context,
+  );
 
   @override
   Future<bool> updateStaff(StaffModel updatedStaff) {
     return _$updateStaffAsyncAction.run(() => super.updateStaff(updatedStaff));
   }
 
-  late final _$deleteStaffAsyncAction =
-      AsyncAction('_StaffStore.deleteStaff', context: context);
+  late final _$deleteStaffAsyncAction = AsyncAction(
+    '_StaffStore.deleteStaff',
+    context: context,
+  );
 
   @override
   Future<bool> deleteStaff(String id) {
     return _$deleteStaffAsyncAction.run(() => super.deleteStaff(id));
   }
 
-  late final _$searchStaffAsyncAction =
-      AsyncAction('_StaffStore.searchStaff', context: context);
+  late final _$searchStaffAsyncAction = AsyncAction(
+    '_StaffStore.searchStaff',
+    context: context,
+  );
 
   @override
   Future<List<StaffModel>> searchStaff(String query) {
     return _$searchStaffAsyncAction.run(() => super.searchStaff(query));
   }
 
-  late final _$getStaffByCashierStatusAsyncAction =
-      AsyncAction('_StaffStore.getStaffByCashierStatus', context: context);
+  late final _$getStaffByCashierStatusAsyncAction = AsyncAction(
+    '_StaffStore.getStaffByCashierStatus',
+    context: context,
+  );
 
   @override
   Future<List<StaffModel>> getStaffByCashierStatus(String isCashier) {
-    return _$getStaffByCashierStatusAsyncAction
-        .run(() => super.getStaffByCashierStatus(isCashier));
+    return _$getStaffByCashierStatusAsyncAction.run(
+      () => super.getStaffByCashierStatus(isCashier),
+    );
   }
 
-  late final _$_StaffStoreActionController =
-      ActionController(name: '_StaffStore', context: context);
+  late final _$_StaffStoreActionController = ActionController(
+    name: '_StaffStore',
+    context: context,
+  );
 
   @override
   void setSearchQuery(String query) {
     final _$actionInfo = _$_StaffStoreActionController.startAction(
-        name: '_StaffStore.setSearchQuery');
+      name: '_StaffStore.setSearchQuery',
+    );
     try {
       return super.setSearchQuery(query);
     } finally {
@@ -215,7 +251,8 @@ mixin _$StaffStore on _StaffStore, Store {
   @override
   void setCashierStatusFilter(String? status) {
     final _$actionInfo = _$_StaffStoreActionController.startAction(
-        name: '_StaffStore.setCashierStatusFilter');
+      name: '_StaffStore.setCashierStatusFilter',
+    );
     try {
       return super.setCashierStatusFilter(status);
     } finally {
@@ -226,7 +263,8 @@ mixin _$StaffStore on _StaffStore, Store {
   @override
   void setShowActiveOnly(bool value) {
     final _$actionInfo = _$_StaffStoreActionController.startAction(
-        name: '_StaffStore.setShowActiveOnly');
+      name: '_StaffStore.setShowActiveOnly',
+    );
     try {
       return super.setShowActiveOnly(value);
     } finally {
@@ -237,7 +275,8 @@ mixin _$StaffStore on _StaffStore, Store {
   @override
   void clearFilters() {
     final _$actionInfo = _$_StaffStoreActionController.startAction(
-        name: '_StaffStore.clearFilters');
+      name: '_StaffStore.clearFilters',
+    );
     try {
       return super.clearFilters();
     } finally {
@@ -248,7 +287,8 @@ mixin _$StaffStore on _StaffStore, Store {
   @override
   void clearError() {
     final _$actionInfo = _$_StaffStoreActionController.startAction(
-        name: '_StaffStore.clearError');
+      name: '_StaffStore.clearError',
+    );
     try {
       return super.clearError();
     } finally {

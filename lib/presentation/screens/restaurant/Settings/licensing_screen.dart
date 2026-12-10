@@ -12,6 +12,7 @@ import 'package:billberrylite/util/color.dart';
 import 'package:billberrylite/presentation/widget/componets/common/app_dialog.dart';
 import 'package:billberrylite/util/common/app_responsive.dart';
 import 'package:billberrylite/presentation/widget/componets/common/primary_app_bar.dart';
+import 'package:billberrylite/presentation/screens/common/plan/plan_details_screen.dart';
 
 class LicensingScreen extends StatefulWidget {
   const LicensingScreen({super.key});
@@ -245,6 +246,16 @@ class _LicensingScreenState extends State<LicensingScreen> {
                         );
                       }
                     },
+            ),
+            const SizedBox(height: 10),
+            _actionButton(
+              label: 'View Plan & Limits',
+              icon: Icons.workspace_premium_rounded,
+              color: AppColors.primary,
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const PlanDetailsScreen()),
+              ),
             ),
             const SizedBox(height: 10),
             _actionButton(

@@ -8,7 +8,7 @@ part of 'extramodel_303.dart';
 
 class ExtramodelAdapter extends TypeAdapter<Extramodel> {
   @override
-  final int typeId = 103;
+  final typeId = 103;
 
   @override
   Extramodel read(BinaryReader reader) {
@@ -19,14 +19,16 @@ class ExtramodelAdapter extends TypeAdapter<Extramodel> {
     return Extramodel(
       Id: fields[0] as String,
       Ename: fields[1] as String,
-      isEnabled: fields[2] as bool?,
-      topping: (fields[3] as List?)?.cast<Topping>(),
+      isEnabled: fields[2] == null ? true : fields[2] as bool?,
+      topping: fields[3] == null
+          ? const []
+          : (fields[3] as List?)?.cast<Topping>(),
       createdTime: fields[4] as DateTime?,
       lastEditedTime: fields[5] as DateTime?,
       editedBy: fields[6] as String?,
-      editCount: fields[7] as int,
-      minimum: fields[8] as int?,
-      maximum: fields[9] as int?,
+      editCount: fields[7] == null ? 0 : (fields[7] as num).toInt(),
+      minimum: (fields[8] as num?)?.toInt(),
+      maximum: (fields[9] as num?)?.toInt(),
     );
   }
 

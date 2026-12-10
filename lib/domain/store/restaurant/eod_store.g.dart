@@ -12,27 +12,30 @@ mixin _$EodStore on _EodStore, Store {
   Computed<List<EndOfDayReport>>? _$filteredReportsComputed;
 
   @override
-  List<EndOfDayReport> get filteredReports => (_$filteredReportsComputed ??=
-          Computed<List<EndOfDayReport>>(() => super.filteredReports,
-              name: '_EodStore.filteredReports'))
-      .value;
+  List<EndOfDayReport> get filteredReports =>
+      (_$filteredReportsComputed ??= Computed<List<EndOfDayReport>>(
+        () => super.filteredReports,
+        name: '_EodStore.filteredReports',
+      )).value;
   Computed<int>? _$totalReportsComputed;
 
   @override
-  int get totalReports =>
-      (_$totalReportsComputed ??= Computed<int>(() => super.totalReports,
-              name: '_EodStore.totalReports'))
-          .value;
+  int get totalReports => (_$totalReportsComputed ??= Computed<int>(
+    () => super.totalReports,
+    name: '_EodStore.totalReports',
+  )).value;
   Computed<double>? _$totalRevenueComputed;
 
   @override
-  double get totalRevenue =>
-      (_$totalRevenueComputed ??= Computed<double>(() => super.totalRevenue,
-              name: '_EodStore.totalRevenue'))
-          .value;
+  double get totalRevenue => (_$totalRevenueComputed ??= Computed<double>(
+    () => super.totalRevenue,
+    name: '_EodStore.totalRevenue',
+  )).value;
 
-  late final _$eodReportsAtom =
-      Atom(name: '_EodStore.eodReports', context: context);
+  late final _$eodReportsAtom = Atom(
+    name: '_EodStore.eodReports',
+    context: context,
+  );
 
   @override
   ObservableList<EndOfDayReport> get eodReports {
@@ -47,8 +50,10 @@ mixin _$EodStore on _EodStore, Store {
     });
   }
 
-  late final _$isLoadingAtom =
-      Atom(name: '_EodStore.isLoading', context: context);
+  late final _$isLoadingAtom = Atom(
+    name: '_EodStore.isLoading',
+    context: context,
+  );
 
   @override
   bool get isLoading {
@@ -63,8 +68,10 @@ mixin _$EodStore on _EodStore, Store {
     });
   }
 
-  late final _$errorMessageAtom =
-      Atom(name: '_EodStore.errorMessage', context: context);
+  late final _$errorMessageAtom = Atom(
+    name: '_EodStore.errorMessage',
+    context: context,
+  );
 
   @override
   String? get errorMessage {
@@ -79,8 +86,10 @@ mixin _$EodStore on _EodStore, Store {
     });
   }
 
-  late final _$startDateAtom =
-      Atom(name: '_EodStore.startDate', context: context);
+  late final _$startDateAtom = Atom(
+    name: '_EodStore.startDate',
+    context: context,
+  );
 
   @override
   DateTime? get startDate {
@@ -110,80 +119,102 @@ mixin _$EodStore on _EodStore, Store {
     });
   }
 
-  late final _$loadEODReportsAsyncAction =
-      AsyncAction('_EodStore.loadEODReports', context: context);
+  late final _$loadEODReportsAsyncAction = AsyncAction(
+    '_EodStore.loadEODReports',
+    context: context,
+  );
 
   @override
   Future<void> loadEODReports() {
     return _$loadEODReportsAsyncAction.run(() => super.loadEODReports());
   }
 
-  late final _$refreshAsyncAction =
-      AsyncAction('_EodStore.refresh', context: context);
+  late final _$refreshAsyncAction = AsyncAction(
+    '_EodStore.refresh',
+    context: context,
+  );
 
   @override
   Future<void> refresh() {
     return _$refreshAsyncAction.run(() => super.refresh());
   }
 
-  late final _$addEODReportAsyncAction =
-      AsyncAction('_EodStore.addEODReport', context: context);
+  late final _$addEODReportAsyncAction = AsyncAction(
+    '_EodStore.addEODReport',
+    context: context,
+  );
 
   @override
   Future<bool> addEODReport(EndOfDayReport report) {
     return _$addEODReportAsyncAction.run(() => super.addEODReport(report));
   }
 
-  late final _$getEODByDateAsyncAction =
-      AsyncAction('_EodStore.getEODByDate', context: context);
+  late final _$getEODByDateAsyncAction = AsyncAction(
+    '_EodStore.getEODByDate',
+    context: context,
+  );
 
   @override
   Future<EndOfDayReport?> getEODByDate(DateTime date) {
     return _$getEODByDateAsyncAction.run(() => super.getEODByDate(date));
   }
 
-  late final _$getEODBySessionAsyncAction =
-      AsyncAction('_EodStore.getEODBySession', context: context);
+  late final _$getEODBySessionAsyncAction = AsyncAction(
+    '_EodStore.getEODBySession',
+    context: context,
+  );
 
   @override
   Future<EndOfDayReport?> getEODBySession(String sessionId) {
-    return _$getEODBySessionAsyncAction
-        .run(() => super.getEODBySession(sessionId));
+    return _$getEODBySessionAsyncAction.run(
+      () => super.getEODBySession(sessionId),
+    );
   }
 
-  late final _$getLatestEODAsyncAction =
-      AsyncAction('_EodStore.getLatestEOD', context: context);
+  late final _$getLatestEODAsyncAction = AsyncAction(
+    '_EodStore.getLatestEOD',
+    context: context,
+  );
 
   @override
   Future<EndOfDayReport?> getLatestEOD() {
     return _$getLatestEODAsyncAction.run(() => super.getLatestEOD());
   }
 
-  late final _$updateEODReportAsyncAction =
-      AsyncAction('_EodStore.updateEODReport', context: context);
+  late final _$updateEODReportAsyncAction = AsyncAction(
+    '_EodStore.updateEODReport',
+    context: context,
+  );
 
   @override
   Future<bool> updateEODReport(EndOfDayReport updatedReport) {
-    return _$updateEODReportAsyncAction
-        .run(() => super.updateEODReport(updatedReport));
+    return _$updateEODReportAsyncAction.run(
+      () => super.updateEODReport(updatedReport),
+    );
   }
 
-  late final _$deleteEODReportAsyncAction =
-      AsyncAction('_EodStore.deleteEODReport', context: context);
+  late final _$deleteEODReportAsyncAction = AsyncAction(
+    '_EodStore.deleteEODReport',
+    context: context,
+  );
 
   @override
   Future<bool> deleteEODReport(String reportId) {
-    return _$deleteEODReportAsyncAction
-        .run(() => super.deleteEODReport(reportId));
+    return _$deleteEODReportAsyncAction.run(
+      () => super.deleteEODReport(reportId),
+    );
   }
 
-  late final _$_EodStoreActionController =
-      ActionController(name: '_EodStore', context: context);
+  late final _$_EodStoreActionController = ActionController(
+    name: '_EodStore',
+    context: context,
+  );
 
   @override
   void setDateRange(DateTime? start, DateTime? end) {
-    final _$actionInfo =
-        _$_EodStoreActionController.startAction(name: '_EodStore.setDateRange');
+    final _$actionInfo = _$_EodStoreActionController.startAction(
+      name: '_EodStore.setDateRange',
+    );
     try {
       return super.setDateRange(start, end);
     } finally {
@@ -193,8 +224,9 @@ mixin _$EodStore on _EodStore, Store {
 
   @override
   void clearFilters() {
-    final _$actionInfo =
-        _$_EodStoreActionController.startAction(name: '_EodStore.clearFilters');
+    final _$actionInfo = _$_EodStoreActionController.startAction(
+      name: '_EodStore.clearFilters',
+    );
     try {
       return super.clearFilters();
     } finally {
@@ -204,8 +236,9 @@ mixin _$EodStore on _EodStore, Store {
 
   @override
   void clearError() {
-    final _$actionInfo =
-        _$_EodStoreActionController.startAction(name: '_EodStore.clearError');
+    final _$actionInfo = _$_EodStoreActionController.startAction(
+      name: '_EodStore.clearError',
+    );
     try {
       return super.clearError();
     } finally {

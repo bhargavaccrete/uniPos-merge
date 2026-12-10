@@ -12,71 +12,78 @@ mixin _$ItemStore on _ItemStore, Store {
   Computed<List<Items>>? _$filteredItemsComputed;
 
   @override
-  List<Items> get filteredItems => (_$filteredItemsComputed ??=
-          Computed<List<Items>>(() => super.filteredItems,
-              name: '_ItemStore.filteredItems'))
-      .value;
+  List<Items> get filteredItems =>
+      (_$filteredItemsComputed ??= Computed<List<Items>>(
+        () => super.filteredItems,
+        name: '_ItemStore.filteredItems',
+      )).value;
   Computed<int>? _$itemCountComputed;
 
   @override
-  int get itemCount => (_$itemCountComputed ??=
-          Computed<int>(() => super.itemCount, name: '_ItemStore.itemCount'))
-      .value;
+  int get itemCount => (_$itemCountComputed ??= Computed<int>(
+    () => super.itemCount,
+    name: '_ItemStore.itemCount',
+  )).value;
   Computed<int>? _$filteredItemCountComputed;
 
   @override
   int get filteredItemCount => (_$filteredItemCountComputed ??= Computed<int>(
-          () => super.filteredItemCount,
-          name: '_ItemStore.filteredItemCount'))
-      .value;
+    () => super.filteredItemCount,
+    name: '_ItemStore.filteredItemCount',
+  )).value;
   Computed<bool>? _$hasItemsComputed;
 
   @override
-  bool get hasItems => (_$hasItemsComputed ??=
-          Computed<bool>(() => super.hasItems, name: '_ItemStore.hasItems'))
-      .value;
+  bool get hasItems => (_$hasItemsComputed ??= Computed<bool>(
+    () => super.hasItems,
+    name: '_ItemStore.hasItems',
+  )).value;
   Computed<List<Items>>? _$enabledItemsComputed;
 
   @override
-  List<Items> get enabledItems => (_$enabledItemsComputed ??=
-          Computed<List<Items>>(() => super.enabledItems,
-              name: '_ItemStore.enabledItems'))
-      .value;
+  List<Items> get enabledItems =>
+      (_$enabledItemsComputed ??= Computed<List<Items>>(
+        () => super.enabledItems,
+        name: '_ItemStore.enabledItems',
+      )).value;
   Computed<List<Items>>? _$disabledItemsComputed;
 
   @override
-  List<Items> get disabledItems => (_$disabledItemsComputed ??=
-          Computed<List<Items>>(() => super.disabledItems,
-              name: '_ItemStore.disabledItems'))
-      .value;
+  List<Items> get disabledItems =>
+      (_$disabledItemsComputed ??= Computed<List<Items>>(
+        () => super.disabledItems,
+        name: '_ItemStore.disabledItems',
+      )).value;
   Computed<List<Items>>? _$lowStockItemsComputed;
 
   @override
-  List<Items> get lowStockItems => (_$lowStockItemsComputed ??=
-          Computed<List<Items>>(() => super.lowStockItems,
-              name: '_ItemStore.lowStockItems'))
-      .value;
+  List<Items> get lowStockItems =>
+      (_$lowStockItemsComputed ??= Computed<List<Items>>(
+        () => super.lowStockItems,
+        name: '_ItemStore.lowStockItems',
+      )).value;
   Computed<List<Items>>? _$outOfStockItemsComputed;
 
   @override
-  List<Items> get outOfStockItems => (_$outOfStockItemsComputed ??=
-          Computed<List<Items>>(() => super.outOfStockItems,
-              name: '_ItemStore.outOfStockItems'))
-      .value;
+  List<Items> get outOfStockItems =>
+      (_$outOfStockItemsComputed ??= Computed<List<Items>>(
+        () => super.outOfStockItems,
+        name: '_ItemStore.outOfStockItems',
+      )).value;
   Computed<int>? _$lowStockCountComputed;
 
   @override
-  int get lowStockCount =>
-      (_$lowStockCountComputed ??= Computed<int>(() => super.lowStockCount,
-              name: '_ItemStore.lowStockCount'))
-          .value;
+  int get lowStockCount => (_$lowStockCountComputed ??= Computed<int>(
+    () => super.lowStockCount,
+    name: '_ItemStore.lowStockCount',
+  )).value;
   Computed<int>? _$outOfStockCountComputed;
 
   @override
-  int get outOfStockCount =>
-      (_$outOfStockCountComputed ??= Computed<int>(() => super.outOfStockCount,
-              name: '_ItemStore.outOfStockCount'))
-          .value;
+  int get outOfStockCount => (_$outOfStockCountComputed ??= Computed<int>(
+    () => super.outOfStockCount,
+    name: '_ItemStore.outOfStockCount',
+  )).value;
 
   late final _$itemsAtom = Atom(name: '_ItemStore.items', context: context);
 
@@ -93,8 +100,10 @@ mixin _$ItemStore on _ItemStore, Store {
     });
   }
 
-  late final _$isLoadingAtom =
-      Atom(name: '_ItemStore.isLoading', context: context);
+  late final _$isLoadingAtom = Atom(
+    name: '_ItemStore.isLoading',
+    context: context,
+  );
 
   @override
   bool get isLoading {
@@ -109,8 +118,10 @@ mixin _$ItemStore on _ItemStore, Store {
     });
   }
 
-  late final _$errorMessageAtom =
-      Atom(name: '_ItemStore.errorMessage', context: context);
+  late final _$errorMessageAtom = Atom(
+    name: '_ItemStore.errorMessage',
+    context: context,
+  );
 
   @override
   String? get errorMessage {
@@ -125,8 +136,10 @@ mixin _$ItemStore on _ItemStore, Store {
     });
   }
 
-  late final _$searchQueryAtom =
-      Atom(name: '_ItemStore.searchQuery', context: context);
+  late final _$searchQueryAtom = Atom(
+    name: '_ItemStore.searchQuery',
+    context: context,
+  );
 
   @override
   String get searchQuery {
@@ -141,8 +154,10 @@ mixin _$ItemStore on _ItemStore, Store {
     });
   }
 
-  late final _$selectedCategoryIdAtom =
-      Atom(name: '_ItemStore.selectedCategoryId', context: context);
+  late final _$selectedCategoryIdAtom = Atom(
+    name: '_ItemStore.selectedCategoryId',
+    context: context,
+  );
 
   @override
   String? get selectedCategoryId {
@@ -157,8 +172,10 @@ mixin _$ItemStore on _ItemStore, Store {
     });
   }
 
-  late final _$vegFilterAtom =
-      Atom(name: '_ItemStore.vegFilter', context: context);
+  late final _$vegFilterAtom = Atom(
+    name: '_ItemStore.vegFilter',
+    context: context,
+  );
 
   @override
   String? get vegFilter {
@@ -173,8 +190,10 @@ mixin _$ItemStore on _ItemStore, Store {
     });
   }
 
-  late final _$enabledFilterAtom =
-      Atom(name: '_ItemStore.enabledFilter', context: context);
+  late final _$enabledFilterAtom = Atom(
+    name: '_ItemStore.enabledFilter',
+    context: context,
+  );
 
   @override
   bool? get enabledFilter {
@@ -189,8 +208,10 @@ mixin _$ItemStore on _ItemStore, Store {
     });
   }
 
-  late final _$showLowStockOnlyAtom =
-      Atom(name: '_ItemStore.showLowStockOnly', context: context);
+  late final _$showLowStockOnlyAtom = Atom(
+    name: '_ItemStore.showLowStockOnly',
+    context: context,
+  );
 
   @override
   bool get showLowStockOnly {
@@ -205,8 +226,10 @@ mixin _$ItemStore on _ItemStore, Store {
     });
   }
 
-  late final _$showOutOfStockOnlyAtom =
-      Atom(name: '_ItemStore.showOutOfStockOnly', context: context);
+  late final _$showOutOfStockOnlyAtom = Atom(
+    name: '_ItemStore.showOutOfStockOnly',
+    context: context,
+  );
 
   @override
   bool get showOutOfStockOnly {
@@ -221,89 +244,114 @@ mixin _$ItemStore on _ItemStore, Store {
     });
   }
 
-  late final _$loadItemsAsyncAction =
-      AsyncAction('_ItemStore.loadItems', context: context);
+  late final _$loadItemsAsyncAction = AsyncAction(
+    '_ItemStore.loadItems',
+    context: context,
+  );
 
   @override
   Future<void> loadItems() {
     return _$loadItemsAsyncAction.run(() => super.loadItems());
   }
 
-  late final _$addItemAsyncAction =
-      AsyncAction('_ItemStore.addItem', context: context);
+  late final _$addItemAsyncAction = AsyncAction(
+    '_ItemStore.addItem',
+    context: context,
+  );
 
   @override
   Future<bool> addItem(Items item) {
     return _$addItemAsyncAction.run(() => super.addItem(item));
   }
 
-  late final _$updateItemAsyncAction =
-      AsyncAction('_ItemStore.updateItem', context: context);
+  late final _$updateItemAsyncAction = AsyncAction(
+    '_ItemStore.updateItem',
+    context: context,
+  );
 
   @override
   Future<bool> updateItem(Items item) {
     return _$updateItemAsyncAction.run(() => super.updateItem(item));
   }
 
-  late final _$deleteItemAsyncAction =
-      AsyncAction('_ItemStore.deleteItem', context: context);
+  late final _$deleteItemAsyncAction = AsyncAction(
+    '_ItemStore.deleteItem',
+    context: context,
+  );
 
   @override
   Future<bool> deleteItem(String itemId) {
     return _$deleteItemAsyncAction.run(() => super.deleteItem(itemId));
   }
 
-  late final _$toggleItemStatusAsyncAction =
-      AsyncAction('_ItemStore.toggleItemStatus', context: context);
+  late final _$toggleItemStatusAsyncAction = AsyncAction(
+    '_ItemStore.toggleItemStatus',
+    context: context,
+  );
 
   @override
   Future<bool> toggleItemStatus(String itemId) {
-    return _$toggleItemStatusAsyncAction
-        .run(() => super.toggleItemStatus(itemId));
+    return _$toggleItemStatusAsyncAction.run(
+      () => super.toggleItemStatus(itemId),
+    );
   }
 
-  late final _$updateStockAsyncAction =
-      AsyncAction('_ItemStore.updateStock', context: context);
+  late final _$updateStockAsyncAction = AsyncAction(
+    '_ItemStore.updateStock',
+    context: context,
+  );
 
   @override
   Future<bool> updateStock(String itemId, double newQuantity) {
-    return _$updateStockAsyncAction
-        .run(() => super.updateStock(itemId, newQuantity));
+    return _$updateStockAsyncAction.run(
+      () => super.updateStock(itemId, newQuantity),
+    );
   }
 
-  late final _$applyStockDeltaAsyncAction =
-      AsyncAction('_ItemStore.applyStockDelta', context: context);
+  late final _$applyStockDeltaAsyncAction = AsyncAction(
+    '_ItemStore.applyStockDelta',
+    context: context,
+  );
 
   @override
-  Future<double> applyStockDelta(
-      {required String itemId,
-      String? variantId,
-      required double delta,
-      double? lastPurchaseCost,
-      StockWriteHook? beforePersist}) {
-    return _$applyStockDeltaAsyncAction.run(() => super.applyStockDelta(
+  Future<double> applyStockDelta({
+    required String itemId,
+    String? variantId,
+    required double delta,
+    double? lastPurchaseCost,
+    StockWriteHook? beforePersist,
+  }) {
+    return _$applyStockDeltaAsyncAction.run(
+      () => super.applyStockDelta(
         itemId: itemId,
         variantId: variantId,
         delta: delta,
         lastPurchaseCost: lastPurchaseCost,
-        beforePersist: beforePersist));
+        beforePersist: beforePersist,
+      ),
+    );
   }
 
-  late final _$refreshAsyncAction =
-      AsyncAction('_ItemStore.refresh', context: context);
+  late final _$refreshAsyncAction = AsyncAction(
+    '_ItemStore.refresh',
+    context: context,
+  );
 
   @override
   Future<void> refresh() {
     return _$refreshAsyncAction.run(() => super.refresh());
   }
 
-  late final _$_ItemStoreActionController =
-      ActionController(name: '_ItemStore', context: context);
+  late final _$_ItemStoreActionController = ActionController(
+    name: '_ItemStore',
+    context: context,
+  );
 
   @override
   void setSearchQuery(String query) {
     final _$actionInfo = _$_ItemStoreActionController.startAction(
-        name: '_ItemStore.setSearchQuery');
+      name: '_ItemStore.setSearchQuery',
+    );
     try {
       return super.setSearchQuery(query);
     } finally {
@@ -314,7 +362,8 @@ mixin _$ItemStore on _ItemStore, Store {
   @override
   void clearSearch() {
     final _$actionInfo = _$_ItemStoreActionController.startAction(
-        name: '_ItemStore.clearSearch');
+      name: '_ItemStore.clearSearch',
+    );
     try {
       return super.clearSearch();
     } finally {
@@ -325,7 +374,8 @@ mixin _$ItemStore on _ItemStore, Store {
   @override
   void setCategoryFilter(String? categoryId) {
     final _$actionInfo = _$_ItemStoreActionController.startAction(
-        name: '_ItemStore.setCategoryFilter');
+      name: '_ItemStore.setCategoryFilter',
+    );
     try {
       return super.setCategoryFilter(categoryId);
     } finally {
@@ -336,7 +386,8 @@ mixin _$ItemStore on _ItemStore, Store {
   @override
   void clearCategoryFilter() {
     final _$actionInfo = _$_ItemStoreActionController.startAction(
-        name: '_ItemStore.clearCategoryFilter');
+      name: '_ItemStore.clearCategoryFilter',
+    );
     try {
       return super.clearCategoryFilter();
     } finally {
@@ -347,7 +398,8 @@ mixin _$ItemStore on _ItemStore, Store {
   @override
   void setVegFilter(String? vegStatus) {
     final _$actionInfo = _$_ItemStoreActionController.startAction(
-        name: '_ItemStore.setVegFilter');
+      name: '_ItemStore.setVegFilter',
+    );
     try {
       return super.setVegFilter(vegStatus);
     } finally {
@@ -358,7 +410,8 @@ mixin _$ItemStore on _ItemStore, Store {
   @override
   void clearVegFilter() {
     final _$actionInfo = _$_ItemStoreActionController.startAction(
-        name: '_ItemStore.clearVegFilter');
+      name: '_ItemStore.clearVegFilter',
+    );
     try {
       return super.clearVegFilter();
     } finally {
@@ -369,7 +422,8 @@ mixin _$ItemStore on _ItemStore, Store {
   @override
   void setEnabledFilter(bool? enabled) {
     final _$actionInfo = _$_ItemStoreActionController.startAction(
-        name: '_ItemStore.setEnabledFilter');
+      name: '_ItemStore.setEnabledFilter',
+    );
     try {
       return super.setEnabledFilter(enabled);
     } finally {
@@ -380,7 +434,8 @@ mixin _$ItemStore on _ItemStore, Store {
   @override
   void clearEnabledFilter() {
     final _$actionInfo = _$_ItemStoreActionController.startAction(
-        name: '_ItemStore.clearEnabledFilter');
+      name: '_ItemStore.clearEnabledFilter',
+    );
     try {
       return super.clearEnabledFilter();
     } finally {
@@ -391,7 +446,8 @@ mixin _$ItemStore on _ItemStore, Store {
   @override
   void toggleLowStockFilter() {
     final _$actionInfo = _$_ItemStoreActionController.startAction(
-        name: '_ItemStore.toggleLowStockFilter');
+      name: '_ItemStore.toggleLowStockFilter',
+    );
     try {
       return super.toggleLowStockFilter();
     } finally {
@@ -402,7 +458,8 @@ mixin _$ItemStore on _ItemStore, Store {
   @override
   void toggleOutOfStockFilter() {
     final _$actionInfo = _$_ItemStoreActionController.startAction(
-        name: '_ItemStore.toggleOutOfStockFilter');
+      name: '_ItemStore.toggleOutOfStockFilter',
+    );
     try {
       return super.toggleOutOfStockFilter();
     } finally {
@@ -413,7 +470,8 @@ mixin _$ItemStore on _ItemStore, Store {
   @override
   void clearAllFilters() {
     final _$actionInfo = _$_ItemStoreActionController.startAction(
-        name: '_ItemStore.clearAllFilters');
+      name: '_ItemStore.clearAllFilters',
+    );
     try {
       return super.clearAllFilters();
     } finally {

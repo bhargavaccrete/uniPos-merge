@@ -8,7 +8,7 @@ part of 'pastordermodel_313.dart';
 
 class PastOrderModelAdapter extends TypeAdapter<PastOrderModel> {
   @override
-  final int typeId = 113;
+  final typeId = 113;
 
   @override
   PastOrderModel read(BinaryReader reader) {
@@ -19,32 +19,32 @@ class PastOrderModelAdapter extends TypeAdapter<PastOrderModel> {
     return PastOrderModel(
       id: fields[0] as String,
       customerName: fields[1] as String,
-      totalPrice: fields[2] as double,
+      totalPrice: (fields[2] as num).toDouble(),
       items: (fields[3] as List).cast<CartItem>(),
       orderAt: fields[4] as DateTime?,
-      kotNumber: fields[5] as int?,
+      kotNumber: (fields[5] as num?)?.toInt(),
       orderType: fields[6] as String?,
       paymentmode: fields[7] as String?,
       remark: fields[8] as String?,
-      subTotal: fields[9] as double?,
-      Discount: fields[10] as double?,
-      gstRate: fields[11] as double?,
-      gstAmount: fields[12] as double?,
+      subTotal: (fields[9] as num?)?.toDouble(),
+      Discount: (fields[10] as num?)?.toDouble(),
+      gstRate: (fields[11] as num?)?.toDouble(),
+      gstAmount: (fields[12] as num?)?.toDouble(),
       isRefunded: fields[13] as bool?,
       refundReason: fields[14] as String?,
-      refundAmount: fields[15] as double?,
+      refundAmount: (fields[15] as num?)?.toDouble(),
       refundedAt: fields[16] as DateTime?,
-      orderStatus: fields[17] as String?,
+      orderStatus: fields[17] == null ? 'COMPLETED' : fields[17] as String?,
       kotNumbers: (fields[18] as List).cast<int>(),
       kotBoundaries: (fields[19] as List).cast<int>(),
-      billNumber: fields[20] as int?,
+      billNumber: (fields[20] as num?)?.toInt(),
       paymentListJson: fields[21] as String?,
       isSplitPayment: fields[22] as bool?,
-      totalPaid: fields[23] as double?,
-      changeReturn: fields[24] as double?,
+      totalPaid: (fields[23] as num?)?.toDouble(),
+      changeReturn: (fields[24] as num?)?.toDouble(),
       isTaxInclusive: fields[25] as bool?,
       tableNo: fields[26] as String?,
-      loyaltyPointsUsed: fields[27] as int?,
+      loyaltyPointsUsed: (fields[27] as num?)?.toInt(),
       shiftId: fields[28] as String?,
       sessionId: fields[29] as String?,
       discountAppliedBy: fields[30] as String?,
@@ -52,10 +52,10 @@ class PastOrderModelAdapter extends TypeAdapter<PastOrderModel> {
       voidReason: fields[35] as String?,
       refundedBy: fields[32] as String?,
       customerId: fields[33] as String?,
-      serviceCharge: fields[34] as double?,
+      serviceCharge: (fields[34] as num?)?.toDouble(),
       taxEnabled: fields[36] as bool?,
       storeGstNumber: fields[37] as String?,
-      roundOffStep: fields[38] as double?,
+      roundOffStep: (fields[38] as num?)?.toDouble(),
       discountOnItems: fields[39] as bool?,
       refundEventsJson: fields[40] as String?,
     );
@@ -129,14 +129,14 @@ class PastOrderModelAdapter extends TypeAdapter<PastOrderModel> {
       ..write(obj.discountAppliedBy)
       ..writeByte(31)
       ..write(obj.voidedBy)
-      ..writeByte(35)
-      ..write(obj.voidReason)
       ..writeByte(32)
       ..write(obj.refundedBy)
       ..writeByte(33)
       ..write(obj.customerId)
       ..writeByte(34)
       ..write(obj.serviceCharge)
+      ..writeByte(35)
+      ..write(obj.voidReason)
       ..writeByte(36)
       ..write(obj.taxEnabled)
       ..writeByte(37)

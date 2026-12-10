@@ -8,7 +8,7 @@ part of 'eodmodel_317.dart';
 
 class EndOfDayReportAdapter extends TypeAdapter<EndOfDayReport> {
   @override
-  final int typeId = 117;
+  final typeId = 117;
 
   @override
   EndOfDayReport read(BinaryReader reader) {
@@ -18,36 +18,40 @@ class EndOfDayReportAdapter extends TypeAdapter<EndOfDayReport> {
     };
     return EndOfDayReport(
       date: fields[0] as DateTime,
-      openingBalance: fields[1] as double,
+      openingBalance: (fields[1] as num).toDouble(),
       orderSummaries: (fields[2] as List).cast<OrderTypeSummary>(),
-      totalDiscount: fields[3] as double,
-      totalTax: fields[4] as double,
+      totalDiscount: (fields[3] as num).toDouble(),
+      totalTax: (fields[4] as num).toDouble(),
       categorySales: (fields[5] as List).cast<CategorySales>(),
       paymentSummaries: (fields[6] as List).cast<PaymentSummary>(),
       cashReconciliation: fields[7] as CashReconciliation,
-      totalSales: fields[8] as double,
-      closingBalance: fields[9] as double,
+      totalSales: (fields[8] as num).toDouble(),
+      closingBalance: (fields[9] as num).toDouble(),
       taxSummaries: (fields[10] as List).cast<TaxSummary>(),
-      totalOrderCount: fields[11] as int,
-      totalRefunds: fields[12] as double,
+      totalOrderCount: (fields[11] as num).toInt(),
+      totalRefunds: (fields[12] as num).toDouble(),
       reportId: fields[13] as String,
-      totalExpenses: fields[14] as double,
-      cashExpenses: fields[15] as double,
+      totalExpenses: (fields[14] as num).toDouble(),
+      cashExpenses: (fields[15] as num).toDouble(),
       mode: fields[16] as String?,
-      roundOff: fields[17] as double,
-      cancelledOrderCount: fields[18] as int,
-      cancelledOrderAmount: fields[19] as double,
+      roundOff: fields[17] == null ? 0 : (fields[17] as num).toDouble(),
+      cancelledOrderCount: fields[18] == null ? 0 : (fields[18] as num).toInt(),
+      cancelledOrderAmount: fields[19] == null
+          ? 0
+          : (fields[19] as num).toDouble(),
       sessionId: fields[20] as String?,
-      cashCollections: fields[21] as double,
-      cardCollections: fields[22] as double,
-      upiCollections: fields[23] as double,
-      totalCost: fields[24] as double,
-      grossProfit: fields[25] as double,
-      customersWithDue: fields[26] as int,
-      totalOutstanding: fields[27] as double,
-      cashWithdrawn: fields[28] == null ? 0.0 : fields[28] as double,
-      unknownCostLines: fields[29] == null ? 0 : fields[29] as int,
-      unknownCostRevenue: fields[30] == null ? 0.0 : fields[30] as double,
+      cashCollections: fields[21] == null ? 0 : (fields[21] as num).toDouble(),
+      cardCollections: fields[22] == null ? 0 : (fields[22] as num).toDouble(),
+      upiCollections: fields[23] == null ? 0 : (fields[23] as num).toDouble(),
+      totalCost: fields[24] == null ? 0 : (fields[24] as num).toDouble(),
+      grossProfit: fields[25] == null ? 0 : (fields[25] as num).toDouble(),
+      customersWithDue: fields[26] == null ? 0 : (fields[26] as num).toInt(),
+      totalOutstanding: fields[27] == null ? 0 : (fields[27] as num).toDouble(),
+      cashWithdrawn: fields[28] == null ? 0.0 : (fields[28] as num).toDouble(),
+      unknownCostLines: fields[29] == null ? 0 : (fields[29] as num).toInt(),
+      unknownCostRevenue: fields[30] == null
+          ? 0.0
+          : (fields[30] as num).toDouble(),
     );
   }
 
@@ -132,7 +136,7 @@ class EndOfDayReportAdapter extends TypeAdapter<EndOfDayReport> {
 
 class OrderTypeSummaryAdapter extends TypeAdapter<OrderTypeSummary> {
   @override
-  final int typeId = 118;
+  final typeId = 118;
 
   @override
   OrderTypeSummary read(BinaryReader reader) {
@@ -142,9 +146,9 @@ class OrderTypeSummaryAdapter extends TypeAdapter<OrderTypeSummary> {
     };
     return OrderTypeSummary(
       orderType: fields[0] as String,
-      orderCount: fields[1] as int,
-      totalAmount: fields[2] as double,
-      averageOrderValue: fields[3] as double,
+      orderCount: (fields[1] as num).toInt(),
+      totalAmount: (fields[2] as num).toDouble(),
+      averageOrderValue: (fields[3] as num).toDouble(),
     );
   }
 
@@ -175,7 +179,7 @@ class OrderTypeSummaryAdapter extends TypeAdapter<OrderTypeSummary> {
 
 class CategorySalesAdapter extends TypeAdapter<CategorySales> {
   @override
-  final int typeId = 119;
+  final typeId = 119;
 
   @override
   CategorySales read(BinaryReader reader) {
@@ -185,9 +189,9 @@ class CategorySalesAdapter extends TypeAdapter<CategorySales> {
     };
     return CategorySales(
       categoryName: fields[0] as String,
-      totalAmount: fields[1] as double,
-      itemsSold: fields[2] as int,
-      percentage: fields[3] as double,
+      totalAmount: (fields[1] as num).toDouble(),
+      itemsSold: (fields[2] as num).toInt(),
+      percentage: (fields[3] as num).toDouble(),
     );
   }
 
@@ -218,7 +222,7 @@ class CategorySalesAdapter extends TypeAdapter<CategorySales> {
 
 class PaymentSummaryAdapter extends TypeAdapter<PaymentSummary> {
   @override
-  final int typeId = 120;
+  final typeId = 120;
 
   @override
   PaymentSummary read(BinaryReader reader) {
@@ -228,9 +232,9 @@ class PaymentSummaryAdapter extends TypeAdapter<PaymentSummary> {
     };
     return PaymentSummary(
       paymentType: fields[0] as String,
-      totalAmount: fields[1] as double,
-      transactionCount: fields[2] as int,
-      percentage: fields[3] as double,
+      totalAmount: (fields[1] as num).toDouble(),
+      transactionCount: (fields[2] as num).toInt(),
+      percentage: (fields[3] as num).toDouble(),
     );
   }
 
@@ -261,7 +265,7 @@ class PaymentSummaryAdapter extends TypeAdapter<PaymentSummary> {
 
 class CashReconciliationAdapter extends TypeAdapter<CashReconciliation> {
   @override
-  final int typeId = 121;
+  final typeId = 121;
 
   @override
   CashReconciliation read(BinaryReader reader) {
@@ -270,9 +274,9 @@ class CashReconciliationAdapter extends TypeAdapter<CashReconciliation> {
       for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
     };
     return CashReconciliation(
-      systemExpectedCash: fields[0] as double,
-      actualCash: fields[1] as double,
-      difference: fields[2] as double,
+      systemExpectedCash: (fields[0] as num).toDouble(),
+      actualCash: (fields[1] as num).toDouble(),
+      difference: (fields[2] as num).toDouble(),
       reconciliationStatus: fields[3] as String,
       remarks: fields[4] as String?,
     );
@@ -307,7 +311,7 @@ class CashReconciliationAdapter extends TypeAdapter<CashReconciliation> {
 
 class TaxSummaryAdapter extends TypeAdapter<TaxSummary> {
   @override
-  final int typeId = 124;
+  final typeId = 124;
 
   @override
   TaxSummary read(BinaryReader reader) {
@@ -317,9 +321,9 @@ class TaxSummaryAdapter extends TypeAdapter<TaxSummary> {
     };
     return TaxSummary(
       taxName: fields[0] as String,
-      taxRate: fields[1] as double,
-      taxAmount: fields[2] as double,
-      taxableAmount: fields[3] as double,
+      taxRate: (fields[1] as num).toDouble(),
+      taxAmount: (fields[2] as num).toDouble(),
+      taxableAmount: (fields[3] as num).toDouble(),
     );
   }
 

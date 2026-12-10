@@ -9,8 +9,10 @@ part of 'appStore.dart';
 // ignore_for_file: non_constant_identifier_names, unnecessary_brace_in_string_interps, unnecessary_lambdas, prefer_expression_function_bodies, lines_longer_than_80_chars, avoid_as, avoid_annotating_with_dynamic, no_leading_underscores_for_local_identifiers
 
 mixin _$AppStore on _AppStore, Store {
-  late final _$isLoggedInAtom =
-      Atom(name: '_AppStore.isLoggedIn', context: context);
+  late final _$isLoggedInAtom = Atom(
+    name: '_AppStore.isLoggedIn',
+    context: context,
+  );
 
   @override
   bool get isLoggedIn {
@@ -25,8 +27,10 @@ mixin _$AppStore on _AppStore, Store {
     });
   }
 
-  late final _$isLoadingAtom =
-      Atom(name: '_AppStore.isLoading', context: context);
+  late final _$isLoadingAtom = Atom(
+    name: '_AppStore.isLoading',
+    context: context,
+  );
 
   @override
   bool get isLoading {
@@ -56,8 +60,10 @@ mixin _$AppStore on _AppStore, Store {
     });
   }
 
-  late final _$userNameAtom =
-      Atom(name: '_AppStore.userName', context: context);
+  late final _$userNameAtom = Atom(
+    name: '_AppStore.userName',
+    context: context,
+  );
 
   @override
   String? get userName {
@@ -72,8 +78,10 @@ mixin _$AppStore on _AppStore, Store {
     });
   }
 
-  late final _$userTokenAtom =
-      Atom(name: '_AppStore.userToken', context: context);
+  late final _$userTokenAtom = Atom(
+    name: '_AppStore.userToken',
+    context: context,
+  );
 
   @override
   String? get userToken {
@@ -88,8 +96,10 @@ mixin _$AppStore on _AppStore, Store {
     });
   }
 
-  late final _$deviceCategoryAtom =
-      Atom(name: '_AppStore.deviceCategory', context: context);
+  late final _$deviceCategoryAtom = Atom(
+    name: '_AppStore.deviceCategory',
+    context: context,
+  );
 
   @override
   String? get deviceCategory {
@@ -104,21 +114,26 @@ mixin _$AppStore on _AppStore, Store {
     });
   }
 
-  late final _$setIsLoginAsyncAction =
-      AsyncAction('_AppStore.setIsLogin', context: context);
+  late final _$setIsLoginAsyncAction = AsyncAction(
+    '_AppStore.setIsLogin',
+    context: context,
+  );
 
   @override
   Future<void> setIsLogin(bool value) {
     return _$setIsLoginAsyncAction.run(() => super.setIsLogin(value));
   }
 
-  late final _$_AppStoreActionController =
-      ActionController(name: '_AppStore', context: context);
+  late final _$_AppStoreActionController = ActionController(
+    name: '_AppStore',
+    context: context,
+  );
 
   @override
   void setDeviceCategory({required String getDeviceCategory}) {
     final _$actionInfo = _$_AppStoreActionController.startAction(
-        name: '_AppStore.setDeviceCategory');
+      name: '_AppStore.setDeviceCategory',
+    );
     try {
       return super.setDeviceCategory(getDeviceCategory: getDeviceCategory);
     } finally {
@@ -128,8 +143,9 @@ mixin _$AppStore on _AppStore, Store {
 
   @override
   void setToken(String? token) {
-    final _$actionInfo =
-        _$_AppStoreActionController.startAction(name: '_AppStore.setToken');
+    final _$actionInfo = _$_AppStoreActionController.startAction(
+      name: '_AppStore.setToken',
+    );
     try {
       return super.setToken(token);
     } finally {
@@ -139,8 +155,9 @@ mixin _$AppStore on _AppStore, Store {
 
   @override
   void setLoader(bool value) {
-    final _$actionInfo =
-        _$_AppStoreActionController.startAction(name: '_AppStore.setLoader');
+    final _$actionInfo = _$_AppStoreActionController.startAction(
+      name: '_AppStore.setLoader',
+    );
     try {
       return super.setLoader(value);
     } finally {

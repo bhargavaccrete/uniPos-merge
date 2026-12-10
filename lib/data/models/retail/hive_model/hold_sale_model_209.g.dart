@@ -8,7 +8,7 @@ part of 'hold_sale_model_209.dart';
 
 class HoldSaleModelAdapter extends TypeAdapter<HoldSaleModel> {
   @override
-  final int typeId = 159;
+  final typeId = 159;
 
   @override
   HoldSaleModel read(BinaryReader reader) {
@@ -21,14 +21,14 @@ class HoldSaleModelAdapter extends TypeAdapter<HoldSaleModel> {
       customerId: fields[1] as String?,
       customerName: fields[2] as String?,
       note: fields[3] as String?,
-      totalItems: fields[4] as double,
-      subtotal: fields[5] as double,
+      totalItems: (fields[4] as num).toDouble(),
+      subtotal: (fields[5] as num).toDouble(),
       createdAt: fields[6] as String,
       updatedAt: fields[7] as String,
-      itemTotal: fields[8] as double?,
-      discountAmount: fields[9] as double?,
-      taxableAmount: fields[10] as double?,
-      gstAmount: fields[11] as double?,
+      itemTotal: (fields[8] as num?)?.toDouble(),
+      discountAmount: (fields[9] as num?)?.toDouble(),
+      taxableAmount: (fields[10] as num?)?.toDouble(),
+      gstAmount: (fields[11] as num?)?.toDouble(),
       isTaxInclusive: fields[12] as bool?,
     );
   }

@@ -12,68 +12,72 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
   Computed<bool>? _$isRetailComputed;
 
   @override
-  bool get isRetail =>
-      (_$isRetailComputed ??= Computed<bool>(() => super.isRetail,
-              name: '_AddProductFormStore.isRetail'))
-          .value;
+  bool get isRetail => (_$isRetailComputed ??= Computed<bool>(
+    () => super.isRetail,
+    name: '_AddProductFormStore.isRetail',
+  )).value;
   Computed<bool>? _$isRestaurantComputed;
 
   @override
-  bool get isRestaurant =>
-      (_$isRestaurantComputed ??= Computed<bool>(() => super.isRestaurant,
-              name: '_AddProductFormStore.isRestaurant'))
-          .value;
+  bool get isRestaurant => (_$isRestaurantComputed ??= Computed<bool>(
+    () => super.isRestaurant,
+    name: '_AddProductFormStore.isRestaurant',
+  )).value;
   Computed<bool>? _$isVariableProductComputed;
 
   @override
   bool get isVariableProduct => (_$isVariableProductComputed ??= Computed<bool>(
-          () => super.isVariableProduct,
-          name: '_AddProductFormStore.isVariableProduct'))
-      .value;
+    () => super.isVariableProduct,
+    name: '_AddProductFormStore.isVariableProduct',
+  )).value;
   Computed<bool>? _$isSimpleProductComputed;
 
   @override
-  bool get isSimpleProduct =>
-      (_$isSimpleProductComputed ??= Computed<bool>(() => super.isSimpleProduct,
-              name: '_AddProductFormStore.isSimpleProduct'))
-          .value;
+  bool get isSimpleProduct => (_$isSimpleProductComputed ??= Computed<bool>(
+    () => super.isSimpleProduct,
+    name: '_AddProductFormStore.isSimpleProduct',
+  )).value;
   Computed<bool>? _$hasVariantsComputed;
 
   @override
-  bool get hasVariants =>
-      (_$hasVariantsComputed ??= Computed<bool>(() => super.hasVariants,
-              name: '_AddProductFormStore.hasVariants'))
-          .value;
+  bool get hasVariants => (_$hasVariantsComputed ??= Computed<bool>(
+    () => super.hasVariants,
+    name: '_AddProductFormStore.hasVariants',
+  )).value;
   Computed<bool>? _$isValidComputed;
 
   @override
-  bool get isValid => (_$isValidComputed ??= Computed<bool>(() => super.isValid,
-          name: '_AddProductFormStore.isValid'))
-      .value;
+  bool get isValid => (_$isValidComputed ??= Computed<bool>(
+    () => super.isValid,
+    name: '_AddProductFormStore.isValid',
+  )).value;
   Computed<String>? _$validationMessageComputed;
 
   @override
-  String get validationMessage => (_$validationMessageComputed ??=
-          Computed<String>(() => super.validationMessage,
-              name: '_AddProductFormStore.validationMessage'))
-      .value;
+  String get validationMessage =>
+      (_$validationMessageComputed ??= Computed<String>(
+        () => super.validationMessage,
+        name: '_AddProductFormStore.validationMessage',
+      )).value;
   Computed<double>? _$profitMarginComputed;
 
   @override
-  double get profitMargin =>
-      (_$profitMarginComputed ??= Computed<double>(() => super.profitMargin,
-              name: '_AddProductFormStore.profitMargin'))
-          .value;
+  double get profitMargin => (_$profitMarginComputed ??= Computed<double>(
+    () => super.profitMargin,
+    name: '_AddProductFormStore.profitMargin',
+  )).value;
   Computed<double>? _$profitAmountComputed;
 
   @override
-  double get profitAmount =>
-      (_$profitAmountComputed ??= Computed<double>(() => super.profitAmount,
-              name: '_AddProductFormStore.profitAmount'))
-          .value;
+  double get profitAmount => (_$profitAmountComputed ??= Computed<double>(
+    () => super.profitAmount,
+    name: '_AddProductFormStore.profitAmount',
+  )).value;
 
-  late final _$nameAtom =
-      Atom(name: '_AddProductFormStore.name', context: context);
+  late final _$nameAtom = Atom(
+    name: '_AddProductFormStore.name',
+    context: context,
+  );
 
   @override
   String get name {
@@ -88,8 +92,10 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
     });
   }
 
-  late final _$descriptionAtom =
-      Atom(name: '_AddProductFormStore.description', context: context);
+  late final _$descriptionAtom = Atom(
+    name: '_AddProductFormStore.description',
+    context: context,
+  );
 
   @override
   String get description {
@@ -104,8 +110,10 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
     });
   }
 
-  late final _$imagePathAtom =
-      Atom(name: '_AddProductFormStore.imagePath', context: context);
+  late final _$imagePathAtom = Atom(
+    name: '_AddProductFormStore.imagePath',
+    context: context,
+  );
 
   @override
   String? get imagePath {
@@ -120,8 +128,10 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
     });
   }
 
-  late final _$imageBytesAtom =
-      Atom(name: '_AddProductFormStore.imageBytes', context: context);
+  late final _$imageBytesAtom = Atom(
+    name: '_AddProductFormStore.imageBytes',
+    context: context,
+  );
 
   @override
   Uint8List? get imageBytes {
@@ -136,8 +146,10 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
     });
   }
 
-  late final _$selectedCategoryIdAtom =
-      Atom(name: '_AddProductFormStore.selectedCategoryId', context: context);
+  late final _$selectedCategoryIdAtom = Atom(
+    name: '_AddProductFormStore.selectedCategoryId',
+    context: context,
+  );
 
   @override
   String? get selectedCategoryId {
@@ -152,8 +164,10 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
     });
   }
 
-  late final _$priceAtom =
-      Atom(name: '_AddProductFormStore.price', context: context);
+  late final _$priceAtom = Atom(
+    name: '_AddProductFormStore.price',
+    context: context,
+  );
 
   @override
   double get price {
@@ -168,8 +182,10 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
     });
   }
 
-  late final _$taxRateAtom =
-      Atom(name: '_AddProductFormStore.taxRate', context: context);
+  late final _$taxRateAtom = Atom(
+    name: '_AddProductFormStore.taxRate',
+    context: context,
+  );
 
   @override
   double get taxRate {
@@ -184,8 +200,10 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
     });
   }
 
-  late final _$isEnabledAtom =
-      Atom(name: '_AddProductFormStore.isEnabled', context: context);
+  late final _$isEnabledAtom = Atom(
+    name: '_AddProductFormStore.isEnabled',
+    context: context,
+  );
 
   @override
   bool get isEnabled {
@@ -200,8 +218,10 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
     });
   }
 
-  late final _$brandNameAtom =
-      Atom(name: '_AddProductFormStore.brandName', context: context);
+  late final _$brandNameAtom = Atom(
+    name: '_AddProductFormStore.brandName',
+    context: context,
+  );
 
   @override
   String? get brandName {
@@ -216,8 +236,10 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
     });
   }
 
-  late final _$subCategoryAtom =
-      Atom(name: '_AddProductFormStore.subCategory', context: context);
+  late final _$subCategoryAtom = Atom(
+    name: '_AddProductFormStore.subCategory',
+    context: context,
+  );
 
   @override
   String? get subCategory {
@@ -232,8 +254,10 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
     });
   }
 
-  late final _$mrpAtom =
-      Atom(name: '_AddProductFormStore.mrp', context: context);
+  late final _$mrpAtom = Atom(
+    name: '_AddProductFormStore.mrp',
+    context: context,
+  );
 
   @override
   double get mrp {
@@ -248,8 +272,10 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
     });
   }
 
-  late final _$costPriceAtom =
-      Atom(name: '_AddProductFormStore.costPrice', context: context);
+  late final _$costPriceAtom = Atom(
+    name: '_AddProductFormStore.costPrice',
+    context: context,
+  );
 
   @override
   double get costPrice {
@@ -264,8 +290,10 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
     });
   }
 
-  late final _$hsnCodeAtom =
-      Atom(name: '_AddProductFormStore.hsnCode', context: context);
+  late final _$hsnCodeAtom = Atom(
+    name: '_AddProductFormStore.hsnCode',
+    context: context,
+  );
 
   @override
   String? get hsnCode {
@@ -280,8 +308,10 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
     });
   }
 
-  late final _$skuAtom =
-      Atom(name: '_AddProductFormStore.sku', context: context);
+  late final _$skuAtom = Atom(
+    name: '_AddProductFormStore.sku',
+    context: context,
+  );
 
   @override
   String get sku {
@@ -296,8 +326,10 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
     });
   }
 
-  late final _$barcodeAtom =
-      Atom(name: '_AddProductFormStore.barcode', context: context);
+  late final _$barcodeAtom = Atom(
+    name: '_AddProductFormStore.barcode',
+    context: context,
+  );
 
   @override
   String get barcode {
@@ -312,8 +344,10 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
     });
   }
 
-  late final _$stockQuantityAtom =
-      Atom(name: '_AddProductFormStore.stockQuantity', context: context);
+  late final _$stockQuantityAtom = Atom(
+    name: '_AddProductFormStore.stockQuantity',
+    context: context,
+  );
 
   @override
   double get stockQuantity {
@@ -328,8 +362,10 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
     });
   }
 
-  late final _$minStockAtom =
-      Atom(name: '_AddProductFormStore.minStock', context: context);
+  late final _$minStockAtom = Atom(
+    name: '_AddProductFormStore.minStock',
+    context: context,
+  );
 
   @override
   double get minStock {
@@ -344,8 +380,10 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
     });
   }
 
-  late final _$selectedTaxIdAtom =
-      Atom(name: '_AddProductFormStore.selectedTaxId', context: context);
+  late final _$selectedTaxIdAtom = Atom(
+    name: '_AddProductFormStore.selectedTaxId',
+    context: context,
+  );
 
   @override
   String? get selectedTaxId {
@@ -360,8 +398,10 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
     });
   }
 
-  late final _$isDecimalQuantityAtom =
-      Atom(name: '_AddProductFormStore.isDecimalQuantity', context: context);
+  late final _$isDecimalQuantityAtom = Atom(
+    name: '_AddProductFormStore.isDecimalQuantity',
+    context: context,
+  );
 
   @override
   bool get isDecimalQuantity {
@@ -376,8 +416,10 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
     });
   }
 
-  late final _$expiryDateAtom =
-      Atom(name: '_AddProductFormStore.expiryDate', context: context);
+  late final _$expiryDateAtom = Atom(
+    name: '_AddProductFormStore.expiryDate',
+    context: context,
+  );
 
   @override
   DateTime? get expiryDate {
@@ -392,8 +434,10 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
     });
   }
 
-  late final _$productTypeAtom =
-      Atom(name: '_AddProductFormStore.productType', context: context);
+  late final _$productTypeAtom = Atom(
+    name: '_AddProductFormStore.productType',
+    context: context,
+  );
 
   @override
   String get productType {
@@ -408,8 +452,10 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
     });
   }
 
-  late final _$selectedAttributeIdsAtom =
-      Atom(name: '_AddProductFormStore.selectedAttributeIds', context: context);
+  late final _$selectedAttributeIdsAtom = Atom(
+    name: '_AddProductFormStore.selectedAttributeIds',
+    context: context,
+  );
 
   @override
   ObservableList<String> get selectedAttributeIds {
@@ -419,14 +465,19 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
 
   @override
   set selectedAttributeIds(ObservableList<String> value) {
-    _$selectedAttributeIdsAtom.reportWrite(value, super.selectedAttributeIds,
-        () {
-      super.selectedAttributeIds = value;
-    });
+    _$selectedAttributeIdsAtom.reportWrite(
+      value,
+      super.selectedAttributeIds,
+      () {
+        super.selectedAttributeIds = value;
+      },
+    );
   }
 
   late final _$selectedAttributeValuesAtom = Atom(
-      name: '_AddProductFormStore.selectedAttributeValues', context: context);
+    name: '_AddProductFormStore.selectedAttributeValues',
+    context: context,
+  );
 
   @override
   ObservableMap<String, List<String>> get selectedAttributeValues {
@@ -436,14 +487,19 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
 
   @override
   set selectedAttributeValues(ObservableMap<String, List<String>> value) {
-    _$selectedAttributeValuesAtom
-        .reportWrite(value, super.selectedAttributeValues, () {
-      super.selectedAttributeValues = value;
-    });
+    _$selectedAttributeValuesAtom.reportWrite(
+      value,
+      super.selectedAttributeValues,
+      () {
+        super.selectedAttributeValues = value;
+      },
+    );
   }
 
-  late final _$retailVariantsAtom =
-      Atom(name: '_AddProductFormStore.retailVariants', context: context);
+  late final _$retailVariantsAtom = Atom(
+    name: '_AddProductFormStore.retailVariants',
+    context: context,
+  );
 
   @override
   ObservableList<VariantFormData> get retailVariants {
@@ -458,8 +514,10 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
     });
   }
 
-  late final _$simpleFieldValuesAtom =
-      Atom(name: '_AddProductFormStore.simpleFieldValues', context: context);
+  late final _$simpleFieldValuesAtom = Atom(
+    name: '_AddProductFormStore.simpleFieldValues',
+    context: context,
+  );
 
   @override
   ObservableMap<String, String> get simpleFieldValues {
@@ -474,8 +532,10 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
     });
   }
 
-  late final _$isVegAtom =
-      Atom(name: '_AddProductFormStore.isVeg', context: context);
+  late final _$isVegAtom = Atom(
+    name: '_AddProductFormStore.isVeg',
+    context: context,
+  );
 
   @override
   String get isVeg {
@@ -490,8 +550,10 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
     });
   }
 
-  late final _$unitAtom =
-      Atom(name: '_AddProductFormStore.unit', context: context);
+  late final _$unitAtom = Atom(
+    name: '_AddProductFormStore.unit',
+    context: context,
+  );
 
   @override
   String? get unit {
@@ -506,8 +568,10 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
     });
   }
 
-  late final _$trackInventoryAtom =
-      Atom(name: '_AddProductFormStore.trackInventory', context: context);
+  late final _$trackInventoryAtom = Atom(
+    name: '_AddProductFormStore.trackInventory',
+    context: context,
+  );
 
   @override
   bool get trackInventory {
@@ -523,7 +587,9 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
   }
 
   late final _$restaurantStockQuantityAtom = Atom(
-      name: '_AddProductFormStore.restaurantStockQuantity', context: context);
+    name: '_AddProductFormStore.restaurantStockQuantity',
+    context: context,
+  );
 
   @override
   double get restaurantStockQuantity {
@@ -533,14 +599,19 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
 
   @override
   set restaurantStockQuantity(double value) {
-    _$restaurantStockQuantityAtom
-        .reportWrite(value, super.restaurantStockQuantity, () {
-      super.restaurantStockQuantity = value;
-    });
+    _$restaurantStockQuantityAtom.reportWrite(
+      value,
+      super.restaurantStockQuantity,
+      () {
+        super.restaurantStockQuantity = value;
+      },
+    );
   }
 
   late final _$allowOrderWhenOutOfStockAtom = Atom(
-      name: '_AddProductFormStore.allowOrderWhenOutOfStock', context: context);
+    name: '_AddProductFormStore.allowOrderWhenOutOfStock',
+    context: context,
+  );
 
   @override
   bool get allowOrderWhenOutOfStock {
@@ -550,14 +621,19 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
 
   @override
   set allowOrderWhenOutOfStock(bool value) {
-    _$allowOrderWhenOutOfStockAtom
-        .reportWrite(value, super.allowOrderWhenOutOfStock, () {
-      super.allowOrderWhenOutOfStock = value;
-    });
+    _$allowOrderWhenOutOfStockAtom.reportWrite(
+      value,
+      super.allowOrderWhenOutOfStock,
+      () {
+        super.allowOrderWhenOutOfStock = value;
+      },
+    );
   }
 
-  late final _$isSoldByWeightAtom =
-      Atom(name: '_AddProductFormStore.isSoldByWeight', context: context);
+  late final _$isSoldByWeightAtom = Atom(
+    name: '_AddProductFormStore.isSoldByWeight',
+    context: context,
+  );
 
   @override
   bool get isSoldByWeight {
@@ -572,8 +648,10 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
     });
   }
 
-  late final _$hasPortionSizesAtom =
-      Atom(name: '_AddProductFormStore.hasPortionSizes', context: context);
+  late final _$hasPortionSizesAtom = Atom(
+    name: '_AddProductFormStore.hasPortionSizes',
+    context: context,
+  );
 
   @override
   bool get hasPortionSizes {
@@ -588,8 +666,10 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
     });
   }
 
-  late final _$portionSizesAtom =
-      Atom(name: '_AddProductFormStore.portionSizes', context: context);
+  late final _$portionSizesAtom = Atom(
+    name: '_AddProductFormStore.portionSizes',
+    context: context,
+  );
 
   @override
   ObservableList<PortionSizeFormData> get portionSizes {
@@ -604,8 +684,10 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
     });
   }
 
-  late final _$selectedChoiceIdsAtom =
-      Atom(name: '_AddProductFormStore.selectedChoiceIds', context: context);
+  late final _$selectedChoiceIdsAtom = Atom(
+    name: '_AddProductFormStore.selectedChoiceIds',
+    context: context,
+  );
 
   @override
   ObservableList<String> get selectedChoiceIds {
@@ -620,8 +702,10 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
     });
   }
 
-  late final _$selectedExtraIdsAtom =
-      Atom(name: '_AddProductFormStore.selectedExtraIds', context: context);
+  late final _$selectedExtraIdsAtom = Atom(
+    name: '_AddProductFormStore.selectedExtraIds',
+    context: context,
+  );
 
   @override
   ObservableList<String> get selectedExtraIds {
@@ -636,8 +720,10 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
     });
   }
 
-  late final _$extraConstraintsAtom =
-      Atom(name: '_AddProductFormStore.extraConstraints', context: context);
+  late final _$extraConstraintsAtom = Atom(
+    name: '_AddProductFormStore.extraConstraints',
+    context: context,
+  );
 
   @override
   ObservableMap<String, ExtraConstraint> get extraConstraints {
@@ -652,8 +738,10 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
     });
   }
 
-  late final _$isLoadingAtom =
-      Atom(name: '_AddProductFormStore.isLoading', context: context);
+  late final _$isLoadingAtom = Atom(
+    name: '_AddProductFormStore.isLoading',
+    context: context,
+  );
 
   @override
   bool get isLoading {
@@ -668,8 +756,10 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
     });
   }
 
-  late final _$errorMessageAtom =
-      Atom(name: '_AddProductFormStore.errorMessage', context: context);
+  late final _$errorMessageAtom = Atom(
+    name: '_AddProductFormStore.errorMessage',
+    context: context,
+  );
 
   @override
   String? get errorMessage {
@@ -684,8 +774,10 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
     });
   }
 
-  late final _$isSubmittedAtom =
-      Atom(name: '_AddProductFormStore.isSubmitted', context: context);
+  late final _$isSubmittedAtom = Atom(
+    name: '_AddProductFormStore.isSubmitted',
+    context: context,
+  );
 
   @override
   bool get isSubmitted {
@@ -700,21 +792,26 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
     });
   }
 
-  late final _$submitAsyncAction =
-      AsyncAction('_AddProductFormStore.submit', context: context);
+  late final _$submitAsyncAction = AsyncAction(
+    '_AddProductFormStore.submit',
+    context: context,
+  );
 
   @override
   Future<bool> submit() {
     return _$submitAsyncAction.run(() => super.submit());
   }
 
-  late final _$_AddProductFormStoreActionController =
-      ActionController(name: '_AddProductFormStore', context: context);
+  late final _$_AddProductFormStoreActionController = ActionController(
+    name: '_AddProductFormStore',
+    context: context,
+  );
 
   @override
   void setName(String value) {
     final _$actionInfo = _$_AddProductFormStoreActionController.startAction(
-        name: '_AddProductFormStore.setName');
+      name: '_AddProductFormStore.setName',
+    );
     try {
       return super.setName(value);
     } finally {
@@ -725,7 +822,8 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
   @override
   void setDescription(String value) {
     final _$actionInfo = _$_AddProductFormStoreActionController.startAction(
-        name: '_AddProductFormStore.setDescription');
+      name: '_AddProductFormStore.setDescription',
+    );
     try {
       return super.setDescription(value);
     } finally {
@@ -736,7 +834,8 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
   @override
   void setImagePath(String? value) {
     final _$actionInfo = _$_AddProductFormStoreActionController.startAction(
-        name: '_AddProductFormStore.setImagePath');
+      name: '_AddProductFormStore.setImagePath',
+    );
     try {
       return super.setImagePath(value);
     } finally {
@@ -747,7 +846,8 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
   @override
   void setImageBytes(Uint8List? value) {
     final _$actionInfo = _$_AddProductFormStoreActionController.startAction(
-        name: '_AddProductFormStore.setImageBytes');
+      name: '_AddProductFormStore.setImageBytes',
+    );
     try {
       return super.setImageBytes(value);
     } finally {
@@ -758,7 +858,8 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
   @override
   void setSelectedCategoryId(String? value) {
     final _$actionInfo = _$_AddProductFormStoreActionController.startAction(
-        name: '_AddProductFormStore.setSelectedCategoryId');
+      name: '_AddProductFormStore.setSelectedCategoryId',
+    );
     try {
       return super.setSelectedCategoryId(value);
     } finally {
@@ -769,7 +870,8 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
   @override
   void setPrice(double value) {
     final _$actionInfo = _$_AddProductFormStoreActionController.startAction(
-        name: '_AddProductFormStore.setPrice');
+      name: '_AddProductFormStore.setPrice',
+    );
     try {
       return super.setPrice(value);
     } finally {
@@ -780,7 +882,8 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
   @override
   void setTaxRate(double value) {
     final _$actionInfo = _$_AddProductFormStoreActionController.startAction(
-        name: '_AddProductFormStore.setTaxRate');
+      name: '_AddProductFormStore.setTaxRate',
+    );
     try {
       return super.setTaxRate(value);
     } finally {
@@ -791,7 +894,8 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
   @override
   void setIsEnabled(bool value) {
     final _$actionInfo = _$_AddProductFormStoreActionController.startAction(
-        name: '_AddProductFormStore.setIsEnabled');
+      name: '_AddProductFormStore.setIsEnabled',
+    );
     try {
       return super.setIsEnabled(value);
     } finally {
@@ -802,7 +906,8 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
   @override
   void setBrandName(String? value) {
     final _$actionInfo = _$_AddProductFormStoreActionController.startAction(
-        name: '_AddProductFormStore.setBrandName');
+      name: '_AddProductFormStore.setBrandName',
+    );
     try {
       return super.setBrandName(value);
     } finally {
@@ -813,7 +918,8 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
   @override
   void setSubCategory(String? value) {
     final _$actionInfo = _$_AddProductFormStoreActionController.startAction(
-        name: '_AddProductFormStore.setSubCategory');
+      name: '_AddProductFormStore.setSubCategory',
+    );
     try {
       return super.setSubCategory(value);
     } finally {
@@ -824,7 +930,8 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
   @override
   void setMrp(double value) {
     final _$actionInfo = _$_AddProductFormStoreActionController.startAction(
-        name: '_AddProductFormStore.setMrp');
+      name: '_AddProductFormStore.setMrp',
+    );
     try {
       return super.setMrp(value);
     } finally {
@@ -835,7 +942,8 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
   @override
   void setCostPrice(double value) {
     final _$actionInfo = _$_AddProductFormStoreActionController.startAction(
-        name: '_AddProductFormStore.setCostPrice');
+      name: '_AddProductFormStore.setCostPrice',
+    );
     try {
       return super.setCostPrice(value);
     } finally {
@@ -846,7 +954,8 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
   @override
   void setHsnCode(String? value) {
     final _$actionInfo = _$_AddProductFormStoreActionController.startAction(
-        name: '_AddProductFormStore.setHsnCode');
+      name: '_AddProductFormStore.setHsnCode',
+    );
     try {
       return super.setHsnCode(value);
     } finally {
@@ -857,7 +966,8 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
   @override
   void setSku(String value) {
     final _$actionInfo = _$_AddProductFormStoreActionController.startAction(
-        name: '_AddProductFormStore.setSku');
+      name: '_AddProductFormStore.setSku',
+    );
     try {
       return super.setSku(value);
     } finally {
@@ -868,7 +978,8 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
   @override
   void setBarcode(String value) {
     final _$actionInfo = _$_AddProductFormStoreActionController.startAction(
-        name: '_AddProductFormStore.setBarcode');
+      name: '_AddProductFormStore.setBarcode',
+    );
     try {
       return super.setBarcode(value);
     } finally {
@@ -879,7 +990,8 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
   @override
   void setStockQuantity(double value) {
     final _$actionInfo = _$_AddProductFormStoreActionController.startAction(
-        name: '_AddProductFormStore.setStockQuantity');
+      name: '_AddProductFormStore.setStockQuantity',
+    );
     try {
       return super.setStockQuantity(value);
     } finally {
@@ -890,7 +1002,8 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
   @override
   void setMinStock(double value) {
     final _$actionInfo = _$_AddProductFormStoreActionController.startAction(
-        name: '_AddProductFormStore.setMinStock');
+      name: '_AddProductFormStore.setMinStock',
+    );
     try {
       return super.setMinStock(value);
     } finally {
@@ -901,7 +1014,8 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
   @override
   void setProductType(String value) {
     final _$actionInfo = _$_AddProductFormStoreActionController.startAction(
-        name: '_AddProductFormStore.setProductType');
+      name: '_AddProductFormStore.setProductType',
+    );
     try {
       return super.setProductType(value);
     } finally {
@@ -912,7 +1026,8 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
   @override
   void setSimpleFieldValue(String attributeName, String value) {
     final _$actionInfo = _$_AddProductFormStoreActionController.startAction(
-        name: '_AddProductFormStore.setSimpleFieldValue');
+      name: '_AddProductFormStore.setSimpleFieldValue',
+    );
     try {
       return super.setSimpleFieldValue(attributeName, value);
     } finally {
@@ -923,7 +1038,8 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
   @override
   void toggleAttribute(String attributeId) {
     final _$actionInfo = _$_AddProductFormStoreActionController.startAction(
-        name: '_AddProductFormStore.toggleAttribute');
+      name: '_AddProductFormStore.toggleAttribute',
+    );
     try {
       return super.toggleAttribute(attributeId);
     } finally {
@@ -934,7 +1050,8 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
   @override
   void toggleAttributeValue(String attributeId, String valueId) {
     final _$actionInfo = _$_AddProductFormStoreActionController.startAction(
-        name: '_AddProductFormStore.toggleAttributeValue');
+      name: '_AddProductFormStore.toggleAttributeValue',
+    );
     try {
       return super.toggleAttributeValue(attributeId, valueId);
     } finally {
@@ -944,9 +1061,12 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
 
   @override
   void generateRetailVariants(
-      List<AttributeModel> attributes, List<AttributeValueModel> allValues) {
+    List<AttributeModel> attributes,
+    List<AttributeValueModel> allValues,
+  ) {
     final _$actionInfo = _$_AddProductFormStoreActionController.startAction(
-        name: '_AddProductFormStore.generateRetailVariants');
+      name: '_AddProductFormStore.generateRetailVariants',
+    );
     try {
       return super.generateRetailVariants(attributes, allValues);
     } finally {
@@ -957,7 +1077,8 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
   @override
   void addRetailVariant() {
     final _$actionInfo = _$_AddProductFormStoreActionController.startAction(
-        name: '_AddProductFormStore.addRetailVariant');
+      name: '_AddProductFormStore.addRetailVariant',
+    );
     try {
       return super.addRetailVariant();
     } finally {
@@ -968,7 +1089,8 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
   @override
   void updateRetailVariant(int index, VariantFormData variant) {
     final _$actionInfo = _$_AddProductFormStoreActionController.startAction(
-        name: '_AddProductFormStore.updateRetailVariant');
+      name: '_AddProductFormStore.updateRetailVariant',
+    );
     try {
       return super.updateRetailVariant(index, variant);
     } finally {
@@ -979,7 +1101,8 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
   @override
   void removeRetailVariant(int index) {
     final _$actionInfo = _$_AddProductFormStoreActionController.startAction(
-        name: '_AddProductFormStore.removeRetailVariant');
+      name: '_AddProductFormStore.removeRetailVariant',
+    );
     try {
       return super.removeRetailVariant(index);
     } finally {
@@ -990,7 +1113,8 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
   @override
   void setSelectedTaxId(String? value) {
     final _$actionInfo = _$_AddProductFormStoreActionController.startAction(
-        name: '_AddProductFormStore.setSelectedTaxId');
+      name: '_AddProductFormStore.setSelectedTaxId',
+    );
     try {
       return super.setSelectedTaxId(value);
     } finally {
@@ -1001,7 +1125,8 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
   @override
   void setIsDecimalQuantity(bool value) {
     final _$actionInfo = _$_AddProductFormStoreActionController.startAction(
-        name: '_AddProductFormStore.setIsDecimalQuantity');
+      name: '_AddProductFormStore.setIsDecimalQuantity',
+    );
     try {
       return super.setIsDecimalQuantity(value);
     } finally {
@@ -1012,7 +1137,8 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
   @override
   void setExpiryDate(DateTime? value) {
     final _$actionInfo = _$_AddProductFormStoreActionController.startAction(
-        name: '_AddProductFormStore.setExpiryDate');
+      name: '_AddProductFormStore.setExpiryDate',
+    );
     try {
       return super.setExpiryDate(value);
     } finally {
@@ -1023,7 +1149,8 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
   @override
   void setIsVeg(String value) {
     final _$actionInfo = _$_AddProductFormStoreActionController.startAction(
-        name: '_AddProductFormStore.setIsVeg');
+      name: '_AddProductFormStore.setIsVeg',
+    );
     try {
       return super.setIsVeg(value);
     } finally {
@@ -1034,7 +1161,8 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
   @override
   void setUnit(String? value) {
     final _$actionInfo = _$_AddProductFormStoreActionController.startAction(
-        name: '_AddProductFormStore.setUnit');
+      name: '_AddProductFormStore.setUnit',
+    );
     try {
       return super.setUnit(value);
     } finally {
@@ -1045,7 +1173,8 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
   @override
   void setTrackInventory(bool value) {
     final _$actionInfo = _$_AddProductFormStoreActionController.startAction(
-        name: '_AddProductFormStore.setTrackInventory');
+      name: '_AddProductFormStore.setTrackInventory',
+    );
     try {
       return super.setTrackInventory(value);
     } finally {
@@ -1056,7 +1185,8 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
   @override
   void setRestaurantStockQuantity(double value) {
     final _$actionInfo = _$_AddProductFormStoreActionController.startAction(
-        name: '_AddProductFormStore.setRestaurantStockQuantity');
+      name: '_AddProductFormStore.setRestaurantStockQuantity',
+    );
     try {
       return super.setRestaurantStockQuantity(value);
     } finally {
@@ -1067,7 +1197,8 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
   @override
   void setAllowOrderWhenOutOfStock(bool value) {
     final _$actionInfo = _$_AddProductFormStoreActionController.startAction(
-        name: '_AddProductFormStore.setAllowOrderWhenOutOfStock');
+      name: '_AddProductFormStore.setAllowOrderWhenOutOfStock',
+    );
     try {
       return super.setAllowOrderWhenOutOfStock(value);
     } finally {
@@ -1078,7 +1209,8 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
   @override
   void setIsSoldByWeight(bool value) {
     final _$actionInfo = _$_AddProductFormStoreActionController.startAction(
-        name: '_AddProductFormStore.setIsSoldByWeight');
+      name: '_AddProductFormStore.setIsSoldByWeight',
+    );
     try {
       return super.setIsSoldByWeight(value);
     } finally {
@@ -1089,7 +1221,8 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
   @override
   void setHasPortionSizes(bool value) {
     final _$actionInfo = _$_AddProductFormStoreActionController.startAction(
-        name: '_AddProductFormStore.setHasPortionSizes');
+      name: '_AddProductFormStore.setHasPortionSizes',
+    );
     try {
       return super.setHasPortionSizes(value);
     } finally {
@@ -1100,7 +1233,8 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
   @override
   void addPortionSize() {
     final _$actionInfo = _$_AddProductFormStoreActionController.startAction(
-        name: '_AddProductFormStore.addPortionSize');
+      name: '_AddProductFormStore.addPortionSize',
+    );
     try {
       return super.addPortionSize();
     } finally {
@@ -1111,7 +1245,8 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
   @override
   void updatePortionSize(int index, PortionSizeFormData size) {
     final _$actionInfo = _$_AddProductFormStoreActionController.startAction(
-        name: '_AddProductFormStore.updatePortionSize');
+      name: '_AddProductFormStore.updatePortionSize',
+    );
     try {
       return super.updatePortionSize(index, size);
     } finally {
@@ -1122,7 +1257,8 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
   @override
   void removePortionSize(int index) {
     final _$actionInfo = _$_AddProductFormStoreActionController.startAction(
-        name: '_AddProductFormStore.removePortionSize');
+      name: '_AddProductFormStore.removePortionSize',
+    );
     try {
       return super.removePortionSize(index);
     } finally {
@@ -1133,7 +1269,8 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
   @override
   void toggleChoiceGroup(String choiceId) {
     final _$actionInfo = _$_AddProductFormStoreActionController.startAction(
-        name: '_AddProductFormStore.toggleChoiceGroup');
+      name: '_AddProductFormStore.toggleChoiceGroup',
+    );
     try {
       return super.toggleChoiceGroup(choiceId);
     } finally {
@@ -1144,7 +1281,8 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
   @override
   void toggleExtraGroup(String extraId) {
     final _$actionInfo = _$_AddProductFormStoreActionController.startAction(
-        name: '_AddProductFormStore.toggleExtraGroup');
+      name: '_AddProductFormStore.toggleExtraGroup',
+    );
     try {
       return super.toggleExtraGroup(extraId);
     } finally {
@@ -1155,7 +1293,8 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
   @override
   void setExtraConstraint(String extraId, int min, int max) {
     final _$actionInfo = _$_AddProductFormStoreActionController.startAction(
-        name: '_AddProductFormStore.setExtraConstraint');
+      name: '_AddProductFormStore.setExtraConstraint',
+    );
     try {
       return super.setExtraConstraint(extraId, min, max);
     } finally {
@@ -1166,7 +1305,8 @@ mixin _$AddProductFormStore on _AddProductFormStore, Store {
   @override
   void reset() {
     final _$actionInfo = _$_AddProductFormStoreActionController.startAction(
-        name: '_AddProductFormStore.reset');
+      name: '_AddProductFormStore.reset',
+    );
     try {
       return super.reset();
     } finally {

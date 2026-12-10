@@ -8,7 +8,7 @@ part of 'saved_printer_model.dart';
 
 class SavedPrinterModelAdapter extends TypeAdapter<SavedPrinterModel> {
   @override
-  final int typeId = 130;
+  final typeId = 130;
 
   @override
   SavedPrinterModel read(BinaryReader reader) {
@@ -21,9 +21,9 @@ class SavedPrinterModelAdapter extends TypeAdapter<SavedPrinterModel> {
       name: fields[1] as String,
       type: fields[2] as String,
       address: fields[3] as String,
-      paperSize: fields[4] as int,
-      role: fields[5] as String,
-      isDefault: fields[6] as bool,
+      paperSize: fields[4] == null ? 80 : (fields[4] as num).toInt(),
+      role: fields[5] == null ? 'both' : fields[5] as String,
+      isDefault: fields[6] == null ? false : fields[6] as bool,
       createdAt: fields[7] as DateTime?,
     );
   }

@@ -48,9 +48,31 @@ abstract class _LicenseStore with Store {
   static const _manifestSigKey = 'unipos_manifest_sig';
   static const _entVersionKey = 'unipos_entitlement_version';
   static const _lastSyncKey = 'unipos_last_sync_at';
+  // Set when the server says the key was DELETED by the provider, so the lock
+  // screen can explain why the app locked (survives a restart). Cleared on the
+  // next successful activation.
+  static const _removedNoticeKey = 'unipos_license_removed_notice';
+  static const kRemovedNoticeText =
+      'This license key was removed by your provider. '
+      'Contact Bill Berry for a new key to continue.';
   static const _storage = FlutterSecureStorage();
 
   Timer? _heartbeatTimer;
+
+  /// Non-null when the active key was deleted on the server (reason 'DELETED').
+  /// Plain field (no codegen): read by the lock screen, which is only shown
+  /// after the wipe that sets it.
+  String? removedNotice;
+
+  Future<void> _markRemoved() async {
+    removedNotice = kRemovedNoticeText;
+    await _storage.write(key: _removedNoticeKey, value: kRemovedNoticeText);
+  }
+
+  Future<void> _clearRemovedNotice() async {
+    removedNotice = null;
+    await _storage.delete(key: _removedNoticeKey);
+  }
 
   // Loaded/advanced by [_loadAndAdvanceTrustedClock]. A plain field (not an
   // @observable) so no MobX codegen change is needed — isLicensed recomputes
@@ -351,6 +373,9 @@ abstract class _LicenseStore with Store {
   Future<void> loadCachedLicense() async {
     await loadBypassFlag();
     try {
+      removedNotice = await _storage.read(key: _removedNoticeKey);
+    } catch (_) {}
+    try {
       final rawToken = await _storage.read(key: _tokenKey);
       if (rawToken == null) return;
 
@@ -538,6 +563,7 @@ abstract class _LicenseStore with Store {
         return false;
       }
       EntitlementDebug.dump('ACTIVATE', data); // debug-only diagnostics
+      await _clearRemovedNotice();
       await _touchLastSync();
       startHeartbeatTimer();
       return true;
@@ -570,6 +596,12 @@ abstract class _LicenseStore with Store {
         // survives an offline restart via the saved token.
         await _applyServerData(data);
         await _lockOutKeepingStatus();
+      } else if (reason == 'DELETED') {
+        // The provider deleted this key (soft delete on the server). Nothing
+        // left to enforce — wipe, and remember why so the lock screen can say so.
+        await clearAllLicenseState();
+        await _markRemoved();
+        errorMessage = kRemovedNoticeText;
       } else {
         // DEVICE_MISMATCH or unknown reason — can't trust the identity at all,
         // wipe everything (this reverts the device to "License Required").

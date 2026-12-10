@@ -1,4 +1,4 @@
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:billberrylite/core/constants/hive_type_ids.dart';
 
 part 'purchase_order_model_211.g.dart';

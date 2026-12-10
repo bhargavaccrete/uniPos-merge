@@ -1,4 +1,4 @@
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 import '../../models/retail/hive_model/hold_sale_model_209.dart';
 import '../../models/retail/hive_model/hold_sale_item_model_210.dart';
 

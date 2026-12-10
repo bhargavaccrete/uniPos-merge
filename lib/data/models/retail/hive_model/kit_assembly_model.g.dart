@@ -9,7 +9,7 @@ part of 'kit_assembly_model.dart';
 class RetailKitAssemblyModelAdapter
     extends TypeAdapter<RetailKitAssemblyModel> {
   @override
-  final int typeId = 184;
+  final typeId = 184;
 
   @override
   RetailKitAssemblyModel read(BinaryReader reader) {
@@ -22,10 +22,12 @@ class RetailKitAssemblyModelAdapter
       bundleId: fields[1] as String,
       variantId: fields[2] as String,
       productName: fields[3] as String,
-      batchQty: fields[4] as int,
+      batchQty: (fields[4] as num).toInt(),
       assembledTime: fields[5] as DateTime,
       assembledBy: fields[6] as String?,
-      movementIds: (fields[7] as List).cast<String>(),
+      movementIds: fields[7] == null
+          ? const []
+          : (fields[7] as List).cast<String>(),
       isReversal: fields[8] == null ? false : fields[8] as bool,
     );
   }

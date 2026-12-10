@@ -1,4 +1,4 @@
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 import '../../models/restaurant/db/variantmodel_305.dart';
 
 /// Repository layer for Variant data access (Restaurant)

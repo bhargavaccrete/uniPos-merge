@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:billberrylite/core/constants/hive_type_ids.dart';
 part 'variantmodel_305.g.dart';
 

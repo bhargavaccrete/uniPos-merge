@@ -1,4 +1,4 @@
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 import '../../models/retail/hive_model/sale_model_203.dart';
 import '../../../util/retail/sale_created_at_prefilter.dart';
 

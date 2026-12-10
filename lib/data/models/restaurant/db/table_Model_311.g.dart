@@ -8,7 +8,7 @@ part of 'table_Model_311.dart';
 
 class TableModelAdapter extends TypeAdapter<TableModel> {
   @override
-  final int typeId = 111;
+  final typeId = 111;
 
   @override
   TableModel read(BinaryReader reader) {
@@ -18,11 +18,11 @@ class TableModelAdapter extends TypeAdapter<TableModel> {
     };
     return TableModel(
       id: fields[0] as String,
-      status: fields[1] as String,
-      currentOrderTotal: fields[2] as double?,
+      status: fields[1] == null ? 'Available' : fields[1] as String,
+      currentOrderTotal: (fields[2] as num?)?.toDouble(),
       currentOrderId: fields[3] as String?,
       timeStamp: fields[4] as String?,
-      tableCapacity: fields[5] as int?,
+      tableCapacity: (fields[5] as num?)?.toInt(),
     );
   }
 

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -180,7 +181,7 @@ class LabelPdfService {
       _boldFont = bold;
       return (base, bold);
     } catch (e) {
-      print('Label fonts unavailable, falling back to Helvetica: $e');
+      debugPrint('Label fonts unavailable, falling back to Helvetica: $e');
       return (pw.Font.helvetica(), pw.Font.helveticaBold());
     }
   }

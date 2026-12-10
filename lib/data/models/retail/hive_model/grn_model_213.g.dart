@@ -8,7 +8,7 @@ part of 'grn_model_213.dart';
 
 class GRNModelAdapter extends TypeAdapter<GRNModel> {
   @override
-  final int typeId = 163;
+  final typeId = 163;
 
   @override
   GRNModel read(BinaryReader reader) {
@@ -24,9 +24,9 @@ class GRNModelAdapter extends TypeAdapter<GRNModel> {
       supplierId: fields[4] as String,
       supplierName: fields[5] as String?,
       receivedDate: fields[6] as String,
-      totalOrderedQty: fields[7] as double,
-      totalReceivedQty: fields[8] as double,
-      totalAmount: fields[9] as double?,
+      totalOrderedQty: (fields[7] as num).toDouble(),
+      totalReceivedQty: (fields[8] as num).toDouble(),
+      totalAmount: (fields[9] as num?)?.toDouble(),
       status: fields[10] as String,
       notes: fields[11] as String?,
       invoiceNumber: fields[12] as String?,

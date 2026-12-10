@@ -8,7 +8,7 @@ part of 'payment_entry_model_216.dart';
 
 class PaymentEntryModelAdapter extends TypeAdapter<PaymentEntryModel> {
   @override
-  final int typeId = 166;
+  final typeId = 166;
 
   @override
   PaymentEntryModel read(BinaryReader reader) {
@@ -20,7 +20,7 @@ class PaymentEntryModelAdapter extends TypeAdapter<PaymentEntryModel> {
       paymentEntryId: fields[0] as String,
       saleId: fields[1] as String,
       paymentMethod: fields[2] as String,
-      amount: fields[3] as double,
+      amount: (fields[3] as num).toDouble(),
       referenceId: fields[4] as String?,
       timestamp: fields[5] as String,
       note: fields[6] as String?,

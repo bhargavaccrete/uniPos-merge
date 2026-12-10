@@ -8,7 +8,7 @@ part of 'testbillmodel_318.dart';
 
 class TestBillModelAdapter extends TypeAdapter<TestBillModel> {
   @override
-  final int typeId = 122;
+  final typeId = 122;
 
   @override
   TestBillModel read(BinaryReader reader) {
@@ -19,8 +19,8 @@ class TestBillModelAdapter extends TypeAdapter<TestBillModel> {
     return TestBillModel(
       billNo: fields[0] as String,
       dateTime: fields[1] as DateTime,
-      tableNo: fields[2] as int,
-      totalAmount: fields[3] as double,
+      tableNo: (fields[2] as num).toInt(),
+      totalAmount: (fields[3] as num).toDouble(),
       itemList: (fields[4] as List).cast<TestBillItem>(),
       paymentType: fields[5] as String,
       customerName: fields[6] as String,
@@ -60,7 +60,7 @@ class TestBillModelAdapter extends TypeAdapter<TestBillModel> {
 
 class TestBillItemAdapter extends TypeAdapter<TestBillItem> {
   @override
-  final int typeId = 123;
+  final typeId = 123;
 
   @override
   TestBillItem read(BinaryReader reader) {
@@ -70,9 +70,9 @@ class TestBillItemAdapter extends TypeAdapter<TestBillItem> {
     };
     return TestBillItem(
       itemName: fields[0] as String,
-      quantity: fields[1] as int,
-      price: fields[2] as double,
-      totalPrice: fields[3] as double,
+      quantity: (fields[1] as num).toInt(),
+      price: (fields[2] as num).toDouble(),
+      totalPrice: (fields[3] as num).toDouble(),
     );
   }
 

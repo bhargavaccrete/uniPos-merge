@@ -8,7 +8,7 @@ part of 'expensemodel_315.dart';
 
 class ExpenseCategoryAdapter extends TypeAdapter<ExpenseCategory> {
   @override
-  final int typeId = 115;
+  final typeId = 115;
 
   @override
   ExpenseCategory read(BinaryReader reader) {
@@ -19,7 +19,7 @@ class ExpenseCategoryAdapter extends TypeAdapter<ExpenseCategory> {
     return ExpenseCategory(
       id: fields[0] as String,
       name: fields[1] as String,
-      isEnabled: fields[2] as bool,
+      isEnabled: fields[2] == null ? true : fields[2] as bool,
     );
   }
 

@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 
 // Import via hive_init to get all adapters registered correctly
 import 'package:billberrylite/core/init/hive_init.dart';

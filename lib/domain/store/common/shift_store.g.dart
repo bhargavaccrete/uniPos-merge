@@ -12,24 +12,26 @@ mixin _$ShiftStore on _ShiftStore, Store {
   Computed<bool>? _$hasOpenShiftComputed;
 
   @override
-  bool get hasOpenShift =>
-      (_$hasOpenShiftComputed ??= Computed<bool>(() => super.hasOpenShift,
-              name: '_ShiftStore.hasOpenShift'))
-          .value;
+  bool get hasOpenShift => (_$hasOpenShiftComputed ??= Computed<bool>(
+    () => super.hasOpenShift,
+    name: '_ShiftStore.hasOpenShift',
+  )).value;
   Computed<List<ShiftModel>>? _$closedShiftsComputed;
 
   @override
-  List<ShiftModel> get closedShifts => (_$closedShiftsComputed ??=
-          Computed<List<ShiftModel>>(() => super.closedShifts,
-              name: '_ShiftStore.closedShifts'))
-      .value;
+  List<ShiftModel> get closedShifts =>
+      (_$closedShiftsComputed ??= Computed<List<ShiftModel>>(
+        () => super.closedShifts,
+        name: '_ShiftStore.closedShifts',
+      )).value;
   Computed<List<ShiftModel>>? _$filteredShiftsComputed;
 
   @override
-  List<ShiftModel> get filteredShifts => (_$filteredShiftsComputed ??=
-          Computed<List<ShiftModel>>(() => super.filteredShifts,
-              name: '_ShiftStore.filteredShifts'))
-      .value;
+  List<ShiftModel> get filteredShifts =>
+      (_$filteredShiftsComputed ??= Computed<List<ShiftModel>>(
+        () => super.filteredShifts,
+        name: '_ShiftStore.filteredShifts',
+      )).value;
 
   late final _$shiftsAtom = Atom(name: '_ShiftStore.shifts', context: context);
 
@@ -46,8 +48,10 @@ mixin _$ShiftStore on _ShiftStore, Store {
     });
   }
 
-  late final _$activeShiftAtom =
-      Atom(name: '_ShiftStore.activeShift', context: context);
+  late final _$activeShiftAtom = Atom(
+    name: '_ShiftStore.activeShift',
+    context: context,
+  );
 
   @override
   ShiftModel? get activeShift {
@@ -62,8 +66,10 @@ mixin _$ShiftStore on _ShiftStore, Store {
     });
   }
 
-  late final _$isLoadingAtom =
-      Atom(name: '_ShiftStore.isLoading', context: context);
+  late final _$isLoadingAtom = Atom(
+    name: '_ShiftStore.isLoading',
+    context: context,
+  );
 
   @override
   bool get isLoading {
@@ -78,8 +84,10 @@ mixin _$ShiftStore on _ShiftStore, Store {
     });
   }
 
-  late final _$errorMessageAtom =
-      Atom(name: '_ShiftStore.errorMessage', context: context);
+  late final _$errorMessageAtom = Atom(
+    name: '_ShiftStore.errorMessage',
+    context: context,
+  );
 
   @override
   String? get errorMessage {
@@ -94,8 +102,10 @@ mixin _$ShiftStore on _ShiftStore, Store {
     });
   }
 
-  late final _$filterPeriodAtom =
-      Atom(name: '_ShiftStore.filterPeriod', context: context);
+  late final _$filterPeriodAtom = Atom(
+    name: '_ShiftStore.filterPeriod',
+    context: context,
+  );
 
   @override
   String get filterPeriod {
@@ -110,8 +120,10 @@ mixin _$ShiftStore on _ShiftStore, Store {
     });
   }
 
-  late final _$searchQueryAtom =
-      Atom(name: '_ShiftStore.searchQuery', context: context);
+  late final _$searchQueryAtom = Atom(
+    name: '_ShiftStore.searchQuery',
+    context: context,
+  );
 
   @override
   String get searchQuery {
@@ -126,8 +138,10 @@ mixin _$ShiftStore on _ShiftStore, Store {
     });
   }
 
-  late final _$customStartAtom =
-      Atom(name: '_ShiftStore.customStart', context: context);
+  late final _$customStartAtom = Atom(
+    name: '_ShiftStore.customStart',
+    context: context,
+  );
 
   @override
   DateTime? get customStart {
@@ -142,8 +156,10 @@ mixin _$ShiftStore on _ShiftStore, Store {
     });
   }
 
-  late final _$customEndAtom =
-      Atom(name: '_ShiftStore.customEnd', context: context);
+  late final _$customEndAtom = Atom(
+    name: '_ShiftStore.customEnd',
+    context: context,
+  );
 
   @override
   DateTime? get customEnd {
@@ -158,35 +174,47 @@ mixin _$ShiftStore on _ShiftStore, Store {
     });
   }
 
-  late final _$loadShiftsAsyncAction =
-      AsyncAction('_ShiftStore.loadShifts', context: context);
+  late final _$loadShiftsAsyncAction = AsyncAction(
+    '_ShiftStore.loadShifts',
+    context: context,
+  );
 
   @override
   Future<void> loadShifts() {
     return _$loadShiftsAsyncAction.run(() => super.loadShifts());
   }
 
-  late final _$loadActiveShiftForStaffAsyncAction =
-      AsyncAction('_ShiftStore.loadActiveShiftForStaff', context: context);
+  late final _$loadActiveShiftForStaffAsyncAction = AsyncAction(
+    '_ShiftStore.loadActiveShiftForStaff',
+    context: context,
+  );
 
   @override
   Future<void> loadActiveShiftForStaff(String staffId) {
-    return _$loadActiveShiftForStaffAsyncAction
-        .run(() => super.loadActiveShiftForStaff(staffId));
+    return _$loadActiveShiftForStaffAsyncAction.run(
+      () => super.loadActiveShiftForStaff(staffId),
+    );
   }
 
-  late final _$startShiftAsyncAction =
-      AsyncAction('_ShiftStore.startShift', context: context);
+  late final _$startShiftAsyncAction = AsyncAction(
+    '_ShiftStore.startShift',
+    context: context,
+  );
 
   @override
-  Future<bool> startShift(
-      {required String staffId, required String staffName}) {
-    return _$startShiftAsyncAction
-        .run(() => super.startShift(staffId: staffId, staffName: staffName));
+  Future<bool> startShift({
+    required String staffId,
+    required String staffName,
+  }) {
+    return _$startShiftAsyncAction.run(
+      () => super.startShift(staffId: staffId, staffName: staffName),
+    );
   }
 
-  late final _$closeShiftAsyncAction =
-      AsyncAction('_ShiftStore.closeShift', context: context);
+  late final _$closeShiftAsyncAction = AsyncAction(
+    '_ShiftStore.closeShift',
+    context: context,
+  );
 
   @override
   Future<ShiftModel?> closeShift(String shiftId) {
@@ -194,30 +222,37 @@ mixin _$ShiftStore on _ShiftStore, Store {
   }
 
   late final _$closeStaleShiftWithLatestActivityAsyncAction = AsyncAction(
-      '_ShiftStore.closeStaleShiftWithLatestActivity',
-      context: context);
+    '_ShiftStore.closeStaleShiftWithLatestActivity',
+    context: context,
+  );
 
   @override
   Future<ShiftModel?> closeStaleShiftWithLatestActivity(String shiftId) {
-    return _$closeStaleShiftWithLatestActivityAsyncAction
-        .run(() => super.closeStaleShiftWithLatestActivity(shiftId));
+    return _$closeStaleShiftWithLatestActivityAsyncAction.run(
+      () => super.closeStaleShiftWithLatestActivity(shiftId),
+    );
   }
 
-  late final _$refreshAsyncAction =
-      AsyncAction('_ShiftStore.refresh', context: context);
+  late final _$refreshAsyncAction = AsyncAction(
+    '_ShiftStore.refresh',
+    context: context,
+  );
 
   @override
   Future<void> refresh() {
     return _$refreshAsyncAction.run(() => super.refresh());
   }
 
-  late final _$_ShiftStoreActionController =
-      ActionController(name: '_ShiftStore', context: context);
+  late final _$_ShiftStoreActionController = ActionController(
+    name: '_ShiftStore',
+    context: context,
+  );
 
   @override
   void clearError() {
     final _$actionInfo = _$_ShiftStoreActionController.startAction(
-        name: '_ShiftStore.clearError');
+      name: '_ShiftStore.clearError',
+    );
     try {
       return super.clearError();
     } finally {
@@ -228,7 +263,8 @@ mixin _$ShiftStore on _ShiftStore, Store {
   @override
   void setFilter(String period, {DateTime? start, DateTime? end}) {
     final _$actionInfo = _$_ShiftStoreActionController.startAction(
-        name: '_ShiftStore.setFilter');
+      name: '_ShiftStore.setFilter',
+    );
     try {
       return super.setFilter(period, start: start, end: end);
     } finally {
@@ -239,7 +275,8 @@ mixin _$ShiftStore on _ShiftStore, Store {
   @override
   void setSearch(String query) {
     final _$actionInfo = _$_ShiftStoreActionController.startAction(
-        name: '_ShiftStore.setSearch');
+      name: '_ShiftStore.setSearch',
+    );
     try {
       return super.setSearch(query);
     } finally {

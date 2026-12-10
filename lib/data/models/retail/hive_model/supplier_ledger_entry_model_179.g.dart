@@ -9,7 +9,7 @@ part of 'supplier_ledger_entry_model_179.dart';
 class SupplierLedgerEntryModelAdapter
     extends TypeAdapter<SupplierLedgerEntryModel> {
   @override
-  final int typeId = 179;
+  final typeId = 179;
 
   @override
   SupplierLedgerEntryModel read(BinaryReader reader) {
@@ -22,8 +22,8 @@ class SupplierLedgerEntryModelAdapter
       supplierId: fields[1] as String,
       date: fields[2] as String,
       type: fields[3] as String,
-      amount: fields[4] as double,
-      balanceAfter: fields[5] as double,
+      amount: (fields[4] as num).toDouble(),
+      balanceAfter: (fields[5] as num).toDouble(),
       description: fields[6] as String,
       docNumber: fields[7] as String?,
       docId: fields[8] as String?,

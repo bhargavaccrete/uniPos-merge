@@ -52,7 +52,7 @@ class PrintService {
     try {
       return await _storeSettingsService.getStoreLogo();
     } catch (e) {
-      print('Error loading logo: $e');
+      debugPrint('Error loading logo: $e');
       return null;
     }
   }

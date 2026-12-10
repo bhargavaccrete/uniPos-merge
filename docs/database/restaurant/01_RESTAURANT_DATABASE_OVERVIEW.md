@@ -49,8 +49,8 @@ Restaurant-specific facts:
 
 | Package | Version | `pubspec.yaml` line | What restaurant uses it for |
 |---|---|---|---|
-| `hive` / `hive_flutter` | ^2.2.3 / ^1.1.0 | 42-43 | All domain data; `Hive.initFlutter()` |
-| `hive_generator` / `build_runner` (dev) | ^2.0.1 / ^2.4.7 | 140-141 | Generates the `*.g.dart` adapters |
+| `hive_ce` / `hive_ce_flutter` (drop-in for Hive v2, since 2026-12-09) | ^2.24.0 / ^2.6.0 | 42-43 | All domain data; `Hive.initFlutter()` |
+| `hive_ce_generator` / `build_runner` (dev) | ^1.12.0 / ^2.15.1 | 140-141 | Generates the `*.g.dart` adapters |
 | `shared_preferences` | ^2.2.2 | 64 | Settings toggles, print/order settings, login session, admin PIN (§6.2) |
 | `flutter_secure_storage` | ^10.0.0 | 96 | Backup password, license token and manifest (§6.3) |
 | `encrypt` / `crypto` / `cryptography` | ^5.0.3 / ^3.0.3 / ^2.7.0 | 97 / 65 / 66 | Backup AES; PIN and backup SHA-256; Ed25519 manifest |

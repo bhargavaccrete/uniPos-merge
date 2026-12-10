@@ -8,7 +8,7 @@ part of 'tax_details.dart';
 
 class TaxDetailsAdapter extends TypeAdapter<TaxDetails> {
   @override
-  final int typeId = 2;
+  final typeId = 2;
 
   @override
   TaxDetails read(BinaryReader reader) {
@@ -17,12 +17,12 @@ class TaxDetailsAdapter extends TypeAdapter<TaxDetails> {
       for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
     };
     return TaxDetails(
-      isEnabled: fields[0] as bool,
-      isInclusive: fields[1] as bool,
-      defaultRate: fields[2] as double,
-      taxName: fields[3] as String,
+      isEnabled: fields[0] == null ? true : fields[0] as bool,
+      isInclusive: fields[1] == null ? true : fields[1] as bool,
+      defaultRate: fields[2] == null ? 0.0 : (fields[2] as num).toDouble(),
+      taxName: fields[3] == null ? 'GST' : fields[3] as String,
       placeOfSupply: fields[4] as String?,
-      applyOnDelivery: fields[5] as bool,
+      applyOnDelivery: fields[5] == null ? false : fields[5] as bool,
       notes: fields[6] as String?,
     );
   }

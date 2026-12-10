@@ -51,9 +51,9 @@ void main() {
 void _main() async {
   // 🔴 CRITICAL: Catch ALL errors to prevent white screen
   FlutterError.onError = (FlutterErrorDetails details) {
-    print('🔴🔴🔴 FLUTTER ERROR CAUGHT 🔴🔴🔴');
-    print('Exception: ${details.exception}');
-    print('Stack trace: ${details.stack}');
+    debugPrint('🔴🔴🔴 FLUTTER ERROR CAUGHT 🔴🔴🔴');
+    debugPrint('Exception: ${details.exception}');
+    debugPrint('Stack trace: ${details.stack}');
     FlutterError.presentError(details);
     CrashReporting.recordFlutterError(details);
   };
@@ -95,9 +95,9 @@ void _main() async {
           fatal: false, reason: 'hive_startup_blocked');
       return;
     } catch (e, stackTrace) {
-      print('🔴🔴🔴 INITIALIZATION ERROR 🔴🔴🔴');
-      print('Error: $e');
-      print('Stack trace: $stackTrace');
+      debugPrint('🔴🔴🔴 INITIALIZATION ERROR 🔴🔴🔴');
+      debugPrint('Error: $e');
+      debugPrint('Stack trace: $stackTrace');
       CrashReporting.recordError(e, stackTrace,
           fatal: false, reason: 'startup_init_failed');
       runApp(ErrorApp(error: e.toString()));
@@ -113,9 +113,9 @@ void _main() async {
     // scheduled on resume.
     _NotificationPermissionRequester.scheduleOnResume();
   }, (error, stackTrace) {
-    print('🔴🔴🔴 ZONE ERROR CAUGHT 🔴🔴🔴');
-    print('Error: $error');
-    print('Stack trace: $stackTrace');
+    debugPrint('🔴🔴🔴 ZONE ERROR CAUGHT 🔴🔴🔴');
+    debugPrint('Error: $error');
+    debugPrint('Stack trace: $stackTrace');
     CrashReporting.recordError(error, stackTrace, fatal: true);
   });
 }
@@ -170,29 +170,24 @@ Future<void> _startAfterRecovery() async {
 }
 
 Future<void> _openData() async {
-  print('🚀 Starting app initialization...');
+  debugPrint('🚀 Starting app initialization...');
 
   // Initialize Hive with Flutter and register common adapters
   // await HiveInit.init();
 
 
-  // // Initialize AppConfig (stores business mode selection)
-  // await AppConfig.init();
-
-
 // Open common boxes (needed regardless of business mode)
-
 
 
   // Steps 1-4: Hive, AppConfig, common boxes, business boxes. Throws
   // HiveStartupBlocked (shown by ErrorApp) if any box could not be opened
   // safely — so nothing below can run with a missing box. Damaged originals
   // are preserved, never repaired or deleted.
-  print('📦 Steps 1-4/7: Opening data...');
+  debugPrint('📦 Steps 1-4/7: Opening data...');
   await HiveInit.openStartupBoxes();
-  print('✅ Data opened - Mode: ${AppConfig.businessMode.name}');
+  debugPrint('✅ Data opened - Mode: ${AppConfig.businessMode.name}');
   for (final r in HiveSafeOpen.repairs) {
-    print('🛟 ${r.boxName}: unfinished last write dropped; original kept at '
+    debugPrint('🛟 ${r.boxName}: unfinished last write dropped; original kept at '
         '${r.preserved.path}');
   }
 }
@@ -216,13 +211,13 @@ Future<void> _startServices() async {
 
   // Setup GetIt dependency injection
   // IMPORTANT: This must be called AFTER boxes are initialized
-  print('💉 Step 5/7: Setting up service locator...');
+  debugPrint('💉 Step 5/7: Setting up service locator...');
   await setupServiceLocator();
-  print('✅ Service locator ready');
+  debugPrint('✅ Service locator ready');
 
   // Pre-load license cache so RestaurantGuard can check synchronously.
   await locator<LicenseStore>().loadCachedLicense();
-  print('🔑 License cache loaded');
+  debugPrint('🔑 License cache loaded');
   unawaited(_attachCrashContext());
 
   // Finish any Settle stock work a crash or force-close left unfinished,
@@ -272,12 +267,12 @@ Future<void> _startServices() async {
   await ModeServices.start();
 
   // Debug: Print initialization status
-  print('');
-  print('✅✅✅ APP INITIALIZATION COMPLETE ✅✅✅');
-  print('   Business Mode: ${AppConfig.businessMode.name}');
-  print('   Setup Complete: ${AppConfig.isSetupComplete}');
-  print('   Retail Boxes Open: ${HiveInit.areRetailBoxesOpen}');
-  print('');
+  debugPrint('');
+  debugPrint('✅✅✅ APP INITIALIZATION COMPLETE ✅✅✅');
+  debugPrint('   Business Mode: ${AppConfig.businessMode.name}');
+  debugPrint('   Setup Complete: ${AppConfig.isSetupComplete}');
+  debugPrint('   Retail Boxes Open: ${HiveInit.areRetailBoxesOpen}');
+  debugPrint('');
 }
 
 // Error screen to show instead of white screen

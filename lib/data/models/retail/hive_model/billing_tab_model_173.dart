@@ -1,4 +1,4 @@
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 import '../../../../core/constants/hive_type_ids.dart';
 import 'cart_model_202.dart';
 

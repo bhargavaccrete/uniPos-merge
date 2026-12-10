@@ -1,4 +1,4 @@
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 import '../../../domain/services/common/document_number_service.dart';
 import '../../models/retail/hive_model/grn_model_213.dart';
 

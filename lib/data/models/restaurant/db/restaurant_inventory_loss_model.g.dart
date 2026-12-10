@@ -9,7 +9,7 @@ part of 'restaurant_inventory_loss_model.dart';
 class RestaurantInventoryLossModelAdapter
     extends TypeAdapter<RestaurantInventoryLossModel> {
   @override
-  final int typeId = 147;
+  final typeId = 147;
 
   @override
   RestaurantInventoryLossModel read(BinaryReader reader) {
@@ -29,9 +29,9 @@ class RestaurantInventoryLossModelAdapter
       supplierName: fields[8] as String?,
       itemId: fields[9] as String,
       itemName: fields[10] as String?,
-      quantity: fields[11] as double,
-      costPrice: fields[12] as double?,
-      lossValue: fields[13] as double,
+      quantity: (fields[11] as num).toDouble(),
+      costPrice: (fields[12] as num?)?.toDouble(),
+      lossValue: fields[13] == null ? 0 : (fields[13] as num).toDouble(),
       reason: fields[14] as String,
       note: fields[15] as String?,
       recordedAt: fields[16] as String,

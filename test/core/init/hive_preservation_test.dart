@@ -5,7 +5,7 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:path/path.dart' as p;
 
 import 'package:billberrylite/core/init/hive_file_inspector.dart';
@@ -191,7 +191,7 @@ void main() {
     });
   });
 
-  group('Hive 2.2.3 contract (pinned)', () {
+  group('Hive contract (pinned; hive_ce since 2026-12-10)', () {
     test('crashRecovery:false throws "Wrong checksum" and leaves the file '
         'byte-identical; crashRecovery:true truncates it', () async {
       final f = await makeBox('pin', 10);
@@ -211,9 +211,12 @@ void main() {
       expect(error, isA<HiveError>());
       expect((error as HiveError).message, contains('Wrong checksum'));
       expect(hashOf(f), before);
-      // Hive also fails its internal "opening" future, unawaited: the same
-      // error reaches the zone as uncaught. HiveSafeOpen._guarded drops it.
-      expect(strays.where((e) => identical(e, error)), hasLength(1));
+      // Hive 2.2.3 also failed its internal "opening" future, unawaited, so the
+      // same error reached the zone as uncaught (HiveSafeOpen._guarded drops
+      // it). hive_ce no longer leaks it. Accept either, but nothing else may
+      // escape: any stray must be that same error.
+      expect(strays.where((e) => !identical(e, error)), isEmpty);
+      expect(strays.length, lessThanOrEqualTo(1));
       await Future.delayed(const Duration(milliseconds: 100));
       final box = await Hive.openBox('pin');
       expect(box.length, 3);

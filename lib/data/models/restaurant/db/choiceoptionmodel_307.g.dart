@@ -8,7 +8,7 @@ part of 'choiceoptionmodel_307.dart';
 
 class ChoiceOptionAdapter extends TypeAdapter<ChoiceOption> {
   @override
-  final int typeId = 107;
+  final typeId = 107;
 
   @override
   ChoiceOption read(BinaryReader reader) {
@@ -16,10 +16,7 @@ class ChoiceOptionAdapter extends TypeAdapter<ChoiceOption> {
     final fields = <int, dynamic>{
       for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
     };
-    return ChoiceOption(
-      id: fields[0] as String,
-      name: fields[1] as String,
-    );
+    return ChoiceOption(id: fields[0] as String, name: fields[1] as String);
   }
 
   @override

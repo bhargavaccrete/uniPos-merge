@@ -1,4 +1,4 @@
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 
 import 'package:billberrylite/data/models/restaurant/db/ordermodel_309.dart';
 

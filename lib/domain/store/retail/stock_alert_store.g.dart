@@ -12,42 +12,46 @@ mixin _$StockAlertStore on _StockAlertStore, Store {
   Computed<List<Map<String, dynamic>>>? _$criticalItemsComputed;
 
   @override
-  List<Map<String, dynamic>> get criticalItems => (_$criticalItemsComputed ??=
-          Computed<List<Map<String, dynamic>>>(() => super.criticalItems,
-              name: '_StockAlertStore.criticalItems'))
-      .value;
+  List<Map<String, dynamic>> get criticalItems =>
+      (_$criticalItemsComputed ??= Computed<List<Map<String, dynamic>>>(
+        () => super.criticalItems,
+        name: '_StockAlertStore.criticalItems',
+      )).value;
   Computed<List<Map<String, dynamic>>>? _$warningItemsComputed;
 
   @override
-  List<Map<String, dynamic>> get warningItems => (_$warningItemsComputed ??=
-          Computed<List<Map<String, dynamic>>>(() => super.warningItems,
-              name: '_StockAlertStore.warningItems'))
-      .value;
+  List<Map<String, dynamic>> get warningItems =>
+      (_$warningItemsComputed ??= Computed<List<Map<String, dynamic>>>(
+        () => super.warningItems,
+        name: '_StockAlertStore.warningItems',
+      )).value;
   Computed<List<Map<String, dynamic>>>? _$outOfStockItemsComputed;
 
   @override
   List<Map<String, dynamic>> get outOfStockItems =>
       (_$outOfStockItemsComputed ??= Computed<List<Map<String, dynamic>>>(
-              () => super.outOfStockItems,
-              name: '_StockAlertStore.outOfStockItems'))
-          .value;
+        () => super.outOfStockItems,
+        name: '_StockAlertStore.outOfStockItems',
+      )).value;
   Computed<bool>? _$hasAlertsComputed;
 
   @override
-  bool get hasAlerts =>
-      (_$hasAlertsComputed ??= Computed<bool>(() => super.hasAlerts,
-              name: '_StockAlertStore.hasAlerts'))
-          .value;
+  bool get hasAlerts => (_$hasAlertsComputed ??= Computed<bool>(
+    () => super.hasAlerts,
+    name: '_StockAlertStore.hasAlerts',
+  )).value;
   Computed<bool>? _$hasCriticalAlertsComputed;
 
   @override
   bool get hasCriticalAlerts => (_$hasCriticalAlertsComputed ??= Computed<bool>(
-          () => super.hasCriticalAlerts,
-          name: '_StockAlertStore.hasCriticalAlerts'))
-      .value;
+    () => super.hasCriticalAlerts,
+    name: '_StockAlertStore.hasCriticalAlerts',
+  )).value;
 
-  late final _$lowStockItemsAtom =
-      Atom(name: '_StockAlertStore.lowStockItems', context: context);
+  late final _$lowStockItemsAtom = Atom(
+    name: '_StockAlertStore.lowStockItems',
+    context: context,
+  );
 
   @override
   ObservableList<Map<String, dynamic>> get lowStockItems {
@@ -62,8 +66,10 @@ mixin _$StockAlertStore on _StockAlertStore, Store {
     });
   }
 
-  late final _$thresholdAtom =
-      Atom(name: '_StockAlertStore.threshold', context: context);
+  late final _$thresholdAtom = Atom(
+    name: '_StockAlertStore.threshold',
+    context: context,
+  );
 
   @override
   int get threshold {
@@ -78,8 +84,10 @@ mixin _$StockAlertStore on _StockAlertStore, Store {
     });
   }
 
-  late final _$isEnabledAtom =
-      Atom(name: '_StockAlertStore.isEnabled', context: context);
+  late final _$isEnabledAtom = Atom(
+    name: '_StockAlertStore.isEnabled',
+    context: context,
+  );
 
   @override
   bool get isEnabled {
@@ -94,8 +102,10 @@ mixin _$StockAlertStore on _StockAlertStore, Store {
     });
   }
 
-  late final _$isLoadingAtom =
-      Atom(name: '_StockAlertStore.isLoading', context: context);
+  late final _$isLoadingAtom = Atom(
+    name: '_StockAlertStore.isLoading',
+    context: context,
+  );
 
   @override
   bool get isLoading {
@@ -110,8 +120,10 @@ mixin _$StockAlertStore on _StockAlertStore, Store {
     });
   }
 
-  late final _$totalAlertsAtom =
-      Atom(name: '_StockAlertStore.totalAlerts', context: context);
+  late final _$totalAlertsAtom = Atom(
+    name: '_StockAlertStore.totalAlerts',
+    context: context,
+  );
 
   @override
   int get totalAlerts {
@@ -126,8 +138,10 @@ mixin _$StockAlertStore on _StockAlertStore, Store {
     });
   }
 
-  late final _$criticalCountAtom =
-      Atom(name: '_StockAlertStore.criticalCount', context: context);
+  late final _$criticalCountAtom = Atom(
+    name: '_StockAlertStore.criticalCount',
+    context: context,
+  );
 
   @override
   int get criticalCount {
@@ -142,8 +156,10 @@ mixin _$StockAlertStore on _StockAlertStore, Store {
     });
   }
 
-  late final _$warningCountAtom =
-      Atom(name: '_StockAlertStore.warningCount', context: context);
+  late final _$warningCountAtom = Atom(
+    name: '_StockAlertStore.warningCount',
+    context: context,
+  );
 
   @override
   int get warningCount {
@@ -158,8 +174,10 @@ mixin _$StockAlertStore on _StockAlertStore, Store {
     });
   }
 
-  late final _$outOfStockCountAtom =
-      Atom(name: '_StockAlertStore.outOfStockCount', context: context);
+  late final _$outOfStockCountAtom = Atom(
+    name: '_StockAlertStore.outOfStockCount',
+    context: context,
+  );
 
   @override
   int get outOfStockCount {
@@ -174,41 +192,52 @@ mixin _$StockAlertStore on _StockAlertStore, Store {
     });
   }
 
-  late final _$loadSettingsAsyncAction =
-      AsyncAction('_StockAlertStore.loadSettings', context: context);
+  late final _$loadSettingsAsyncAction = AsyncAction(
+    '_StockAlertStore.loadSettings',
+    context: context,
+  );
 
   @override
   Future<void> loadSettings() {
     return _$loadSettingsAsyncAction.run(() => super.loadSettings());
   }
 
-  late final _$loadLowStockItemsAsyncAction =
-      AsyncAction('_StockAlertStore.loadLowStockItems', context: context);
+  late final _$loadLowStockItemsAsyncAction = AsyncAction(
+    '_StockAlertStore.loadLowStockItems',
+    context: context,
+  );
 
   @override
   Future<void> loadLowStockItems() {
     return _$loadLowStockItemsAsyncAction.run(() => super.loadLowStockItems());
   }
 
-  late final _$setThresholdAsyncAction =
-      AsyncAction('_StockAlertStore.setThreshold', context: context);
+  late final _$setThresholdAsyncAction = AsyncAction(
+    '_StockAlertStore.setThreshold',
+    context: context,
+  );
 
   @override
   Future<void> setThreshold(int newThreshold) {
-    return _$setThresholdAsyncAction
-        .run(() => super.setThreshold(newThreshold));
+    return _$setThresholdAsyncAction.run(
+      () => super.setThreshold(newThreshold),
+    );
   }
 
-  late final _$setEnabledAsyncAction =
-      AsyncAction('_StockAlertStore.setEnabled', context: context);
+  late final _$setEnabledAsyncAction = AsyncAction(
+    '_StockAlertStore.setEnabled',
+    context: context,
+  );
 
   @override
   Future<void> setEnabled(bool enabled) {
     return _$setEnabledAsyncAction.run(() => super.setEnabled(enabled));
   }
 
-  late final _$refreshAsyncAction =
-      AsyncAction('_StockAlertStore.refresh', context: context);
+  late final _$refreshAsyncAction = AsyncAction(
+    '_StockAlertStore.refresh',
+    context: context,
+  );
 
   @override
   Future<void> refresh() {

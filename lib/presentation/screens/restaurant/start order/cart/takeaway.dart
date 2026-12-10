@@ -1201,27 +1201,14 @@ class _TakeawayState extends State<Takeaway> {
   Future<void> clearCart() async {
     try {
       await restaurantCartStore.clearCart();
-      // await loadCartItems();
       if (mounted) {
         NotificationService.instance.showInfo('Cart cleared');
 
-        // ScaffoldMessenger.of(context).showSnackBar(
-        //   SnackBar(
-        //     content: Text('Cart cleared'),
-        //     duration: Duration(seconds: 2),
-        //   ),
-        // );
       }
     } catch (e) {
       if (mounted) {
         NotificationService.instance.showError('Error clearing cart');
 
-        // ScaffoldMessenger.of(context).showSnackBar(
-        //   SnackBar(
-        //     content: Text('Error clearing cart'),
-        //     backgroundColor: Colors.red,
-        //   ),
-        // );
       }
     }
   }
@@ -1504,7 +1491,6 @@ class _TakeawayState extends State<Takeaway> {
       }
     } else if (!AppSettings.generateKOT) {}
 
-    // print("")
     if (widget.isDineIn && widget.selectedTableNo != null) {
       // Also use the correct total here
       await tableStore.updateTableStatus(
@@ -1523,7 +1509,6 @@ class _TakeawayState extends State<Takeaway> {
       returnToStartOrder(context);
       NotificationService.instance.showSuccess('Order Placed Successfully');
 
-      // ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Order Placed Successfully')));
     }
   }
 

@@ -9,7 +9,7 @@ part of 'restaurant_supplier_model.dart';
 class RestaurantSupplierModelAdapter
     extends TypeAdapter<RestaurantSupplierModel> {
   @override
-  final int typeId = 138;
+  final typeId = 138;
 
   @override
   RestaurantSupplierModel read(BinaryReader reader) {
@@ -23,10 +23,10 @@ class RestaurantSupplierModelAdapter
       phone: fields[2] as String?,
       address: fields[3] as String?,
       gstNumber: fields[4] as String?,
-      currentBalance: fields[5] as double,
+      currentBalance: fields[5] == null ? 0 : (fields[5] as num).toDouble(),
       createdAt: fields[6] as String,
       updatedAt: fields[7] as String,
-      openingBalance: fields[8] == null ? 0.0 : fields[8] as double,
+      openingBalance: fields[8] == null ? 0.0 : (fields[8] as num).toDouble(),
     );
   }
 

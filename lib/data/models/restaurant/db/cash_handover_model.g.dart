@@ -8,7 +8,7 @@ part of 'cash_handover_model.dart';
 
 class CashHandoverModelAdapter extends TypeAdapter<CashHandoverModel> {
   @override
-  final int typeId = 129;
+  final typeId = 129;
 
   @override
   CashHandoverModel read(BinaryReader reader) {
@@ -20,14 +20,14 @@ class CashHandoverModelAdapter extends TypeAdapter<CashHandoverModel> {
       id: fields[0] as String,
       closedBy: fields[1] as String,
       closedAt: fields[2] as DateTime,
-      closedAmount: fields[3] as double,
+      closedAmount: (fields[3] as num).toDouble(),
       closedNote: fields[4] as String?,
       receivedBy: fields[5] as String?,
       receivedAt: fields[6] as DateTime?,
-      receivedAmount: fields[7] as double?,
+      receivedAmount: (fields[7] as num?)?.toDouble(),
       receivedNote: fields[8] as String?,
       status: fields[9] as String,
-      variance: fields[10] as double?,
+      variance: (fields[10] as num?)?.toDouble(),
     );
   }
 

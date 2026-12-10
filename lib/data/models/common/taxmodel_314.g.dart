@@ -8,7 +8,7 @@ part of 'taxmodel_314.dart';
 
 class TaxAdapter extends TypeAdapter<Tax> {
   @override
-  final int typeId = 114;
+  final typeId = 114;
 
   @override
   Tax read(BinaryReader reader) {
@@ -19,7 +19,7 @@ class TaxAdapter extends TypeAdapter<Tax> {
     return Tax(
       id: fields[0] as String,
       taxname: fields[1] as String,
-      taxperecentage: fields[2] as double?,
+      taxperecentage: (fields[2] as num?)?.toDouble(),
     );
   }
 

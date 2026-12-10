@@ -8,7 +8,7 @@ part of 'staffModel_310.dart';
 
 class StaffModelAdapter extends TypeAdapter<StaffModel> {
   @override
-  final int typeId = 110;
+  final typeId = 110;
 
   @override
   StaffModel read(BinaryReader reader) {
@@ -26,7 +26,7 @@ class StaffModelAdapter extends TypeAdapter<StaffModel> {
       emailId: fields[6] as String,
       pinNo: fields[7] as String,
       createdAt: fields[8] as DateTime,
-      isActive: fields[9] as bool,
+      isActive: fields[9] == null ? true : fields[9] as bool,
     );
   }
 

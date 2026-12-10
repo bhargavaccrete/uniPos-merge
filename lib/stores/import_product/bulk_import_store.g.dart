@@ -9,8 +9,10 @@ part of 'bulk_import_store.dart';
 // ignore_for_file: non_constant_identifier_names, unnecessary_brace_in_string_interps, unnecessary_lambdas, prefer_expression_function_bodies, lines_longer_than_80_chars, avoid_as, avoid_annotating_with_dynamic, no_leading_underscores_for_local_identifiers
 
 mixin _$BulkImportStore on _BulkImportStore, Store {
-  late final _$isLoadingAtom =
-      Atom(name: '_BulkImportStore.isLoading', context: context);
+  late final _$isLoadingAtom = Atom(
+    name: '_BulkImportStore.isLoading',
+    context: context,
+  );
 
   @override
   bool get isLoading {
@@ -25,8 +27,10 @@ mixin _$BulkImportStore on _BulkImportStore, Store {
     });
   }
 
-  late final _$isProcessingAtom =
-      Atom(name: '_BulkImportStore.isProcessing', context: context);
+  late final _$isProcessingAtom = Atom(
+    name: '_BulkImportStore.isProcessing',
+    context: context,
+  );
 
   @override
   bool get isProcessing {
@@ -41,8 +45,10 @@ mixin _$BulkImportStore on _BulkImportStore, Store {
     });
   }
 
-  late final _$errorMessageAtom =
-      Atom(name: '_BulkImportStore.errorMessage', context: context);
+  late final _$errorMessageAtom = Atom(
+    name: '_BulkImportStore.errorMessage',
+    context: context,
+  );
 
   @override
   String? get errorMessage {
@@ -57,8 +63,10 @@ mixin _$BulkImportStore on _BulkImportStore, Store {
     });
   }
 
-  late final _$successMessageAtom =
-      Atom(name: '_BulkImportStore.successMessage', context: context);
+  late final _$successMessageAtom = Atom(
+    name: '_BulkImportStore.successMessage',
+    context: context,
+  );
 
   @override
   String? get successMessage {
@@ -73,8 +81,10 @@ mixin _$BulkImportStore on _BulkImportStore, Store {
     });
   }
 
-  late final _$progressAtom =
-      Atom(name: '_BulkImportStore.progress', context: context);
+  late final _$progressAtom = Atom(
+    name: '_BulkImportStore.progress',
+    context: context,
+  );
 
   @override
   double get progress {
@@ -89,8 +99,10 @@ mixin _$BulkImportStore on _BulkImportStore, Store {
     });
   }
 
-  late final _$parsedRowsAtom =
-      Atom(name: '_BulkImportStore.parsedRows', context: context);
+  late final _$parsedRowsAtom = Atom(
+    name: '_BulkImportStore.parsedRows',
+    context: context,
+  );
 
   @override
   ObservableList<List<dynamic>> get parsedRows {
@@ -105,8 +117,10 @@ mixin _$BulkImportStore on _BulkImportStore, Store {
     });
   }
 
-  late final _$previewAtom =
-      Atom(name: '_BulkImportStore.preview', context: context);
+  late final _$previewAtom = Atom(
+    name: '_BulkImportStore.preview',
+    context: context,
+  );
 
   @override
   RetailImportParseResult? get preview {
@@ -121,8 +135,10 @@ mixin _$BulkImportStore on _BulkImportStore, Store {
     });
   }
 
-  late final _$outcomeAtom =
-      Atom(name: '_BulkImportStore.outcome', context: context);
+  late final _$outcomeAtom = Atom(
+    name: '_BulkImportStore.outcome',
+    context: context,
+  );
 
   @override
   RetailImportOutcome? get outcome {
@@ -137,8 +153,10 @@ mixin _$BulkImportStore on _BulkImportStore, Store {
     });
   }
 
-  late final _$logMessagesAtom =
-      Atom(name: '_BulkImportStore.logMessages', context: context);
+  late final _$logMessagesAtom = Atom(
+    name: '_BulkImportStore.logMessages',
+    context: context,
+  );
 
   @override
   ObservableList<String> get logMessages {
@@ -153,37 +171,46 @@ mixin _$BulkImportStore on _BulkImportStore, Store {
     });
   }
 
-  late final _$downloadTemplateAsyncAction =
-      AsyncAction('_BulkImportStore.downloadTemplate', context: context);
+  late final _$downloadTemplateAsyncAction = AsyncAction(
+    '_BulkImportStore.downloadTemplate',
+    context: context,
+  );
 
   @override
   Future<String?> downloadTemplate() {
     return _$downloadTemplateAsyncAction.run(() => super.downloadTemplate());
   }
 
-  late final _$pickAndParseFileAsyncAction =
-      AsyncAction('_BulkImportStore.pickAndParseFile', context: context);
+  late final _$pickAndParseFileAsyncAction = AsyncAction(
+    '_BulkImportStore.pickAndParseFile',
+    context: context,
+  );
 
   @override
   Future<void> pickAndParseFile() {
     return _$pickAndParseFileAsyncAction.run(() => super.pickAndParseFile());
   }
 
-  late final _$importDataAsyncAction =
-      AsyncAction('_BulkImportStore.importData', context: context);
+  late final _$importDataAsyncAction = AsyncAction(
+    '_BulkImportStore.importData',
+    context: context,
+  );
 
   @override
   Future<void> importData() {
     return _$importDataAsyncAction.run(() => super.importData());
   }
 
-  late final _$_BulkImportStoreActionController =
-      ActionController(name: '_BulkImportStore', context: context);
+  late final _$_BulkImportStoreActionController = ActionController(
+    name: '_BulkImportStore',
+    context: context,
+  );
 
   @override
   void clear() {
     final _$actionInfo = _$_BulkImportStoreActionController.startAction(
-        name: '_BulkImportStore.clear');
+      name: '_BulkImportStore.clear',
+    );
     try {
       return super.clear();
     } finally {

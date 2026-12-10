@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:billberrylite/core/constants/hive_type_ids.dart';
 
 part 'app_notification_model.g.dart';

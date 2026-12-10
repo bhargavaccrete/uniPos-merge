@@ -3,7 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 
 import 'package:billberrylite/core/constants/hive_box_names.dart';
 import 'package:billberrylite/core/di/service_locator.dart';
@@ -195,7 +195,7 @@ class ComprehensiveDataGenerator {
 
   // Clear all data from all boxes
   static Future<void> clearAllData() async {
-    print('🗑️ Clearing all data from all boxes...');
+    debugPrint('🗑️ Clearing all data from all boxes...');
 
     final boxes = [
       'categories',
@@ -238,9 +238,9 @@ class ComprehensiveDataGenerator {
         final box = Hive.box(boxName);
         final count = box.length;
         await box.clear();
-        print('✅ Cleared $boxName (had $count items)');
+        debugPrint('✅ Cleared $boxName (had $count items)');
       } catch (e) {
-        print('⚠️ Error clearing $boxName: $e');
+        debugPrint('⚠️ Error clearing $boxName: $e');
       }
     }
 
@@ -269,7 +269,7 @@ class ComprehensiveDataGenerator {
       restaurantDamagedGoodsStore.loadAll(),
       restaurantStockTakeStore.loadTakes(),
     ]);
-    print('✅ All data cleared!');
+    debugPrint('✅ All data cleared!');
   }
 
   /// Counts for boxes [getAllStats] leaves out (kept separate because the

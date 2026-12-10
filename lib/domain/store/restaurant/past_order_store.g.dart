@@ -14,33 +14,36 @@ mixin _$PastOrderStore on _PastOrderStore, Store {
   @override
   List<PastOrderModel> get filteredPastOrders =>
       (_$filteredPastOrdersComputed ??= Computed<List<PastOrderModel>>(
-              () => super.filteredPastOrders,
-              name: '_PastOrderStore.filteredPastOrders'))
-          .value;
+        () => super.filteredPastOrders,
+        name: '_PastOrderStore.filteredPastOrders',
+      )).value;
   Computed<double>? _$totalRevenueComputed;
 
   @override
-  double get totalRevenue =>
-      (_$totalRevenueComputed ??= Computed<double>(() => super.totalRevenue,
-              name: '_PastOrderStore.totalRevenue'))
-          .value;
+  double get totalRevenue => (_$totalRevenueComputed ??= Computed<double>(
+    () => super.totalRevenue,
+    name: '_PastOrderStore.totalRevenue',
+  )).value;
   Computed<int>? _$totalOrderCountComputed;
 
   @override
-  int get totalOrderCount =>
-      (_$totalOrderCountComputed ??= Computed<int>(() => super.totalOrderCount,
-              name: '_PastOrderStore.totalOrderCount'))
-          .value;
+  int get totalOrderCount => (_$totalOrderCountComputed ??= Computed<int>(
+    () => super.totalOrderCount,
+    name: '_PastOrderStore.totalOrderCount',
+  )).value;
   Computed<double>? _$averageOrderValueComputed;
 
   @override
-  double get averageOrderValue => (_$averageOrderValueComputed ??=
-          Computed<double>(() => super.averageOrderValue,
-              name: '_PastOrderStore.averageOrderValue'))
-      .value;
+  double get averageOrderValue =>
+      (_$averageOrderValueComputed ??= Computed<double>(
+        () => super.averageOrderValue,
+        name: '_PastOrderStore.averageOrderValue',
+      )).value;
 
-  late final _$pastOrdersAtom =
-      Atom(name: '_PastOrderStore.pastOrders', context: context);
+  late final _$pastOrdersAtom = Atom(
+    name: '_PastOrderStore.pastOrders',
+    context: context,
+  );
 
   @override
   ObservableList<PastOrderModel> get pastOrders {
@@ -55,8 +58,10 @@ mixin _$PastOrderStore on _PastOrderStore, Store {
     });
   }
 
-  late final _$isLoadingAtom =
-      Atom(name: '_PastOrderStore.isLoading', context: context);
+  late final _$isLoadingAtom = Atom(
+    name: '_PastOrderStore.isLoading',
+    context: context,
+  );
 
   @override
   bool get isLoading {
@@ -71,8 +76,10 @@ mixin _$PastOrderStore on _PastOrderStore, Store {
     });
   }
 
-  late final _$errorMessageAtom =
-      Atom(name: '_PastOrderStore.errorMessage', context: context);
+  late final _$errorMessageAtom = Atom(
+    name: '_PastOrderStore.errorMessage',
+    context: context,
+  );
 
   @override
   String? get errorMessage {
@@ -87,8 +94,10 @@ mixin _$PastOrderStore on _PastOrderStore, Store {
     });
   }
 
-  late final _$searchQueryAtom =
-      Atom(name: '_PastOrderStore.searchQuery', context: context);
+  late final _$searchQueryAtom = Atom(
+    name: '_PastOrderStore.searchQuery',
+    context: context,
+  );
 
   @override
   String get searchQuery {
@@ -103,8 +112,10 @@ mixin _$PastOrderStore on _PastOrderStore, Store {
     });
   }
 
-  late final _$selectedOrderTypeAtom =
-      Atom(name: '_PastOrderStore.selectedOrderType', context: context);
+  late final _$selectedOrderTypeAtom = Atom(
+    name: '_PastOrderStore.selectedOrderType',
+    context: context,
+  );
 
   @override
   String? get selectedOrderType {
@@ -119,8 +130,10 @@ mixin _$PastOrderStore on _PastOrderStore, Store {
     });
   }
 
-  late final _$startDateAtom =
-      Atom(name: '_PastOrderStore.startDate', context: context);
+  late final _$startDateAtom = Atom(
+    name: '_PastOrderStore.startDate',
+    context: context,
+  );
 
   @override
   DateTime? get startDate {
@@ -135,8 +148,10 @@ mixin _$PastOrderStore on _PastOrderStore, Store {
     });
   }
 
-  late final _$endDateAtom =
-      Atom(name: '_PastOrderStore.endDate', context: context);
+  late final _$endDateAtom = Atom(
+    name: '_PastOrderStore.endDate',
+    context: context,
+  );
 
   @override
   DateTime? get endDate {
@@ -151,159 +166,207 @@ mixin _$PastOrderStore on _PastOrderStore, Store {
     });
   }
 
-  late final _$loadPastOrdersAsyncAction =
-      AsyncAction('_PastOrderStore.loadPastOrders', context: context);
+  late final _$loadPastOrdersAsyncAction = AsyncAction(
+    '_PastOrderStore.loadPastOrders',
+    context: context,
+  );
 
   @override
   Future<void> loadPastOrders() {
     return _$loadPastOrdersAsyncAction.run(() => super.loadPastOrders());
   }
 
-  late final _$loadOrdersByDateRangeAsyncAction =
-      AsyncAction('_PastOrderStore.loadOrdersByDateRange', context: context);
+  late final _$loadOrdersByDateRangeAsyncAction = AsyncAction(
+    '_PastOrderStore.loadOrdersByDateRange',
+    context: context,
+  );
 
   @override
   Future<void> loadOrdersByDateRange(DateTime start, DateTime end) {
-    return _$loadOrdersByDateRangeAsyncAction
-        .run(() => super.loadOrdersByDateRange(start, end));
+    return _$loadOrdersByDateRangeAsyncAction.run(
+      () => super.loadOrdersByDateRange(start, end),
+    );
   }
 
-  late final _$refreshAsyncAction =
-      AsyncAction('_PastOrderStore.refresh', context: context);
+  late final _$refreshAsyncAction = AsyncAction(
+    '_PastOrderStore.refresh',
+    context: context,
+  );
 
   @override
   Future<void> refresh() {
     return _$refreshAsyncAction.run(() => super.refresh());
   }
 
-  late final _$addOrderAsyncAction =
-      AsyncAction('_PastOrderStore.addOrder', context: context);
+  late final _$addOrderAsyncAction = AsyncAction(
+    '_PastOrderStore.addOrder',
+    context: context,
+  );
 
   @override
   Future<bool> addOrder(PastOrderModel pastOrder) {
     return _$addOrderAsyncAction.run(() => super.addOrder(pastOrder));
   }
 
-  late final _$getOrderByIdAsyncAction =
-      AsyncAction('_PastOrderStore.getOrderById', context: context);
+  late final _$getOrderByIdAsyncAction = AsyncAction(
+    '_PastOrderStore.getOrderById',
+    context: context,
+  );
 
   @override
   Future<PastOrderModel?> getOrderById(String orderId) {
     return _$getOrderByIdAsyncAction.run(() => super.getOrderById(orderId));
   }
 
-  late final _$updateOrderAsyncAction =
-      AsyncAction('_PastOrderStore.updateOrder', context: context);
+  late final _$updateOrderAsyncAction = AsyncAction(
+    '_PastOrderStore.updateOrder',
+    context: context,
+  );
 
   @override
   Future<bool> updateOrder(PastOrderModel updatedOrder) {
     return _$updateOrderAsyncAction.run(() => super.updateOrder(updatedOrder));
   }
 
-  late final _$deleteOrderAsyncAction =
-      AsyncAction('_PastOrderStore.deleteOrder', context: context);
+  late final _$deleteOrderAsyncAction = AsyncAction(
+    '_PastOrderStore.deleteOrder',
+    context: context,
+  );
 
   @override
   Future<bool> deleteOrder(String orderId) {
     return _$deleteOrderAsyncAction.run(() => super.deleteOrder(orderId));
   }
 
-  late final _$getOrdersByDateRangeAsyncAction =
-      AsyncAction('_PastOrderStore.getOrdersByDateRange', context: context);
+  late final _$getOrdersByDateRangeAsyncAction = AsyncAction(
+    '_PastOrderStore.getOrdersByDateRange',
+    context: context,
+  );
 
   @override
   Future<List<PastOrderModel>> getOrdersByDateRange(
-      DateTime startDate, DateTime endDate) {
-    return _$getOrdersByDateRangeAsyncAction
-        .run(() => super.getOrdersByDateRange(startDate, endDate));
+    DateTime startDate,
+    DateTime endDate,
+  ) {
+    return _$getOrdersByDateRangeAsyncAction.run(
+      () => super.getOrdersByDateRange(startDate, endDate),
+    );
   }
 
-  late final _$getTodaysPastOrdersAsyncAction =
-      AsyncAction('_PastOrderStore.getTodaysPastOrders', context: context);
+  late final _$getTodaysPastOrdersAsyncAction = AsyncAction(
+    '_PastOrderStore.getTodaysPastOrders',
+    context: context,
+  );
 
   @override
   Future<List<PastOrderModel>> getTodaysPastOrders() {
-    return _$getTodaysPastOrdersAsyncAction
-        .run(() => super.getTodaysPastOrders());
+    return _$getTodaysPastOrdersAsyncAction.run(
+      () => super.getTodaysPastOrders(),
+    );
   }
 
-  late final _$getOrdersByTypeAsyncAction =
-      AsyncAction('_PastOrderStore.getOrdersByType', context: context);
+  late final _$getOrdersByTypeAsyncAction = AsyncAction(
+    '_PastOrderStore.getOrdersByType',
+    context: context,
+  );
 
   @override
   Future<List<PastOrderModel>> getOrdersByType(String orderType) {
-    return _$getOrdersByTypeAsyncAction
-        .run(() => super.getOrdersByType(orderType));
+    return _$getOrdersByTypeAsyncAction.run(
+      () => super.getOrdersByType(orderType),
+    );
   }
 
-  late final _$getTotalRevenueAsyncAction =
-      AsyncAction('_PastOrderStore.getTotalRevenue', context: context);
+  late final _$getTotalRevenueAsyncAction = AsyncAction(
+    '_PastOrderStore.getTotalRevenue',
+    context: context,
+  );
 
   @override
   Future<double> getTotalRevenue() {
     return _$getTotalRevenueAsyncAction.run(() => super.getTotalRevenue());
   }
 
-  late final _$getTodaysRevenueAsyncAction =
-      AsyncAction('_PastOrderStore.getTodaysRevenue', context: context);
+  late final _$getTodaysRevenueAsyncAction = AsyncAction(
+    '_PastOrderStore.getTodaysRevenue',
+    context: context,
+  );
 
   @override
   Future<double> getTodaysRevenue() {
     return _$getTodaysRevenueAsyncAction.run(() => super.getTodaysRevenue());
   }
 
-  late final _$searchOrdersAsyncAction =
-      AsyncAction('_PastOrderStore.searchOrders', context: context);
+  late final _$searchOrdersAsyncAction = AsyncAction(
+    '_PastOrderStore.searchOrders',
+    context: context,
+  );
 
   @override
   Future<List<PastOrderModel>> searchOrders(String query) {
     return _$searchOrdersAsyncAction.run(() => super.searchOrders(query));
   }
 
-  late final _$deleteAllOrdersAsyncAction =
-      AsyncAction('_PastOrderStore.deleteAllOrders', context: context);
+  late final _$deleteAllOrdersAsyncAction = AsyncAction(
+    '_PastOrderStore.deleteAllOrders',
+    context: context,
+  );
 
   @override
   Future<bool> deleteAllOrders() {
     return _$deleteAllOrdersAsyncAction.run(() => super.deleteAllOrders());
   }
 
-  late final _$getOrderCountAsyncAction =
-      AsyncAction('_PastOrderStore.getOrderCount', context: context);
+  late final _$getOrderCountAsyncAction = AsyncAction(
+    '_PastOrderStore.getOrderCount',
+    context: context,
+  );
 
   @override
   Future<int> getOrderCount() {
     return _$getOrderCountAsyncAction.run(() => super.getOrderCount());
   }
 
-  late final _$processRefundAsyncAction =
-      AsyncAction('_PastOrderStore.processRefund', context: context);
+  late final _$processRefundAsyncAction = AsyncAction(
+    '_PastOrderStore.processRefund',
+    context: context,
+  );
 
   @override
-  Future<PastOrderModel?> processRefund(
-      {required PastOrderModel order,
-      required PartialRefundResult refundResult}) {
+  Future<PastOrderModel?> processRefund({
+    required PastOrderModel order,
+    required PartialRefundResult refundResult,
+  }) {
     return _$processRefundAsyncAction.run(
-        () => super.processRefund(order: order, refundResult: refundResult));
+      () => super.processRefund(order: order, refundResult: refundResult),
+    );
   }
 
-  late final _$voidOrderAsyncAction =
-      AsyncAction('_PastOrderStore.voidOrder', context: context);
+  late final _$voidOrderAsyncAction = AsyncAction(
+    '_PastOrderStore.voidOrder',
+    context: context,
+  );
 
   @override
-  Future<PastOrderModel?> voidOrder(
-      {required PastOrderModel order, required String reason}) {
-    return _$voidOrderAsyncAction
-        .run(() => super.voidOrder(order: order, reason: reason));
+  Future<PastOrderModel?> voidOrder({
+    required PastOrderModel order,
+    required String reason,
+  }) {
+    return _$voidOrderAsyncAction.run(
+      () => super.voidOrder(order: order, reason: reason),
+    );
   }
 
-  late final _$_PastOrderStoreActionController =
-      ActionController(name: '_PastOrderStore', context: context);
+  late final _$_PastOrderStoreActionController = ActionController(
+    name: '_PastOrderStore',
+    context: context,
+  );
 
   @override
   void setSearchQuery(String query) {
     final _$actionInfo = _$_PastOrderStoreActionController.startAction(
-        name: '_PastOrderStore.setSearchQuery');
+      name: '_PastOrderStore.setSearchQuery',
+    );
     try {
       return super.setSearchQuery(query);
     } finally {
@@ -314,7 +377,8 @@ mixin _$PastOrderStore on _PastOrderStore, Store {
   @override
   void setOrderTypeFilter(String? orderType) {
     final _$actionInfo = _$_PastOrderStoreActionController.startAction(
-        name: '_PastOrderStore.setOrderTypeFilter');
+      name: '_PastOrderStore.setOrderTypeFilter',
+    );
     try {
       return super.setOrderTypeFilter(orderType);
     } finally {
@@ -325,7 +389,8 @@ mixin _$PastOrderStore on _PastOrderStore, Store {
   @override
   void setDateRange(DateTime? start, DateTime? end) {
     final _$actionInfo = _$_PastOrderStoreActionController.startAction(
-        name: '_PastOrderStore.setDateRange');
+      name: '_PastOrderStore.setDateRange',
+    );
     try {
       return super.setDateRange(start, end);
     } finally {
@@ -336,7 +401,8 @@ mixin _$PastOrderStore on _PastOrderStore, Store {
   @override
   void clearFilters() {
     final _$actionInfo = _$_PastOrderStoreActionController.startAction(
-        name: '_PastOrderStore.clearFilters');
+      name: '_PastOrderStore.clearFilters',
+    );
     try {
       return super.clearFilters();
     } finally {
@@ -347,7 +413,8 @@ mixin _$PastOrderStore on _PastOrderStore, Store {
   @override
   void clearError() {
     final _$actionInfo = _$_PastOrderStoreActionController.startAction(
-        name: '_PastOrderStore.clearError');
+      name: '_PastOrderStore.clearError',
+    );
     try {
       return super.clearError();
     } finally {

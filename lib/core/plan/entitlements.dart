@@ -24,6 +24,12 @@ class Entitlements {
   /// The plan's business type (1 Restaurant, 2 Retail, 3 Both); null if unsent.
   final Observable<int?> _planBusinessType = Observable<int?>(null);
 
+  /// Plan identity + effective entitlement version from the verified manifest.
+  /// The version increases on every plan edit or plan reassignment.
+  final Observable<String?> _planCode = Observable<String?>(null);
+  final Observable<String?> _planName = Observable<String?>(null);
+  final Observable<int> _version = Observable<int>(0);
+
   /// True once a verified manifest has been loaded (cache or server).
   bool get hasManifest => _map.isNotEmpty;
 
@@ -32,6 +38,20 @@ class Entitlements {
 
   /// This feature's business type (1/2/3), or null if absent / not sent.
   int? featureBusinessType(String key) => _featureBusinessTypes[key];
+
+  String? get planCode => _planCode.value;
+  String? get planName => _planName.value;
+  int get version => _version.value;
+
+  /// Read-only view of the manifest's entitlement entries (key → typed value),
+  /// exactly as the server sent them. For display (Plan & Limits screen) —
+  /// gating must keep using [can] / [limit] / [windowDays].
+  Map<String, dynamic> get entries => Map<String, dynamic>.unmodifiable(_map);
+
+  /// Read-only view of the manifest's license block (status, expiresat,
+  /// maxOfflineDays, …).
+  Map<String, dynamic> get licenseBlock =>
+      Map<String, dynamic>.unmodifiable(_license);
 
   /// Debug only — a copy of the loaded manifest map (exactly what the server
   /// sent, BEFORE catalog defaults are applied). Used by EntitlementDebug.
@@ -53,14 +73,24 @@ class Entitlements {
     _featureBusinessTypes
       ..clear()
       ..addAll(data.featureBusinessTypes);
-    _planBusinessType.value = data.planBusinessType;
+    runInAction(() {
+      _planBusinessType.value = data.planBusinessType;
+      _planCode.value = data.planCode;
+      _planName.value = data.planName;
+      _version.value = data.version;
+    });
   }
 
   void clear() {
     _map.clear();
     _license.clear();
     _featureBusinessTypes.clear();
-    _planBusinessType.value = null;
+    runInAction(() {
+      _planBusinessType.value = null;
+      _planCode.value = null;
+      _planName.value = null;
+      _version.value = 0;
+    });
   }
 
   // ── The only lookups callers use ───────────────────────────────────────────

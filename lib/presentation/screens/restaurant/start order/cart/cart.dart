@@ -288,13 +288,6 @@ class _CartScreenState extends State<CartScreen>
       NotificationService.instance.showInfo(message);
     }
 
-    // ScaffoldMessenger.of(context).showSnackBar(
-    //   SnackBar(
-    //     content: Text(message),
-    //     backgroundColor: isError ? Colors.red : null,
-    //     duration: const Duration(seconds: 2),
-    //   ),
-    // );
   }
 
   String _getVariantName(String variantId) {

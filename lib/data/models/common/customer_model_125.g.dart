@@ -8,7 +8,7 @@ part of 'customer_model_125.dart';
 
 class CustomerAdapter extends TypeAdapter<Customer> {
   @override
-  final int typeId = 125;
+  final typeId = 125;
 
   @override
   Customer read(BinaryReader reader) {
@@ -23,18 +23,20 @@ class CustomerAdapter extends TypeAdapter<Customer> {
       email: fields[12] as String?,
       address: fields[13] as String?,
       gstNumber: fields[14] as String?,
-      totalVisites: fields[3] as int,
+      totalVisites: fields[3] == null ? 0 : (fields[3] as num).toInt(),
       lastVisitAt: fields[4] as String?,
       lastorderType: fields[5] as String?,
-      totalPurchaseAmount: fields[15] == null ? 0.0 : fields[15] as double,
+      totalPurchaseAmount: fields[15] == null
+          ? 0.0
+          : (fields[15] as num).toDouble(),
       favoriteItems: fields[6] as String?,
       foodPrefrence: fields[7] as String?,
       notes: fields[8] as String?,
-      loyaltyPoints: fields[9] as int,
-      totalPointEarned: fields[16] == null ? 0 : fields[16] as int,
-      totalPointRedeemed: fields[17] == null ? 0 : fields[17] as int,
-      creditBalance: fields[18] == null ? 0.0 : fields[18] as double,
-      creditLimit: fields[19] == null ? 0.0 : fields[19] as double,
+      loyaltyPoints: fields[9] == null ? 0 : (fields[9] as num).toInt(),
+      totalPointEarned: fields[16] == null ? 0 : (fields[16] as num).toInt(),
+      totalPointRedeemed: fields[17] == null ? 0 : (fields[17] as num).toInt(),
+      creditBalance: fields[18] == null ? 0.0 : (fields[18] as num).toDouble(),
+      creditLimit: fields[19] == null ? 0.0 : (fields[19] as num).toDouble(),
       createdAt: fields[10] as String,
       updatedAt: fields[11] as String?,
     );
@@ -50,20 +52,12 @@ class CustomerAdapter extends TypeAdapter<Customer> {
       ..write(obj.name)
       ..writeByte(2)
       ..write(obj.phone)
-      ..writeByte(12)
-      ..write(obj.email)
-      ..writeByte(13)
-      ..write(obj.address)
-      ..writeByte(14)
-      ..write(obj.gstNumber)
       ..writeByte(3)
       ..write(obj.totalVisites)
       ..writeByte(4)
       ..write(obj.lastVisitAt)
       ..writeByte(5)
       ..write(obj.lastorderType)
-      ..writeByte(15)
-      ..write(obj.totalPurchaseAmount)
       ..writeByte(6)
       ..write(obj.favoriteItems)
       ..writeByte(7)
@@ -72,6 +66,18 @@ class CustomerAdapter extends TypeAdapter<Customer> {
       ..write(obj.notes)
       ..writeByte(9)
       ..write(obj.loyaltyPoints)
+      ..writeByte(10)
+      ..write(obj.createdAt)
+      ..writeByte(11)
+      ..write(obj.updatedAt)
+      ..writeByte(12)
+      ..write(obj.email)
+      ..writeByte(13)
+      ..write(obj.address)
+      ..writeByte(14)
+      ..write(obj.gstNumber)
+      ..writeByte(15)
+      ..write(obj.totalPurchaseAmount)
       ..writeByte(16)
       ..write(obj.totalPointEarned)
       ..writeByte(17)
@@ -79,11 +85,7 @@ class CustomerAdapter extends TypeAdapter<Customer> {
       ..writeByte(18)
       ..write(obj.creditBalance)
       ..writeByte(19)
-      ..write(obj.creditLimit)
-      ..writeByte(10)
-      ..write(obj.createdAt)
-      ..writeByte(11)
-      ..write(obj.updatedAt);
+      ..write(obj.creditLimit);
   }
 
   @override

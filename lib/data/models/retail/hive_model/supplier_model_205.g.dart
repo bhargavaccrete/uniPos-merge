@@ -8,7 +8,7 @@ part of 'supplier_model_205.dart';
 
 class SupplierModelAdapter extends TypeAdapter<SupplierModel> {
   @override
-  final int typeId = 155;
+  final typeId = 155;
 
   @override
   SupplierModel read(BinaryReader reader) {
@@ -22,8 +22,8 @@ class SupplierModelAdapter extends TypeAdapter<SupplierModel> {
       phone: fields[2] as String?,
       address: fields[3] as String?,
       gstNumber: fields[4] as String?,
-      openingBalance: fields[5] as double,
-      currentBalance: fields[6] as double,
+      openingBalance: fields[5] == null ? 0 : (fields[5] as num).toDouble(),
+      currentBalance: fields[6] == null ? 0 : (fields[6] as num).toDouble(),
       createdAt: fields[7] as String,
       updatedAt: fields[8] as String,
     );

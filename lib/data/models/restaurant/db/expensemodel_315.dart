@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:billberrylite/core/constants/hive_type_ids.dart';
 part 'expensemodel_315.g.dart';
 

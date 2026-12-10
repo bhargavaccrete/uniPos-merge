@@ -12,41 +12,47 @@ mixin _$NotificationStore on _NotificationStore, Store {
   Computed<List<AppNotificationModel>>? _$activeComputed;
 
   @override
-  List<AppNotificationModel> get active => (_$activeComputed ??=
-          Computed<List<AppNotificationModel>>(() => super.active,
-              name: '_NotificationStore.active'))
-      .value;
+  List<AppNotificationModel> get active =>
+      (_$activeComputed ??= Computed<List<AppNotificationModel>>(
+        () => super.active,
+        name: '_NotificationStore.active',
+      )).value;
   Computed<int>? _$unreadCountComputed;
 
   @override
-  int get unreadCount =>
-      (_$unreadCountComputed ??= Computed<int>(() => super.unreadCount,
-              name: '_NotificationStore.unreadCount'))
-          .value;
+  int get unreadCount => (_$unreadCountComputed ??= Computed<int>(
+    () => super.unreadCount,
+    name: '_NotificationStore.unreadCount',
+  )).value;
   Computed<List<AppNotificationModel>>? _$criticalComputed;
 
   @override
-  List<AppNotificationModel> get critical => (_$criticalComputed ??=
-          Computed<List<AppNotificationModel>>(() => super.critical,
-              name: '_NotificationStore.critical'))
-      .value;
+  List<AppNotificationModel> get critical =>
+      (_$criticalComputed ??= Computed<List<AppNotificationModel>>(
+        () => super.critical,
+        name: '_NotificationStore.critical',
+      )).value;
   Computed<List<AppNotificationModel>>? _$warningComputed;
 
   @override
-  List<AppNotificationModel> get warning => (_$warningComputed ??=
-          Computed<List<AppNotificationModel>>(() => super.warning,
-              name: '_NotificationStore.warning'))
-      .value;
+  List<AppNotificationModel> get warning =>
+      (_$warningComputed ??= Computed<List<AppNotificationModel>>(
+        () => super.warning,
+        name: '_NotificationStore.warning',
+      )).value;
   Computed<List<AppNotificationModel>>? _$infoComputed;
 
   @override
   List<AppNotificationModel> get info =>
-      (_$infoComputed ??= Computed<List<AppNotificationModel>>(() => super.info,
-              name: '_NotificationStore.info'))
-          .value;
+      (_$infoComputed ??= Computed<List<AppNotificationModel>>(
+        () => super.info,
+        name: '_NotificationStore.info',
+      )).value;
 
-  late final _$notificationsAtom =
-      Atom(name: '_NotificationStore.notifications', context: context);
+  late final _$notificationsAtom = Atom(
+    name: '_NotificationStore.notifications',
+    context: context,
+  );
 
   @override
   ObservableList<AppNotificationModel> get notifications {
@@ -61,62 +67,82 @@ mixin _$NotificationStore on _NotificationStore, Store {
     });
   }
 
-  late final _$loadAsyncAction =
-      AsyncAction('_NotificationStore.load', context: context);
+  late final _$loadAsyncAction = AsyncAction(
+    '_NotificationStore.load',
+    context: context,
+  );
 
   @override
   Future<void> load() {
     return _$loadAsyncAction.run(() => super.load());
   }
 
-  late final _$raiseEventAsyncAction =
-      AsyncAction('_NotificationStore.raiseEvent', context: context);
+  late final _$raiseEventAsyncAction = AsyncAction(
+    '_NotificationStore.raiseEvent',
+    context: context,
+  );
 
   @override
-  Future<void> raiseEvent(
-      {required String eventCode,
-      String? subjectType,
-      String? subjectId,
-      Map<String, dynamic>? data,
-      String source = 'local',
-      bool fireOs = true}) {
-    return _$raiseEventAsyncAction.run(() => super.raiseEvent(
+  Future<void> raiseEvent({
+    required String eventCode,
+    String? subjectType,
+    String? subjectId,
+    Map<String, dynamic>? data,
+    String source = 'local',
+    bool fireOs = true,
+  }) {
+    return _$raiseEventAsyncAction.run(
+      () => super.raiseEvent(
         eventCode: eventCode,
         subjectType: subjectType,
         subjectId: subjectId,
         data: data,
         source: source,
-        fireOs: fireOs));
+        fireOs: fireOs,
+      ),
+    );
   }
 
-  late final _$resolveAsyncAction =
-      AsyncAction('_NotificationStore.resolve', context: context);
+  late final _$resolveAsyncAction = AsyncAction(
+    '_NotificationStore.resolve',
+    context: context,
+  );
 
   @override
   Future<void> resolve(
-      String eventCode, String? subjectType, String? subjectId) {
-    return _$resolveAsyncAction
-        .run(() => super.resolve(eventCode, subjectType, subjectId));
+    String eventCode,
+    String? subjectType,
+    String? subjectId,
+  ) {
+    return _$resolveAsyncAction.run(
+      () => super.resolve(eventCode, subjectType, subjectId),
+    );
   }
 
-  late final _$markReadAsyncAction =
-      AsyncAction('_NotificationStore.markRead', context: context);
+  late final _$markReadAsyncAction = AsyncAction(
+    '_NotificationStore.markRead',
+    context: context,
+  );
 
   @override
   Future<void> markRead(String id) {
     return _$markReadAsyncAction.run(() => super.markRead(id));
   }
 
-  late final _$markAllReadAsyncAction =
-      AsyncAction('_NotificationStore.markAllRead', context: context);
+  late final _$markAllReadAsyncAction = AsyncAction(
+    '_NotificationStore.markAllRead',
+    context: context,
+  );
 
   @override
   Future<void> markAllRead() {
     return _$markAllReadAsyncAction.run(() => super.markAllRead());
   }
 
-  late final _$clearAllAsyncAction =
-      AsyncAction('_NotificationStore.clearAll', context: context);
+  late final _$clearAllAsyncAction = AsyncAction(
+    '_NotificationStore.clearAll',
+    context: context,
+  );
 
   @override
   Future<void> clearAll() {

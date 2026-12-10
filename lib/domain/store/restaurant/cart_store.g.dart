@@ -12,37 +12,43 @@ mixin _$CartStoreRes on _CartStore, Store {
   Computed<double>? _$cartTotalComputed;
 
   @override
-  double get cartTotal => (_$cartTotalComputed ??=
-          Computed<double>(() => super.cartTotal, name: '_CartStore.cartTotal'))
-      .value;
+  double get cartTotal => (_$cartTotalComputed ??= Computed<double>(
+    () => super.cartTotal,
+    name: '_CartStore.cartTotal',
+  )).value;
   Computed<int>? _$totalItemsComputed;
 
   @override
-  int get totalItems => (_$totalItemsComputed ??=
-          Computed<int>(() => super.totalItems, name: '_CartStore.totalItems'))
-      .value;
+  int get totalItems => (_$totalItemsComputed ??= Computed<int>(
+    () => super.totalItems,
+    name: '_CartStore.totalItems',
+  )).value;
   Computed<int>? _$totalQuantityComputed;
 
   @override
-  int get totalQuantity =>
-      (_$totalQuantityComputed ??= Computed<int>(() => super.totalQuantity,
-              name: '_CartStore.totalQuantity'))
-          .value;
+  int get totalQuantity => (_$totalQuantityComputed ??= Computed<int>(
+    () => super.totalQuantity,
+    name: '_CartStore.totalQuantity',
+  )).value;
   Computed<bool>? _$isEmptyComputed;
 
   @override
-  bool get isEmpty => (_$isEmptyComputed ??=
-          Computed<bool>(() => super.isEmpty, name: '_CartStore.isEmpty'))
-      .value;
+  bool get isEmpty => (_$isEmptyComputed ??= Computed<bool>(
+    () => super.isEmpty,
+    name: '_CartStore.isEmpty',
+  )).value;
   Computed<bool>? _$isNotEmptyComputed;
 
   @override
-  bool get isNotEmpty => (_$isNotEmptyComputed ??=
-          Computed<bool>(() => super.isNotEmpty, name: '_CartStore.isNotEmpty'))
-      .value;
+  bool get isNotEmpty => (_$isNotEmptyComputed ??= Computed<bool>(
+    () => super.isNotEmpty,
+    name: '_CartStore.isNotEmpty',
+  )).value;
 
-  late final _$cartItemsAtom =
-      Atom(name: '_CartStore.cartItems', context: context);
+  late final _$cartItemsAtom = Atom(
+    name: '_CartStore.cartItems',
+    context: context,
+  );
 
   @override
   ObservableList<CartItem> get cartItems {
@@ -57,8 +63,10 @@ mixin _$CartStoreRes on _CartStore, Store {
     });
   }
 
-  late final _$isLoadingAtom =
-      Atom(name: '_CartStore.isLoading', context: context);
+  late final _$isLoadingAtom = Atom(
+    name: '_CartStore.isLoading',
+    context: context,
+  );
 
   @override
   bool get isLoading {
@@ -73,8 +81,10 @@ mixin _$CartStoreRes on _CartStore, Store {
     });
   }
 
-  late final _$errorMessageAtom =
-      Atom(name: '_CartStore.errorMessage', context: context);
+  late final _$errorMessageAtom = Atom(
+    name: '_CartStore.errorMessage',
+    context: context,
+  );
 
   @override
   String? get errorMessage {
@@ -89,78 +99,98 @@ mixin _$CartStoreRes on _CartStore, Store {
     });
   }
 
-  late final _$loadCartItemsAsyncAction =
-      AsyncAction('_CartStore.loadCartItems', context: context);
+  late final _$loadCartItemsAsyncAction = AsyncAction(
+    '_CartStore.loadCartItems',
+    context: context,
+  );
 
   @override
   Future<void> loadCartItems() {
     return _$loadCartItemsAsyncAction.run(() => super.loadCartItems());
   }
 
-  late final _$refreshAsyncAction =
-      AsyncAction('_CartStore.refresh', context: context);
+  late final _$refreshAsyncAction = AsyncAction(
+    '_CartStore.refresh',
+    context: context,
+  );
 
   @override
   Future<void> refresh() {
     return _$refreshAsyncAction.run(() => super.refresh());
   }
 
-  late final _$addToCartAsyncAction =
-      AsyncAction('_CartStore.addToCart', context: context);
+  late final _$addToCartAsyncAction = AsyncAction(
+    '_CartStore.addToCart',
+    context: context,
+  );
 
   @override
   Future<Map<String, dynamic>> addToCart(CartItem item) {
     return _$addToCartAsyncAction.run(() => super.addToCart(item));
   }
 
-  late final _$removeFromCartAsyncAction =
-      AsyncAction('_CartStore.removeFromCart', context: context);
+  late final _$removeFromCartAsyncAction = AsyncAction(
+    '_CartStore.removeFromCart',
+    context: context,
+  );
 
   @override
   Future<bool> removeFromCart(String itemId) {
     return _$removeFromCartAsyncAction.run(() => super.removeFromCart(itemId));
   }
 
-  late final _$updateQuantityAsyncAction =
-      AsyncAction('_CartStore.updateQuantity', context: context);
+  late final _$updateQuantityAsyncAction = AsyncAction(
+    '_CartStore.updateQuantity',
+    context: context,
+  );
 
   @override
   Future<bool> updateQuantity(String itemId, int newQuantity) {
-    return _$updateQuantityAsyncAction
-        .run(() => super.updateQuantity(itemId, newQuantity));
+    return _$updateQuantityAsyncAction.run(
+      () => super.updateQuantity(itemId, newQuantity),
+    );
   }
 
-  late final _$clearCartAsyncAction =
-      AsyncAction('_CartStore.clearCart', context: context);
+  late final _$clearCartAsyncAction = AsyncAction(
+    '_CartStore.clearCart',
+    context: context,
+  );
 
   @override
   Future<bool> clearCart() {
     return _$clearCartAsyncAction.run(() => super.clearCart());
   }
 
-  late final _$getCartItemCountAsyncAction =
-      AsyncAction('_CartStore.getCartItemCount', context: context);
+  late final _$getCartItemCountAsyncAction = AsyncAction(
+    '_CartStore.getCartItemCount',
+    context: context,
+  );
 
   @override
   Future<int> getCartItemCount() {
     return _$getCartItemCountAsyncAction.run(() => super.getCartItemCount());
   }
 
-  late final _$getCartTotalAsyncAction =
-      AsyncAction('_CartStore.getCartTotal', context: context);
+  late final _$getCartTotalAsyncAction = AsyncAction(
+    '_CartStore.getCartTotal',
+    context: context,
+  );
 
   @override
   Future<double> getCartTotal() {
     return _$getCartTotalAsyncAction.run(() => super.getCartTotal());
   }
 
-  late final _$_CartStoreActionController =
-      ActionController(name: '_CartStore', context: context);
+  late final _$_CartStoreActionController = ActionController(
+    name: '_CartStore',
+    context: context,
+  );
 
   @override
   void clearError() {
-    final _$actionInfo =
-        _$_CartStoreActionController.startAction(name: '_CartStore.clearError');
+    final _$actionInfo = _$_CartStoreActionController.startAction(
+      name: '_CartStore.clearError',
+    );
     try {
       return super.clearError();
     } finally {

@@ -8,7 +8,7 @@ part of 'expensel_316.dart';
 
 class ExpenseAdapter extends TypeAdapter<Expense> {
   @override
-  final int typeId = 116;
+  final typeId = 116;
 
   @override
   Expense read(BinaryReader reader) {
@@ -19,7 +19,7 @@ class ExpenseAdapter extends TypeAdapter<Expense> {
     return Expense(
       id: fields[0] as String,
       dateandTime: fields[1] as DateTime,
-      amount: fields[2] as double,
+      amount: (fields[2] as num).toDouble(),
       categoryOfExpense: fields[3] as String?,
       reason: fields[4] as String?,
       paymentType: fields[5] as String?,

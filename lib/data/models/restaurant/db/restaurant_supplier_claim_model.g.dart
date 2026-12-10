@@ -9,7 +9,7 @@ part of 'restaurant_supplier_claim_model.dart';
 class RestaurantSupplierClaimModelAdapter
     extends TypeAdapter<RestaurantSupplierClaimModel> {
   @override
-  final int typeId = 145;
+  final typeId = 145;
 
   @override
   RestaurantSupplierClaimModel read(BinaryReader reader) {
@@ -27,8 +27,8 @@ class RestaurantSupplierClaimModelAdapter
       supplierId: fields[6] as String,
       supplierName: fields[7] as String?,
       claimDate: fields[8] as String,
-      totalQty: fields[9] as double,
-      totalAmount: fields[10] as double,
+      totalQty: fields[9] == null ? 0 : (fields[9] as num).toDouble(),
+      totalAmount: fields[10] == null ? 0 : (fields[10] as num).toDouble(),
       status: fields[11] as String,
       resolutionNote: fields[12] as String?,
       resolvedAt: fields[13] as String?,

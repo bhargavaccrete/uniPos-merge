@@ -1,4 +1,3 @@
-// import 'package:flutter/material.dart';
 import 'package:billberrylite/util/common/app_responsive.dart';
 // import 'package:BillBerry/constant/color.dart';
 // import 'package:BillBerry/screens/online%20Order/Completed.dart';
@@ -232,5 +231,4 @@ class _OnlineDesktopState extends State<OnlineDesktop> {
     );
   }
 
-  // CommonButton;
 }

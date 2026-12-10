@@ -8,7 +8,7 @@ part of 'attribute_value_model_220.dart';
 
 class AttributeValueModelAdapter extends TypeAdapter<AttributeValueModel> {
   @override
-  final int typeId = 170;
+  final typeId = 170;
 
   @override
   AttributeValueModel read(BinaryReader reader) {
@@ -22,8 +22,8 @@ class AttributeValueModelAdapter extends TypeAdapter<AttributeValueModel> {
       value: fields[2] as String,
       slug: fields[3] as String,
       colorCode: fields[4] as String?,
-      sortOrder: fields[5] as int,
-      isActive: fields[6] as bool,
+      sortOrder: fields[5] == null ? 0 : (fields[5] as num).toInt(),
+      isActive: fields[6] == null ? true : fields[6] as bool,
       createdAt: fields[7] as String,
       updatedAt: fields[8] as String?,
     );

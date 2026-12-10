@@ -9,7 +9,7 @@ part of 'restaurant_grn_item_model.dart';
 class RestaurantGRNItemModelAdapter
     extends TypeAdapter<RestaurantGRNItemModel> {
   @override
-  final int typeId = 142;
+  final typeId = 142;
 
   @override
   RestaurantGRNItemModel read(BinaryReader reader) {
@@ -23,12 +23,12 @@ class RestaurantGRNItemModelAdapter
       poItemId: fields[2] as String,
       itemId: fields[3] as String,
       itemName: fields[4] as String?,
-      orderedQty: fields[5] as double,
-      receivedQty: fields[6] as double,
-      acceptedQty: fields[7] as double,
-      damagedQty: fields[8] as double?,
-      costPrice: fields[9] as double?,
-      totalAmount: fields[10] as double?,
+      orderedQty: (fields[5] as num).toDouble(),
+      receivedQty: (fields[6] as num).toDouble(),
+      acceptedQty: (fields[7] as num).toDouble(),
+      damagedQty: (fields[8] as num?)?.toDouble(),
+      costPrice: (fields[9] as num?)?.toDouble(),
+      totalAmount: (fields[10] as num?)?.toDouble(),
       remarks: fields[11] as String?,
       createdAt: fields[12] as String,
       damagedHandling: fields[13] as String?,

@@ -12,85 +12,94 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
   Computed<bool>? _$hasBusinessTypeComputed;
 
   @override
-  bool get hasBusinessType =>
-      (_$hasBusinessTypeComputed ??= Computed<bool>(() => super.hasBusinessType,
-              name: '_SetupWizardStore.hasBusinessType'))
-          .value;
+  bool get hasBusinessType => (_$hasBusinessTypeComputed ??= Computed<bool>(
+    () => super.hasBusinessType,
+    name: '_SetupWizardStore.hasBusinessType',
+  )).value;
   Computed<bool>? _$hasStoreDetailsComputed;
 
   @override
-  bool get hasStoreDetails =>
-      (_$hasStoreDetailsComputed ??= Computed<bool>(() => super.hasStoreDetails,
-              name: '_SetupWizardStore.hasStoreDetails'))
-          .value;
+  bool get hasStoreDetails => (_$hasStoreDetailsComputed ??= Computed<bool>(
+    () => super.hasStoreDetails,
+    name: '_SetupWizardStore.hasStoreDetails',
+  )).value;
   Computed<bool>? _$needsRetailStoreTypeComputed;
 
   @override
-  bool get needsRetailStoreType => (_$needsRetailStoreTypeComputed ??=
-          Computed<bool>(() => super.needsRetailStoreType,
-              name: '_SetupWizardStore.needsRetailStoreType'))
-      .value;
+  bool get needsRetailStoreType =>
+      (_$needsRetailStoreTypeComputed ??= Computed<bool>(
+        () => super.needsRetailStoreType,
+        name: '_SetupWizardStore.needsRetailStoreType',
+      )).value;
   Computed<bool>? _$hasRetailStoreTypeComputed;
 
   @override
-  bool get hasRetailStoreType => (_$hasRetailStoreTypeComputed ??=
-          Computed<bool>(() => super.hasRetailStoreType,
-              name: '_SetupWizardStore.hasRetailStoreType'))
-      .value;
+  bool get hasRetailStoreType =>
+      (_$hasRetailStoreTypeComputed ??= Computed<bool>(
+        () => super.hasRetailStoreType,
+        name: '_SetupWizardStore.hasRetailStoreType',
+      )).value;
   Computed<bool>? _$needsRestaurantStoreTypeComputed;
 
   @override
-  bool get needsRestaurantStoreType => (_$needsRestaurantStoreTypeComputed ??=
-          Computed<bool>(() => super.needsRestaurantStoreType,
-              name: '_SetupWizardStore.needsRestaurantStoreType'))
-      .value;
+  bool get needsRestaurantStoreType =>
+      (_$needsRestaurantStoreTypeComputed ??= Computed<bool>(
+        () => super.needsRestaurantStoreType,
+        name: '_SetupWizardStore.needsRestaurantStoreType',
+      )).value;
   Computed<bool>? _$hasRestaurantStoreTypeComputed;
 
   @override
-  bool get hasRestaurantStoreType => (_$hasRestaurantStoreTypeComputed ??=
-          Computed<bool>(() => super.hasRestaurantStoreType,
-              name: '_SetupWizardStore.hasRestaurantStoreType'))
-      .value;
+  bool get hasRestaurantStoreType =>
+      (_$hasRestaurantStoreTypeComputed ??= Computed<bool>(
+        () => super.hasRestaurantStoreType,
+        name: '_SetupWizardStore.hasRestaurantStoreType',
+      )).value;
   Computed<bool>? _$canProceedFromBusinessTypeComputed;
 
   @override
   bool get canProceedFromBusinessType =>
       (_$canProceedFromBusinessTypeComputed ??= Computed<bool>(
-              () => super.canProceedFromBusinessType,
-              name: '_SetupWizardStore.canProceedFromBusinessType'))
-          .value;
+        () => super.canProceedFromBusinessType,
+        name: '_SetupWizardStore.canProceedFromBusinessType',
+      )).value;
   Computed<bool>? _$canProceedFromStoreDetailsComputed;
 
   @override
   bool get canProceedFromStoreDetails =>
       (_$canProceedFromStoreDetailsComputed ??= Computed<bool>(
-              () => super.canProceedFromStoreDetails,
-              name: '_SetupWizardStore.canProceedFromStoreDetails'))
-          .value;
+        () => super.canProceedFromStoreDetails,
+        name: '_SetupWizardStore.canProceedFromStoreDetails',
+      )).value;
   Computed<double>? _$progressPercentageComputed;
 
   @override
-  double get progressPercentage => (_$progressPercentageComputed ??=
-          Computed<double>(() => super.progressPercentage,
-              name: '_SetupWizardStore.progressPercentage'))
-      .value;
+  double get progressPercentage =>
+      (_$progressPercentageComputed ??= Computed<double>(
+        () => super.progressPercentage,
+        name: '_SetupWizardStore.progressPercentage',
+      )).value;
   Computed<bool>? _$isBusinessTypeLockedComputed;
 
   @override
-  bool get isBusinessTypeLocked => (_$isBusinessTypeLockedComputed ??=
-          Computed<bool>(() => super.isBusinessTypeLocked,
-              name: '_SetupWizardStore.isBusinessTypeLocked'))
-      .value;
+  bool get isBusinessTypeLocked =>
+      (_$isBusinessTypeLockedComputed ??= Computed<bool>(
+        () => super.isBusinessTypeLocked,
+        name: '_SetupWizardStore.isBusinessTypeLocked',
+      )).value;
   Computed<List<Map<String, String>>>? _$businessTypesComputed;
 
   @override
-  List<Map<String, String>> get businessTypes => (_$businessTypesComputed ??=
-          Computed<List<Map<String, String>>>(() => super.businessTypes,
-              name: '_SetupWizardStore.businessTypes'))
-      .value;
+  List<Map<String, String>> get businessTypes =>
+      (_$businessTypesComputed ??= Computed<List<Map<String, String>>>(
+        () => super.businessTypes,
+        name: '_SetupWizardStore.businessTypes',
+      )).value;
 
-  late final _$currentStepAtom =
-      Atom(name: '_SetupWizardStore.currentStep', context: context);
+  late final _$currentStepAtom = Atom(
+    name: '_SetupWizardStore.currentStep',
+    context: context,
+  );
 
   @override
   int get currentStep {
@@ -105,8 +114,10 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
     });
   }
 
-  late final _$isLoadingAtom =
-      Atom(name: '_SetupWizardStore.isLoading', context: context);
+  late final _$isLoadingAtom = Atom(
+    name: '_SetupWizardStore.isLoading',
+    context: context,
+  );
 
   @override
   bool get isLoading {
@@ -121,8 +132,10 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
     });
   }
 
-  late final _$errorMessageAtom =
-      Atom(name: '_SetupWizardStore.errorMessage', context: context);
+  late final _$errorMessageAtom = Atom(
+    name: '_SetupWizardStore.errorMessage',
+    context: context,
+  );
 
   @override
   String? get errorMessage {
@@ -137,8 +150,10 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
     });
   }
 
-  late final _$selectedBusinessTypeIdAtom =
-      Atom(name: '_SetupWizardStore.selectedBusinessTypeId', context: context);
+  late final _$selectedBusinessTypeIdAtom = Atom(
+    name: '_SetupWizardStore.selectedBusinessTypeId',
+    context: context,
+  );
 
   @override
   String? get selectedBusinessTypeId {
@@ -148,14 +163,19 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
 
   @override
   set selectedBusinessTypeId(String? value) {
-    _$selectedBusinessTypeIdAtom
-        .reportWrite(value, super.selectedBusinessTypeId, () {
-      super.selectedBusinessTypeId = value;
-    });
+    _$selectedBusinessTypeIdAtom.reportWrite(
+      value,
+      super.selectedBusinessTypeId,
+      () {
+        super.selectedBusinessTypeId = value;
+      },
+    );
   }
 
   late final _$selectedBusinessTypeNameAtom = Atom(
-      name: '_SetupWizardStore.selectedBusinessTypeName', context: context);
+    name: '_SetupWizardStore.selectedBusinessTypeName',
+    context: context,
+  );
 
   @override
   String? get selectedBusinessTypeName {
@@ -165,14 +185,19 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
 
   @override
   set selectedBusinessTypeName(String? value) {
-    _$selectedBusinessTypeNameAtom
-        .reportWrite(value, super.selectedBusinessTypeName, () {
-      super.selectedBusinessTypeName = value;
-    });
+    _$selectedBusinessTypeNameAtom.reportWrite(
+      value,
+      super.selectedBusinessTypeName,
+      () {
+        super.selectedBusinessTypeName = value;
+      },
+    );
   }
 
-  late final _$selectedRetailStoreTypeAtom =
-      Atom(name: '_SetupWizardStore.selectedRetailStoreType', context: context);
+  late final _$selectedRetailStoreTypeAtom = Atom(
+    name: '_SetupWizardStore.selectedRetailStoreType',
+    context: context,
+  );
 
   @override
   String? get selectedRetailStoreType {
@@ -182,14 +207,19 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
 
   @override
   set selectedRetailStoreType(String? value) {
-    _$selectedRetailStoreTypeAtom
-        .reportWrite(value, super.selectedRetailStoreType, () {
-      super.selectedRetailStoreType = value;
-    });
+    _$selectedRetailStoreTypeAtom.reportWrite(
+      value,
+      super.selectedRetailStoreType,
+      () {
+        super.selectedRetailStoreType = value;
+      },
+    );
   }
 
   late final _$selectedRestaurantStoreTypeAtom = Atom(
-      name: '_SetupWizardStore.selectedRestaurantStoreType', context: context);
+    name: '_SetupWizardStore.selectedRestaurantStoreType',
+    context: context,
+  );
 
   @override
   String? get selectedRestaurantStoreType {
@@ -199,14 +229,19 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
 
   @override
   set selectedRestaurantStoreType(String? value) {
-    _$selectedRestaurantStoreTypeAtom
-        .reportWrite(value, super.selectedRestaurantStoreType, () {
-      super.selectedRestaurantStoreType = value;
-    });
+    _$selectedRestaurantStoreTypeAtom.reportWrite(
+      value,
+      super.selectedRestaurantStoreType,
+      () {
+        super.selectedRestaurantStoreType = value;
+      },
+    );
   }
 
-  late final _$storeNameAtom =
-      Atom(name: '_SetupWizardStore.storeName', context: context);
+  late final _$storeNameAtom = Atom(
+    name: '_SetupWizardStore.storeName',
+    context: context,
+  );
 
   @override
   String get storeName {
@@ -221,8 +256,10 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
     });
   }
 
-  late final _$ownerNameAtom =
-      Atom(name: '_SetupWizardStore.ownerName', context: context);
+  late final _$ownerNameAtom = Atom(
+    name: '_SetupWizardStore.ownerName',
+    context: context,
+  );
 
   @override
   String get ownerName {
@@ -237,8 +274,10 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
     });
   }
 
-  late final _$phoneAtom =
-      Atom(name: '_SetupWizardStore.phone', context: context);
+  late final _$phoneAtom = Atom(
+    name: '_SetupWizardStore.phone',
+    context: context,
+  );
 
   @override
   String get phone {
@@ -253,8 +292,10 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
     });
   }
 
-  late final _$emailAtom =
-      Atom(name: '_SetupWizardStore.email', context: context);
+  late final _$emailAtom = Atom(
+    name: '_SetupWizardStore.email',
+    context: context,
+  );
 
   @override
   String get email {
@@ -269,8 +310,10 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
     });
   }
 
-  late final _$addressAtom =
-      Atom(name: '_SetupWizardStore.address', context: context);
+  late final _$addressAtom = Atom(
+    name: '_SetupWizardStore.address',
+    context: context,
+  );
 
   @override
   String get address {
@@ -285,8 +328,10 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
     });
   }
 
-  late final _$gstinAtom =
-      Atom(name: '_SetupWizardStore.gstin', context: context);
+  late final _$gstinAtom = Atom(
+    name: '_SetupWizardStore.gstin',
+    context: context,
+  );
 
   @override
   String get gstin {
@@ -316,8 +361,10 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
     });
   }
 
-  late final _$foodLicenseNoAtom =
-      Atom(name: '_SetupWizardStore.foodLicenseNo', context: context);
+  late final _$foodLicenseNoAtom = Atom(
+    name: '_SetupWizardStore.foodLicenseNo',
+    context: context,
+  );
 
   @override
   String get foodLicenseNo {
@@ -332,8 +379,10 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
     });
   }
 
-  late final _$cityAtom =
-      Atom(name: '_SetupWizardStore.city', context: context);
+  late final _$cityAtom = Atom(
+    name: '_SetupWizardStore.city',
+    context: context,
+  );
 
   @override
   String get city {
@@ -348,8 +397,10 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
     });
   }
 
-  late final _$stateAtom =
-      Atom(name: '_SetupWizardStore.state', context: context);
+  late final _$stateAtom = Atom(
+    name: '_SetupWizardStore.state',
+    context: context,
+  );
 
   @override
   String get state {
@@ -364,8 +415,10 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
     });
   }
 
-  late final _$countryAtom =
-      Atom(name: '_SetupWizardStore.country', context: context);
+  late final _$countryAtom = Atom(
+    name: '_SetupWizardStore.country',
+    context: context,
+  );
 
   @override
   String get country {
@@ -380,8 +433,10 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
     });
   }
 
-  late final _$pincodeAtom =
-      Atom(name: '_SetupWizardStore.pincode', context: context);
+  late final _$pincodeAtom = Atom(
+    name: '_SetupWizardStore.pincode',
+    context: context,
+  );
 
   @override
   String get pincode {
@@ -396,8 +451,10 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
     });
   }
 
-  late final _$isSetupCompleteAtom =
-      Atom(name: '_SetupWizardStore.isSetupComplete', context: context);
+  late final _$isSetupCompleteAtom = Atom(
+    name: '_SetupWizardStore.isSetupComplete',
+    context: context,
+  );
 
   @override
   bool get isSetupComplete {
@@ -412,8 +469,10 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
     });
   }
 
-  late final _$taxInclusiveRestaurantAtom =
-      Atom(name: '_SetupWizardStore.taxInclusiveRestaurant', context: context);
+  late final _$taxInclusiveRestaurantAtom = Atom(
+    name: '_SetupWizardStore.taxInclusiveRestaurant',
+    context: context,
+  );
 
   @override
   bool get taxInclusiveRestaurant {
@@ -423,14 +482,19 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
 
   @override
   set taxInclusiveRestaurant(bool value) {
-    _$taxInclusiveRestaurantAtom
-        .reportWrite(value, super.taxInclusiveRestaurant, () {
-      super.taxInclusiveRestaurant = value;
-    });
+    _$taxInclusiveRestaurantAtom.reportWrite(
+      value,
+      super.taxInclusiveRestaurant,
+      () {
+        super.taxInclusiveRestaurant = value;
+      },
+    );
   }
 
-  late final _$taxInclusiveAtom =
-      Atom(name: '_SetupWizardStore.taxInclusive', context: context);
+  late final _$taxInclusiveAtom = Atom(
+    name: '_SetupWizardStore.taxInclusive',
+    context: context,
+  );
 
   @override
   bool get taxInclusive {
@@ -445,8 +509,10 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
     });
   }
 
-  late final _$isRegisteredForTaxAtom =
-      Atom(name: '_SetupWizardStore.isRegisteredForTax', context: context);
+  late final _$isRegisteredForTaxAtom = Atom(
+    name: '_SetupWizardStore.isRegisteredForTax',
+    context: context,
+  );
 
   @override
   bool get isRegisteredForTax {
@@ -461,8 +527,10 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
     });
   }
 
-  late final _$taxEnabledAtom =
-      Atom(name: '_SetupWizardStore.taxEnabled', context: context);
+  late final _$taxEnabledAtom = Atom(
+    name: '_SetupWizardStore.taxEnabled',
+    context: context,
+  );
 
   @override
   bool get taxEnabled {
@@ -477,8 +545,10 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
     });
   }
 
-  late final _$taxRateAtom =
-      Atom(name: '_SetupWizardStore.taxRate', context: context);
+  late final _$taxRateAtom = Atom(
+    name: '_SetupWizardStore.taxRate',
+    context: context,
+  );
 
   @override
   double get taxRate {
@@ -493,8 +563,10 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
     });
   }
 
-  late final _$taxNameAtom =
-      Atom(name: '_SetupWizardStore.taxName', context: context);
+  late final _$taxNameAtom = Atom(
+    name: '_SetupWizardStore.taxName',
+    context: context,
+  );
 
   @override
   String get taxName {
@@ -509,8 +581,10 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
     });
   }
 
-  late final _$taxPlaceOfSupplyAtom =
-      Atom(name: '_SetupWizardStore.taxPlaceOfSupply', context: context);
+  late final _$taxPlaceOfSupplyAtom = Atom(
+    name: '_SetupWizardStore.taxPlaceOfSupply',
+    context: context,
+  );
 
   @override
   String? get taxPlaceOfSupply {
@@ -525,8 +599,10 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
     });
   }
 
-  late final _$taxApplyOnDeliveryAtom =
-      Atom(name: '_SetupWizardStore.taxApplyOnDelivery', context: context);
+  late final _$taxApplyOnDeliveryAtom = Atom(
+    name: '_SetupWizardStore.taxApplyOnDelivery',
+    context: context,
+  );
 
   @override
   bool get taxApplyOnDelivery {
@@ -541,8 +617,10 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
     });
   }
 
-  late final _$taxNotesAtom =
-      Atom(name: '_SetupWizardStore.taxNotes', context: context);
+  late final _$taxNotesAtom = Atom(
+    name: '_SetupWizardStore.taxNotes',
+    context: context,
+  );
 
   @override
   String? get taxNotes {
@@ -557,8 +635,10 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
     });
   }
 
-  late final _$taxRatesAtom =
-      Atom(name: '_SetupWizardStore.taxRates', context: context);
+  late final _$taxRatesAtom = Atom(
+    name: '_SetupWizardStore.taxRates',
+    context: context,
+  );
 
   @override
   List<dynamic>? get taxRates {
@@ -573,8 +653,10 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
     });
   }
 
-  late final _$logoByteAtom =
-      Atom(name: '_SetupWizardStore.logoByte', context: context);
+  late final _$logoByteAtom = Atom(
+    name: '_SetupWizardStore.logoByte',
+    context: context,
+  );
 
   @override
   Uint8List? get logoByte {
@@ -589,79 +671,100 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
     });
   }
 
-  late final _$selectBusinessTypeAsyncAction =
-      AsyncAction('_SetupWizardStore.selectBusinessType', context: context);
+  late final _$selectBusinessTypeAsyncAction = AsyncAction(
+    '_SetupWizardStore.selectBusinessType',
+    context: context,
+  );
 
   @override
   Future<void> selectBusinessType(String id, String name) {
-    return _$selectBusinessTypeAsyncAction
-        .run(() => super.selectBusinessType(id, name));
+    return _$selectBusinessTypeAsyncAction.run(
+      () => super.selectBusinessType(id, name),
+    );
   }
 
-  late final _$loadExistingDataAsyncAction =
-      AsyncAction('_SetupWizardStore.loadExistingData', context: context);
+  late final _$loadExistingDataAsyncAction = AsyncAction(
+    '_SetupWizardStore.loadExistingData',
+    context: context,
+  );
 
   @override
   Future<void> loadExistingData() {
     return _$loadExistingDataAsyncAction.run(() => super.loadExistingData());
   }
 
-  late final _$saveBusinessTypeAsyncAction =
-      AsyncAction('_SetupWizardStore.saveBusinessType', context: context);
+  late final _$saveBusinessTypeAsyncAction = AsyncAction(
+    '_SetupWizardStore.saveBusinessType',
+    context: context,
+  );
 
   @override
   Future<bool> saveBusinessType() {
     return _$saveBusinessTypeAsyncAction.run(() => super.saveBusinessType());
   }
 
-  late final _$saveBusinessDetailsAsyncAction =
-      AsyncAction('_SetupWizardStore.saveBusinessDetails', context: context);
+  late final _$saveBusinessDetailsAsyncAction = AsyncAction(
+    '_SetupWizardStore.saveBusinessDetails',
+    context: context,
+  );
 
   @override
   Future<bool> saveBusinessDetails() {
-    return _$saveBusinessDetailsAsyncAction
-        .run(() => super.saveBusinessDetails());
+    return _$saveBusinessDetailsAsyncAction.run(
+      () => super.saveBusinessDetails(),
+    );
   }
 
-  late final _$saveTaxDetailsAsyncAction =
-      AsyncAction('_SetupWizardStore.saveTaxDetails', context: context);
+  late final _$saveTaxDetailsAsyncAction = AsyncAction(
+    '_SetupWizardStore.saveTaxDetails',
+    context: context,
+  );
 
   @override
   Future<bool> saveTaxDetails() {
     return _$saveTaxDetailsAsyncAction.run(() => super.saveTaxDetails());
   }
 
-  late final _$completeSetupAsyncAction =
-      AsyncAction('_SetupWizardStore.completeSetup', context: context);
+  late final _$completeSetupAsyncAction = AsyncAction(
+    '_SetupWizardStore.completeSetup',
+    context: context,
+  );
 
   @override
   Future<void> completeSetup() {
     return _$completeSetupAsyncAction.run(() => super.completeSetup());
   }
 
-  late final _$pickLogoAsyncAction =
-      AsyncAction('_SetupWizardStore.pickLogo', context: context);
+  late final _$pickLogoAsyncAction = AsyncAction(
+    '_SetupWizardStore.pickLogo',
+    context: context,
+  );
 
   @override
   Future<void> pickLogo() {
     return _$pickLogoAsyncAction.run(() => super.pickLogo());
   }
 
-  late final _$resetSetupAsyncAction =
-      AsyncAction('_SetupWizardStore.resetSetup', context: context);
+  late final _$resetSetupAsyncAction = AsyncAction(
+    '_SetupWizardStore.resetSetup',
+    context: context,
+  );
 
   @override
   Future<void> resetSetup() {
     return _$resetSetupAsyncAction.run(() => super.resetSetup());
   }
 
-  late final _$_SetupWizardStoreActionController =
-      ActionController(name: '_SetupWizardStore', context: context);
+  late final _$_SetupWizardStoreActionController = ActionController(
+    name: '_SetupWizardStore',
+    context: context,
+  );
 
   @override
   void setCurrentStep(int step) {
     final _$actionInfo = _$_SetupWizardStoreActionController.startAction(
-        name: '_SetupWizardStore.setCurrentStep');
+      name: '_SetupWizardStore.setCurrentStep',
+    );
     try {
       return super.setCurrentStep(step);
     } finally {
@@ -672,7 +775,8 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
   @override
   void nextStep({int? maxStep}) {
     final _$actionInfo = _$_SetupWizardStoreActionController.startAction(
-        name: '_SetupWizardStore.nextStep');
+      name: '_SetupWizardStore.nextStep',
+    );
     try {
       return super.nextStep(maxStep: maxStep);
     } finally {
@@ -683,7 +787,8 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
   @override
   void previousStep() {
     final _$actionInfo = _$_SetupWizardStoreActionController.startAction(
-        name: '_SetupWizardStore.previousStep');
+      name: '_SetupWizardStore.previousStep',
+    );
     try {
       return super.previousStep();
     } finally {
@@ -694,7 +799,8 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
   @override
   void selectRetailStoreType(String key) {
     final _$actionInfo = _$_SetupWizardStoreActionController.startAction(
-        name: '_SetupWizardStore.selectRetailStoreType');
+      name: '_SetupWizardStore.selectRetailStoreType',
+    );
     try {
       return super.selectRetailStoreType(key);
     } finally {
@@ -705,7 +811,8 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
   @override
   void selectRestaurantStoreType(String key) {
     final _$actionInfo = _$_SetupWizardStoreActionController.startAction(
-        name: '_SetupWizardStore.selectRestaurantStoreType');
+      name: '_SetupWizardStore.selectRestaurantStoreType',
+    );
     try {
       return super.selectRestaurantStoreType(key);
     } finally {
@@ -716,7 +823,8 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
   @override
   void setStoreName(String value) {
     final _$actionInfo = _$_SetupWizardStoreActionController.startAction(
-        name: '_SetupWizardStore.setStoreName');
+      name: '_SetupWizardStore.setStoreName',
+    );
     try {
       return super.setStoreName(value);
     } finally {
@@ -727,7 +835,8 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
   @override
   void setOwnerName(String value) {
     final _$actionInfo = _$_SetupWizardStoreActionController.startAction(
-        name: '_SetupWizardStore.setOwnerName');
+      name: '_SetupWizardStore.setOwnerName',
+    );
     try {
       return super.setOwnerName(value);
     } finally {
@@ -738,7 +847,8 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
   @override
   void setLogo(Uint8List? bytes) {
     final _$actionInfo = _$_SetupWizardStoreActionController.startAction(
-        name: '_SetupWizardStore.setLogo');
+      name: '_SetupWizardStore.setLogo',
+    );
     try {
       return super.setLogo(bytes);
     } finally {
@@ -749,7 +859,8 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
   @override
   void deleteLogo() {
     final _$actionInfo = _$_SetupWizardStoreActionController.startAction(
-        name: '_SetupWizardStore.deleteLogo');
+      name: '_SetupWizardStore.deleteLogo',
+    );
     try {
       return super.deleteLogo();
     } finally {
@@ -760,7 +871,8 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
   @override
   void setPhone(String value) {
     final _$actionInfo = _$_SetupWizardStoreActionController.startAction(
-        name: '_SetupWizardStore.setPhone');
+      name: '_SetupWizardStore.setPhone',
+    );
     try {
       return super.setPhone(value);
     } finally {
@@ -771,7 +883,8 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
   @override
   void setEmail(String value) {
     final _$actionInfo = _$_SetupWizardStoreActionController.startAction(
-        name: '_SetupWizardStore.setEmail');
+      name: '_SetupWizardStore.setEmail',
+    );
     try {
       return super.setEmail(value);
     } finally {
@@ -782,7 +895,8 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
   @override
   void setAddress(String value) {
     final _$actionInfo = _$_SetupWizardStoreActionController.startAction(
-        name: '_SetupWizardStore.setAddress');
+      name: '_SetupWizardStore.setAddress',
+    );
     try {
       return super.setAddress(value);
     } finally {
@@ -793,7 +907,8 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
   @override
   void setGstin(String value) {
     final _$actionInfo = _$_SetupWizardStoreActionController.startAction(
-        name: '_SetupWizardStore.setGstin');
+      name: '_SetupWizardStore.setGstin',
+    );
     try {
       return super.setGstin(value);
     } finally {
@@ -804,7 +919,8 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
   @override
   void setPan(String value) {
     final _$actionInfo = _$_SetupWizardStoreActionController.startAction(
-        name: '_SetupWizardStore.setPan');
+      name: '_SetupWizardStore.setPan',
+    );
     try {
       return super.setPan(value);
     } finally {
@@ -815,7 +931,8 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
   @override
   void setFoodLicenseNo(String value) {
     final _$actionInfo = _$_SetupWizardStoreActionController.startAction(
-        name: '_SetupWizardStore.setFoodLicenseNo');
+      name: '_SetupWizardStore.setFoodLicenseNo',
+    );
     try {
       return super.setFoodLicenseNo(value);
     } finally {
@@ -826,7 +943,8 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
   @override
   void setCity(String value) {
     final _$actionInfo = _$_SetupWizardStoreActionController.startAction(
-        name: '_SetupWizardStore.setCity');
+      name: '_SetupWizardStore.setCity',
+    );
     try {
       return super.setCity(value);
     } finally {
@@ -837,7 +955,8 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
   @override
   void setState(String value) {
     final _$actionInfo = _$_SetupWizardStoreActionController.startAction(
-        name: '_SetupWizardStore.setState');
+      name: '_SetupWizardStore.setState',
+    );
     try {
       return super.setState(value);
     } finally {
@@ -848,7 +967,8 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
   @override
   void setCountry(String value) {
     final _$actionInfo = _$_SetupWizardStoreActionController.startAction(
-        name: '_SetupWizardStore.setCountry');
+      name: '_SetupWizardStore.setCountry',
+    );
     try {
       return super.setCountry(value);
     } finally {
@@ -859,7 +979,8 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
   @override
   void setPincode(String value) {
     final _$actionInfo = _$_SetupWizardStoreActionController.startAction(
-        name: '_SetupWizardStore.setPincode');
+      name: '_SetupWizardStore.setPincode',
+    );
     try {
       return super.setPincode(value);
     } finally {
@@ -870,7 +991,8 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
   @override
   void clearError() {
     final _$actionInfo = _$_SetupWizardStoreActionController.startAction(
-        name: '_SetupWizardStore.clearError');
+      name: '_SetupWizardStore.clearError',
+    );
     try {
       return super.clearError();
     } finally {
@@ -881,7 +1003,8 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
   @override
   void setTaxInclusiveRestaurant(bool value) {
     final _$actionInfo = _$_SetupWizardStoreActionController.startAction(
-        name: '_SetupWizardStore.setTaxInclusiveRestaurant');
+      name: '_SetupWizardStore.setTaxInclusiveRestaurant',
+    );
     try {
       return super.setTaxInclusiveRestaurant(value);
     } finally {
@@ -892,7 +1015,8 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
   @override
   void setTaxInclusive(bool value) {
     final _$actionInfo = _$_SetupWizardStoreActionController.startAction(
-        name: '_SetupWizardStore.setTaxInclusive');
+      name: '_SetupWizardStore.setTaxInclusive',
+    );
     try {
       return super.setTaxInclusive(value);
     } finally {
@@ -903,7 +1027,8 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
   @override
   void setIsRegisteredForTax(bool value) {
     final _$actionInfo = _$_SetupWizardStoreActionController.startAction(
-        name: '_SetupWizardStore.setIsRegisteredForTax');
+      name: '_SetupWizardStore.setIsRegisteredForTax',
+    );
     try {
       return super.setIsRegisteredForTax(value);
     } finally {
@@ -914,7 +1039,8 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
   @override
   void setTaxEnabled(bool value) {
     final _$actionInfo = _$_SetupWizardStoreActionController.startAction(
-        name: '_SetupWizardStore.setTaxEnabled');
+      name: '_SetupWizardStore.setTaxEnabled',
+    );
     try {
       return super.setTaxEnabled(value);
     } finally {
@@ -925,7 +1051,8 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
   @override
   void setTaxRate(double value) {
     final _$actionInfo = _$_SetupWizardStoreActionController.startAction(
-        name: '_SetupWizardStore.setTaxRate');
+      name: '_SetupWizardStore.setTaxRate',
+    );
     try {
       return super.setTaxRate(value);
     } finally {
@@ -936,7 +1063,8 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
   @override
   void setTaxName(String value) {
     final _$actionInfo = _$_SetupWizardStoreActionController.startAction(
-        name: '_SetupWizardStore.setTaxName');
+      name: '_SetupWizardStore.setTaxName',
+    );
     try {
       return super.setTaxName(value);
     } finally {
@@ -947,7 +1075,8 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
   @override
   void setTaxPlaceOfSupply(String? value) {
     final _$actionInfo = _$_SetupWizardStoreActionController.startAction(
-        name: '_SetupWizardStore.setTaxPlaceOfSupply');
+      name: '_SetupWizardStore.setTaxPlaceOfSupply',
+    );
     try {
       return super.setTaxPlaceOfSupply(value);
     } finally {
@@ -958,7 +1087,8 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
   @override
   void setTaxApplyOnDelivery(bool value) {
     final _$actionInfo = _$_SetupWizardStoreActionController.startAction(
-        name: '_SetupWizardStore.setTaxApplyOnDelivery');
+      name: '_SetupWizardStore.setTaxApplyOnDelivery',
+    );
     try {
       return super.setTaxApplyOnDelivery(value);
     } finally {
@@ -969,7 +1099,8 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
   @override
   void setTaxNotes(String? value) {
     final _$actionInfo = _$_SetupWizardStoreActionController.startAction(
-        name: '_SetupWizardStore.setTaxNotes');
+      name: '_SetupWizardStore.setTaxNotes',
+    );
     try {
       return super.setTaxNotes(value);
     } finally {
@@ -980,7 +1111,8 @@ mixin _$SetupWizardStore on _SetupWizardStore, Store {
   @override
   void setTaxRates(List<dynamic> rates) {
     final _$actionInfo = _$_SetupWizardStoreActionController.startAction(
-        name: '_SetupWizardStore.setTaxRates');
+      name: '_SetupWizardStore.setTaxRates',
+    );
     try {
       return super.setTaxRates(rates);
     } finally {

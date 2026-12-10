@@ -9,7 +9,7 @@ part of 'restaurant_supplier_ledger_entry_model.dart';
 class RestaurantSupplierLedgerEntryModelAdapter
     extends TypeAdapter<RestaurantSupplierLedgerEntryModel> {
   @override
-  final int typeId = 185;
+  final typeId = 185;
 
   @override
   RestaurantSupplierLedgerEntryModel read(BinaryReader reader) {
@@ -22,8 +22,8 @@ class RestaurantSupplierLedgerEntryModelAdapter
       supplierId: fields[1] as String,
       date: fields[2] as String,
       type: fields[3] as String,
-      amount: fields[4] as double,
-      balanceAfter: fields[5] as double,
+      amount: (fields[4] as num).toDouble(),
+      balanceAfter: (fields[5] as num).toDouble(),
       description: fields[6] as String,
       docNumber: fields[7] as String?,
       docId: fields[8] as String?,
@@ -31,7 +31,7 @@ class RestaurantSupplierLedgerEntryModelAdapter
       referenceNo: fields[10] as String?,
       note: fields[11] as String?,
       createdAt: fields[12] as String,
-      seq: fields[13] == null ? 0 : fields[13] as int,
+      seq: fields[13] == null ? 0 : (fields[13] as num).toInt(),
     );
   }
 

@@ -8,7 +8,7 @@ part of 'restaurant_grn_model.dart';
 
 class RestaurantGRNModelAdapter extends TypeAdapter<RestaurantGRNModel> {
   @override
-  final int typeId = 141;
+  final typeId = 141;
 
   @override
   RestaurantGRNModel read(BinaryReader reader) {
@@ -24,9 +24,9 @@ class RestaurantGRNModelAdapter extends TypeAdapter<RestaurantGRNModel> {
       supplierId: fields[4] as String,
       supplierName: fields[5] as String?,
       receivedDate: fields[6] as String,
-      totalOrderedQty: fields[7] as double,
-      totalReceivedQty: fields[8] as double,
-      totalAmount: fields[9] as double?,
+      totalOrderedQty: fields[7] == null ? 0 : (fields[7] as num).toDouble(),
+      totalReceivedQty: fields[8] == null ? 0 : (fields[8] as num).toDouble(),
+      totalAmount: (fields[9] as num?)?.toDouble(),
       status: fields[10] as String,
       notes: fields[11] as String?,
       invoiceNumber: fields[12] as String?,

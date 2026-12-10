@@ -8,7 +8,7 @@ part of 'ordermodel_309.dart';
 
 class OrderModelAdapter extends TypeAdapter<OrderModel> {
   @override
-  final int typeId = 109;
+  final typeId = 109;
 
   @override
   OrderModel read(BinaryReader reader) {
@@ -26,35 +26,35 @@ class OrderModelAdapter extends TypeAdapter<OrderModel> {
       timeStamp: fields[6] as DateTime,
       orderType: fields[7] as String,
       tableNo: fields[8] as String?,
-      totalPrice: fields[9] as double,
-      kotNumber: fields[10] as int?,
-      discount: fields[11] as double?,
-      serviceCharge: fields[12] as double?,
+      totalPrice: (fields[9] as num).toDouble(),
+      kotNumber: (fields[10] as num?)?.toInt(),
+      discount: (fields[11] as num?)?.toDouble(),
+      serviceCharge: (fields[12] as num?)?.toDouble(),
       paymentMethod: fields[13] as String?,
       completedAt: fields[14] as DateTime?,
       paymentStatus: fields[15] as String?,
-      subTotal: fields[16] as double?,
+      subTotal: (fields[16] as num?)?.toDouble(),
       isPaid: fields[17] as bool?,
-      gstRate: fields[18] as double?,
-      gstAmount: fields[19] as double?,
+      gstRate: (fields[18] as num?)?.toDouble(),
+      gstAmount: (fields[19] as num?)?.toDouble(),
       remark: fields[20] as String?,
       kotNumbers: (fields[21] as List).cast<int>(),
-      itemCountAtLastKot: fields[22] as int,
+      itemCountAtLastKot: (fields[22] as num).toInt(),
       kotBoundaries: (fields[23] as List).cast<int>(),
       kotStatuses: (fields[24] as Map?)?.cast<int, String>(),
-      orderNumber: fields[25] as int?,
+      orderNumber: (fields[25] as num?)?.toInt(),
       customerId: fields[26] as String?,
       paymentListJson: fields[27] as String?,
       isSplitPayment: fields[28] as bool?,
-      totalPaid: fields[29] as double?,
-      changeReturn: fields[30] as double?,
+      totalPaid: (fields[29] as num?)?.toDouble(),
+      changeReturn: (fields[30] as num?)?.toDouble(),
       isTaxInclusive: fields[31] as bool?,
-      billNumber: fields[32] as int?,
+      billNumber: (fields[32] as num?)?.toInt(),
       sessionId: fields[33] as String?,
       lastModifiedBy: fields[34] as String?,
       lastModifiedAt: fields[35] as DateTime?,
       kotTimestamps: (fields[36] as Map?)?.cast<int, DateTime>(),
-      loyaltyPointsUsed: fields[37] as int?,
+      loyaltyPointsUsed: (fields[37] as num?)?.toInt(),
       discountAppliedBy: fields[38] as String?,
       shiftId: fields[39] as String?,
     );

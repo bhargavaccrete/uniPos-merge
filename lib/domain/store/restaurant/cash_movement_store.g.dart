@@ -12,20 +12,22 @@ mixin _$CashMovementStore on _CashMovementStore, Store {
   Computed<double>? _$totalCashInComputed;
 
   @override
-  double get totalCashIn =>
-      (_$totalCashInComputed ??= Computed<double>(() => super.totalCashIn,
-              name: '_CashMovementStore.totalCashIn'))
-          .value;
+  double get totalCashIn => (_$totalCashInComputed ??= Computed<double>(
+    () => super.totalCashIn,
+    name: '_CashMovementStore.totalCashIn',
+  )).value;
   Computed<double>? _$totalCashOutComputed;
 
   @override
-  double get totalCashOut =>
-      (_$totalCashOutComputed ??= Computed<double>(() => super.totalCashOut,
-              name: '_CashMovementStore.totalCashOut'))
-          .value;
+  double get totalCashOut => (_$totalCashOutComputed ??= Computed<double>(
+    () => super.totalCashOut,
+    name: '_CashMovementStore.totalCashOut',
+  )).value;
 
-  late final _$movementsAtom =
-      Atom(name: '_CashMovementStore.movements', context: context);
+  late final _$movementsAtom = Atom(
+    name: '_CashMovementStore.movements',
+    context: context,
+  );
 
   @override
   ObservableList<CashMovementModel> get movements {
@@ -40,8 +42,10 @@ mixin _$CashMovementStore on _CashMovementStore, Store {
     });
   }
 
-  late final _$isLoadingAtom =
-      Atom(name: '_CashMovementStore.isLoading', context: context);
+  late final _$isLoadingAtom = Atom(
+    name: '_CashMovementStore.isLoading',
+    context: context,
+  );
 
   @override
   bool get isLoading {
@@ -56,8 +60,10 @@ mixin _$CashMovementStore on _CashMovementStore, Store {
     });
   }
 
-  late final _$errorMessageAtom =
-      Atom(name: '_CashMovementStore.errorMessage', context: context);
+  late final _$errorMessageAtom = Atom(
+    name: '_CashMovementStore.errorMessage',
+    context: context,
+  );
 
   @override
   String? get errorMessage {
@@ -72,47 +78,62 @@ mixin _$CashMovementStore on _CashMovementStore, Store {
     });
   }
 
-  late final _$loadTodayMovementsAsyncAction =
-      AsyncAction('_CashMovementStore.loadTodayMovements', context: context);
+  late final _$loadTodayMovementsAsyncAction = AsyncAction(
+    '_CashMovementStore.loadTodayMovements',
+    context: context,
+  );
 
   @override
   Future<void> loadTodayMovements(DateTime dayStart) {
-    return _$loadTodayMovementsAsyncAction
-        .run(() => super.loadTodayMovements(dayStart));
+    return _$loadTodayMovementsAsyncAction.run(
+      () => super.loadTodayMovements(dayStart),
+    );
   }
 
-  late final _$addMovementAsyncAction =
-      AsyncAction('_CashMovementStore.addMovement', context: context);
+  late final _$addMovementAsyncAction = AsyncAction(
+    '_CashMovementStore.addMovement',
+    context: context,
+  );
 
   @override
-  Future<bool> addMovement(
-      {required String type,
-      required double amount,
-      required String reason,
-      String? note,
-      bool systemClose = false}) {
-    return _$addMovementAsyncAction.run(() => super.addMovement(
+  Future<bool> addMovement({
+    required String type,
+    required double amount,
+    required String reason,
+    String? note,
+    bool systemClose = false,
+  }) {
+    return _$addMovementAsyncAction.run(
+      () => super.addMovement(
         type: type,
         amount: amount,
         reason: reason,
         note: note,
-        systemClose: systemClose));
+        systemClose: systemClose,
+      ),
+    );
   }
 
-  late final _$addAdjustmentAsyncAction =
-      AsyncAction('_CashMovementStore.addAdjustment', context: context);
+  late final _$addAdjustmentAsyncAction = AsyncAction(
+    '_CashMovementStore.addAdjustment',
+    context: context,
+  );
 
   @override
-  Future<void> addAdjustment(
-      {required double signedAmount,
-      required String reason,
-      required String note,
-      required String staffName}) {
-    return _$addAdjustmentAsyncAction.run(() => super.addAdjustment(
+  Future<void> addAdjustment({
+    required double signedAmount,
+    required String reason,
+    required String note,
+    required String staffName,
+  }) {
+    return _$addAdjustmentAsyncAction.run(
+      () => super.addAdjustment(
         signedAmount: signedAmount,
         reason: reason,
         note: note,
-        staffName: staffName));
+        staffName: staffName,
+      ),
+    );
   }
 
   @override

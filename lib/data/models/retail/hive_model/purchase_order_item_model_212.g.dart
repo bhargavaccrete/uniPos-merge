@@ -9,7 +9,7 @@ part of 'purchase_order_item_model_212.dart';
 class PurchaseOrderItemModelAdapter
     extends TypeAdapter<PurchaseOrderItemModel> {
   @override
-  final int typeId = 162;
+  final typeId = 162;
 
   @override
   PurchaseOrderItemModel read(BinaryReader reader) {
@@ -24,9 +24,9 @@ class PurchaseOrderItemModelAdapter
       productId: fields[3] as String,
       productName: fields[4] as String?,
       variantInfo: fields[5] as String?,
-      orderedQty: fields[6] as double,
-      estimatedPrice: fields[7] as double?,
-      estimatedTotal: fields[8] as double?,
+      orderedQty: (fields[6] as num).toDouble(),
+      estimatedPrice: (fields[7] as num?)?.toDouble(),
+      estimatedTotal: (fields[8] as num?)?.toDouble(),
       createdAt: fields[9] as String,
     );
   }

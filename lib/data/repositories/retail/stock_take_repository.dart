@@ -1,4 +1,4 @@
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:billberrylite/core/constants/hive_box_names.dart';
 import '../../models/retail/hive_model/stock_take_item_model_181.dart';
 import '../../models/retail/hive_model/stock_take_model_180.dart';

@@ -1,4 +1,5 @@
 import '../di/service_locator.dart';
+import 'entitlements.dart';
 import 'feature_catalog.dart';
 
 /// The plan gate — the third access check, beside [RestaurantSession.canAccess]
@@ -51,8 +52,14 @@ class PlanGate {
   /// not this getter.
   static bool get showWatermark => !allows('removeWatermark');
 
-  /// Plan label for UI: 'Trial' | 'Premium' | 'Free'.
+  /// Plan label for UI: the server plan name when known (e.g. 'Gold'),
+  /// otherwise 'Trial' | 'Premium' | 'Free'.
   static String get planLabel {
+    final name = (Entitlements.instance.planName ??
+            licenseStore.licenseInfo?.planName ??
+            '')
+        .trim();
+    if (name.isNotEmpty) return name;
     if (licenseStore.licenseInfo?.isTrial ?? false) return 'Trial';
     return isPremium ? 'Premium' : 'Free';
   }

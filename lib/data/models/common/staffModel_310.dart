@@ -1,4 +1,4 @@
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:billberrylite/core/constants/hive_type_ids.dart';
 part 'staffModel_310.g.dart';
 
@@ -32,7 +32,6 @@ class StaffModel extends HiveObject{
 
   @HiveField(9)
   final bool isActive;
-
 
 
   StaffModel({
@@ -105,19 +104,6 @@ class StaffModel extends HiveObject{
       isActive: map['isActive'] ?? true,
     );
   }
-// factory StaffModel.fromMap(Map<String, dynamic>map){
-//   return StaffModel(
-//       id: map['id'],
-//       userName: map['userName'],
-//       firstName: map['firstName'],
-//       lastName: map['lastName'],
-//       isCashier: map['isCashier'],
-//       mobileNo: map['mobileNo'],
-//       emailId: map['emailId'],
-//       pinNo: map['pinNo']);
-// }
-
-
 
 
 }

@@ -1,7 +1,6 @@
 import 'dart:async';
 
 
-
 import 'package:mobx/mobx.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
@@ -33,7 +32,6 @@ abstract class _AppStore with Store {
   String? deviceCategory = '';
 
 
-
   // Cart
  //  @observable
  //   ObservableList<CartItem> cartItems = ObservableList<CartItem>();
@@ -47,7 +45,6 @@ abstract class _AppStore with Store {
  // @computed
  //  bool get isCartEmpty => cartItems.isEmpty;
 
- 
  
   @action
   void setDeviceCategory({required String getDeviceCategory}){
@@ -73,8 +70,6 @@ abstract class _AppStore with Store {
   }
 
 
-
-
 // -----Cart Functionality ----------
 //
 // @action
@@ -85,12 +80,6 @@ abstract class _AppStore with Store {
 //     //   if it exists, just increase its quantity
 //       await increse
 //     }
-// }
-
-// @action
-//   Future<void> increaseQuantity(CartItem item) async{
-//     item.quantity++;
-//     await HiveCart.updateQuantity(item);
 // }
 
 

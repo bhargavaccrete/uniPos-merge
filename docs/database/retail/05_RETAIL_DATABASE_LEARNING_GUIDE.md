@@ -35,7 +35,7 @@ Think of a shop's paper records: a product register, a bill book and a stock led
 
 Bill Berry Lite is an **offline-first** point of sale. A shop has to keep billing when the internet is down, so every product, sale and stock count lives on the device itself. In retail mode:
 
-- The structured data is stored with **Hive**: `hive ^2.2.3` and `hive_flutter ^1.1.0` (`pubspec.yaml:42-43`). There is **no SQL or SQLite layer** in the project.
+- The structured data is stored with **Hive**: `hive_ce ^2.24.0` and `hive_ce_flutter ^2.6.0` (maintained drop-in for Hive v2, since 2026-12-09). There is **no SQL or SQLite layer** in the project.
 - Small settings (store name, tax mode, printer settings) live in **SharedPreferences**, and secrets such as the backup password and license token live in **flutter_secure_storage**.
 - As far as the code shows, no sales, catalogue, customer or stock data is sent to a server **(inferred)**. The only network calls are licensing, OTP signup and push notifications.
 
@@ -120,7 +120,7 @@ A **model** is the Dart class that describes what a record looks like. Hive need
 
 1. **`@HiveType(typeId: …)`**: a unique number for the class. Hive writes it in front of every saved object so it knows which class to rebuild when reading.
 2. **`@HiveField(n)`**: a unique number for each field. Hive stores field **numbers**, not field names.
-3. **A generated adapter** (`*.g.dart`): code made by `build_runner` + `hive_generator` that converts the object to bytes and back.
+3. **A generated adapter** (`*.g.dart`): code made by `build_runner` + `hive_ce_generator` that converts the object to bytes and back.
 
 Here is the real top of the variant model:
 

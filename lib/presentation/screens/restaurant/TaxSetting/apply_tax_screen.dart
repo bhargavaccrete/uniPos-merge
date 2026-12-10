@@ -712,7 +712,4 @@ class _ApplyTaxScreenState extends State<ApplyTaxScreen> {
     );
   }
 
-  // double totalgst(double itemprice , double gstrate){
-  //   return itemprice * gstrate / 100 ;
-  // }
 }

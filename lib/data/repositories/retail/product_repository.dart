@@ -1,4 +1,5 @@
-import 'package:hive/hive.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:hive_ce/hive.dart';
 import '../../models/retail/hive_model/product_model_200.dart';
 import '../../models/retail/hive_model/variante_model_201.dart';
 
@@ -16,16 +17,16 @@ class ProductRepository {
 
   /// Get all products from Hive
   Future<List<ProductModel>> getAllProducts() async {
-    print('ProductRepository.getAllProducts: _productBox has ${_productBox.length} items');
-    print('ProductRepository.getAllProducts: _productBox.values = ${_productBox.values.map((p) => p.productName).toList()}');
+    debugPrint('ProductRepository.getAllProducts: _productBox has ${_productBox.length} items');
+    debugPrint('ProductRepository.getAllProducts: _productBox.values = ${_productBox.values.map((p) => p.productName).toList()}');
     return _productBox.values.toList();
   }
 
   /// Add a new product to Hive
   Future<void> addProduct(ProductModel product) async {
-    print('ProductRepository.addProduct: Saving product ${product.productName} with ID ${product.productId}');
+    debugPrint('ProductRepository.addProduct: Saving product ${product.productName} with ID ${product.productId}');
     await _productBox.put(product.productId, product);
-    print('ProductRepository.addProduct: _productBox now has ${_productBox.length} items');
+    debugPrint('ProductRepository.addProduct: _productBox now has ${_productBox.length} items');
   }
 
   /// Update an existing product in Hive

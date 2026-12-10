@@ -8,7 +8,7 @@ part of 'product_attribute_model_221.dart';
 
 class ProductAttributeModelAdapter extends TypeAdapter<ProductAttributeModel> {
   @override
-  final int typeId = 171;
+  final typeId = 171;
 
   @override
   ProductAttributeModel read(BinaryReader reader) {
@@ -21,9 +21,9 @@ class ProductAttributeModelAdapter extends TypeAdapter<ProductAttributeModel> {
       productId: fields[1] as String,
       attributeId: fields[2] as String,
       selectedValueIds: (fields[3] as List).cast<String>(),
-      usedForVariants: fields[4] as bool,
-      isVisible: fields[5] as bool,
-      position: fields[6] as int,
+      usedForVariants: fields[4] == null ? true : fields[4] as bool,
+      isVisible: fields[5] == null ? true : fields[5] as bool,
+      position: fields[6] == null ? 0 : (fields[6] as num).toInt(),
       createdAt: fields[7] as String,
       updatedAt: fields[8] as String?,
     );

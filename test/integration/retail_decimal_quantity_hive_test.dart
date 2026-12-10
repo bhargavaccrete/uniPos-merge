@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 
 import 'package:billberrylite/core/init/hive_init.dart';
 import 'package:billberrylite/data/models/retail/hive_model/variante_model_201.dart';

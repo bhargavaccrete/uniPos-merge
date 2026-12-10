@@ -1,4 +1,4 @@
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 import '../../../core/constants/hive_box_names.dart';
 import '../../models/common/taxmodel_314.dart';
 

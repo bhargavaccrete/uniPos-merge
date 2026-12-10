@@ -50,7 +50,6 @@ class AppSettings {
     "Allow Refunds": true, // Master switch — when off, the Refund option is hidden everywhere
 
 
-
     // Printing
     // "Label Printer": false, // ❌ NOT IMPLEMENTED - Commented out
     // "Section Wise Print": false, // ❌ NOT IMPLEMENTED - Commented out
@@ -242,9 +241,6 @@ class AppSettings {
   static bool get visualKeyboard => values["Visual Keyboard"] ?? false;
   static bool get shiftHandover => values["Shift Handover"] ?? true;
 
-  // static bool get  sepratedQuantity => values["Separate Quantity"] ?? false;
-  // static bool get autoPrintKotOnDelete => values["Auto Print KOT On Delete Item"] ?? false;
-  // static bool get  estimate=> values["Estimate"] ?? false;
   static bool get generateKOT => values["Generate KOT"] ?? false;
   static bool get autoServeDineInOnPayment =>
       values["Auto Serve Dine In On Payment"] ?? false;
@@ -261,25 +257,5 @@ class AppSettings {
   static bool get isTaxInclusive => values["Tax Is Inclusive"] ?? false;
   static bool get discountOnItems => values["Discount On Items"] ?? false;
 
-
-
-
- //  static bool get  labelPrinter => values["Label Printer"] ?? false;
- //  static bool get sectionWisePrint => values["Section Wise Print"] ?? false;
- //  static bool get  autoPrintEndDaySummary=> values["auto Print End Day Summary"] ?? false;
- //  static bool get printEndDayExtraDetails => values["Print End Day Extra Details"] ?? false;
- //  static bool get printQrCodeForEIncoice => values["Print Qr Code For E-Incoice"] ?? false;
- // static bool get showPaymentMethodQuickSettle => values["Show Payment Method (Quick Settle)"] ?? false;
- //  static bool get  printKotofNewLocalOther => values["Auto Print Kot of New Local Other"] ?? false;
-
-
-
-  // static bool get onlineOrderNotification =>
-  //     values["Online Order Notification"] ?? false;
-  // static bool get onlineOrderAutoPrint =>
-  //     values["Online Order Bill Auto Print"] ?? true;
-  // static bool get onlineOrderKotPrint =>
-  //     values["Online Order Auto Kot Print"] ?? true;
-  //
 
 }

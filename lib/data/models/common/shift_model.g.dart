@@ -8,7 +8,7 @@ part of 'shift_model.dart';
 
 class ShiftModelAdapter extends TypeAdapter<ShiftModel> {
   @override
-  final int typeId = 127;
+  final typeId = 127;
 
   @override
   ShiftModel read(BinaryReader reader) {
@@ -22,9 +22,9 @@ class ShiftModelAdapter extends TypeAdapter<ShiftModel> {
       staffName: fields[2] as String,
       startTime: fields[3] as DateTime,
       endTime: fields[4] as DateTime?,
-      status: fields[5] as String,
-      orderCount: fields[6] as int,
-      totalSales: fields[7] as double,
+      status: fields[5] == null ? 'open' : fields[5] as String,
+      orderCount: fields[6] == null ? 0 : (fields[6] as num).toInt(),
+      totalSales: fields[7] == null ? 0.0 : (fields[7] as num).toDouble(),
     );
   }
 

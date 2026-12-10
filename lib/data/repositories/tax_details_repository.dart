@@ -1,4 +1,4 @@
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:billberrylite/models/tax_details.dart';
 
 /// Repository for TaxDetails - handles only Hive CRUD operations

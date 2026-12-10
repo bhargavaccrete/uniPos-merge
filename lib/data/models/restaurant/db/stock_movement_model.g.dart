@@ -8,7 +8,7 @@ part of 'stock_movement_model.dart';
 
 class StockMovementModelAdapter extends TypeAdapter<StockMovementModel> {
   @override
-  final int typeId = 126;
+  final typeId = 126;
 
   @override
   StockMovementModel read(BinaryReader reader) {
@@ -23,14 +23,14 @@ class StockMovementModelAdapter extends TypeAdapter<StockMovementModel> {
       variantId: fields[3] as String?,
       itemName: fields[4] as String,
       type: fields[5] as String,
-      quantity: fields[6] as double,
-      balanceAfter: fields[7] as double,
+      quantity: (fields[6] as num).toDouble(),
+      balanceAfter: (fields[7] as num).toDouble(),
       reason: fields[8] as String,
       note: fields[9] as String?,
       unit: fields[10] as String,
       staffName: fields[11] as String,
       sessionId: fields[12] as String?,
-      unitCost: fields[13] as double?,
+      unitCost: (fields[13] as num?)?.toDouble(),
     );
   }
 

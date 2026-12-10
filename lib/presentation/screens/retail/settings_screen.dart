@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart' show kIsWeb, kReleaseMode;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:billberrylite/core/config/tax_feature.dart';
@@ -10,6 +10,7 @@ import 'package:billberrylite/presentation/screens/common/auth/change_admin_pin_
 import 'package:billberrylite/presentation/screens/common/backup/backup_restore_dialog.dart';
 import 'package:billberrylite/presentation/screens/common/backup/backup_screen.dart';
 import 'package:billberrylite/presentation/screens/common/plan/usage_limit_screen.dart';
+import 'package:billberrylite/presentation/screens/common/plan/plan_details_screen.dart';
 import 'package:billberrylite/presentation/screens/restaurant/Settings/licensing_screen.dart';
 import 'package:billberrylite/presentation/screens/retail/attributes_screen.dart';
 import 'package:billberrylite/presentation/screens/retail/eod_screen.dart';
@@ -18,7 +19,7 @@ import 'package:billberrylite/presentation/screens/retail/payment_methods_screen
 import 'package:billberrylite/presentation/screens/retail/settings/invoice_numbering_screen.dart';
 import 'package:billberrylite/presentation/screens/retail/settings/printer_connection_screen.dart';
 import 'package:billberrylite/presentation/screens/retail/settings/printer_settings_screen.dart';
-import 'package:billberrylite/presentation/screens/retail/settings/retail_test_data_screen.dart';
+// [DEV-ONLY] import 'package:billberrylite/presentation/screens/retail/settings/retail_test_data_screen.dart';
 import 'package:billberrylite/presentation/screens/retail/store_info_settings_screen.dart';
 import 'package:billberrylite/presentation/screens/retail/tax_settings_screen.dart';
 import 'package:billberrylite/presentation/widget/componets/common/money_scope.dart';
@@ -119,6 +120,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       icon: Icons.verified_rounded,
                       color: AppColors.primary,
                       onTap: () => _open(const LicensingScreen()),
+                    ),
+                    SettingsNavTile(
+                      title: 'Plan & Limits',
+                      subtitle: 'Your plan, its limits and features — sync updates',
+                      icon: Icons.workspace_premium_rounded,
+                      color: Colors.indigo,
+                      onTap: () => _open(const PlanDetailsScreen()),
                     ),
                     SettingsNavTile(
                       title: 'Usage & Limits',
@@ -328,21 +336,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 children: [DeviceIdTile()],
               ),
 
-              // Debug builds only — never compiled into a release menu.
-              if (!kReleaseMode && _can('settings'))
-                SettingsSection(
-                  title: 'Developer',
-                  icon: Icons.science_outlined,
-                  children: [
-                    SettingsNavTile(
-                      title: 'Retail Test Data',
-                      subtitle: 'Create a test dataset (debug builds only)',
-                      icon: Icons.science_outlined,
-                      color: AppColors.warning,
-                      onTap: () => _open(const RetailTestDataScreen()),
-                    ),
-                  ],
-                ),
+              // [DEV-ONLY] Testing/developer tool — disabled for production. Uncomment to re-enable in debug builds.
+              // [DEV-ONLY] // Debug builds only — never compiled into a release menu.
+              // [DEV-ONLY] if (!kReleaseMode && _can('settings'))
+                // [DEV-ONLY] SettingsSection(
+                  // [DEV-ONLY] title: 'Developer',
+                  // [DEV-ONLY] icon: Icons.science_outlined,
+                  // [DEV-ONLY] children: [
+                    // [DEV-ONLY] SettingsNavTile(
+                      // [DEV-ONLY] title: 'Retail Test Data',
+                      // [DEV-ONLY] subtitle: 'Create a test dataset (debug builds only)',
+                      // [DEV-ONLY] icon: Icons.science_outlined,
+                      // [DEV-ONLY] color: AppColors.warning,
+                      // [DEV-ONLY] onTap: () => _open(const RetailTestDataScreen()),
+                    // [DEV-ONLY] ),
+                  // [DEV-ONLY] ],
+                // [DEV-ONLY] ),
             ],
           ),
         ),

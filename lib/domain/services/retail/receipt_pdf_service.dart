@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -235,7 +236,7 @@ class ReceiptPdfService {
       try {
         fonts.add(pw.Font.ttf(await rootBundle.load(path)));
       } catch (e, s) {
-        print('Error loading fallback font $path: $e\n$s');
+        debugPrint('Error loading fallback font $path: $e\n$s');
       }
     }
     _cachedFallbackFonts = fonts;
@@ -279,7 +280,7 @@ class ReceiptPdfService {
         _cachedBoldFont = boldTtf;
       }
     } catch (e, s) {
-      print('Error loading fonts: $e\n$s');
+      debugPrint('Error loading fonts: $e\n$s');
       ttf = pw.Font.helvetica();
       boldTtf = pw.Font.helveticaBold();
     }
@@ -313,7 +314,7 @@ class ReceiptPdfService {
       final boldFontData = await rootBundle.load("assets/fonts/Poppins-Bold.ttf");
       boldTtf = pw.Font.ttf(boldFontData);
     } catch (e) {
-      print('Error loading fonts: $e');
+      debugPrint('Error loading fonts: $e');
       ttf = pw.Font.helvetica();
       boldTtf = pw.Font.helveticaBold();
     }

@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart' show kIsWeb, kReleaseMode;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:billberrylite/core/config/tax_feature.dart';
 import 'package:billberrylite/core/plan/entitlement_keys.dart';
@@ -103,6 +103,13 @@ class _SettingsscreenState extends State<Settingsscreen> {
                         icon: Icons.verified_rounded,
                         color: AppColors.primary,
                         onTap: () => _push(RouteNames.restaurantLicensing),
+                      ),
+                      SettingsNavTile(
+                        title: 'Plan & Limits',
+                        subtitle: 'Your plan, its limits and features — sync updates',
+                        icon: Icons.workspace_premium_rounded,
+                        color: Colors.indigo,
+                        onTap: () => _push(RouteNames.restaurantPlanDetails),
                       ),
                       SettingsNavTile(
                         title: 'Usage & Limits',
@@ -310,29 +317,30 @@ class _SettingsscreenState extends State<Settingsscreen> {
                   children: [DeviceIdTile()],
                 ),
 
-                // Developer tools never ship in a release build.
-                if (!kReleaseMode && _can('settings'))
-                  SettingsSection(
-                    title: 'Developer',
-                    icon: Icons.code_rounded,
-                    children: [
-                      SettingsNavTile(
-                        title: 'Performance Test Data Generator',
-                        subtitle: 'Generate sample data for load testing',
-                        icon: Icons.science_rounded,
-                        color: Colors.purple,
-                        onTap: () =>
-                            _push(RouteNames.restaurantDataGenratorScreen),
-                      ),
-                      SettingsNavTile(
-                        title: 'Animated Splash Preview',
-                        subtitle: 'Preview the animated logo splash screen',
-                        icon: Icons.animation_rounded,
-                        color: Colors.deepPurple,
-                        onTap: () => _push(RouteNames.restaurantSplashPreview),
-                      ),
-                    ],
-                  ),
+                // [DEV-ONLY] Testing/developer tool — disabled for production. Uncomment to re-enable in debug builds.
+                // [DEV-ONLY] // Developer tools never ship in a release build.
+                // [DEV-ONLY] if (!kReleaseMode && _can('settings'))
+                  // [DEV-ONLY] SettingsSection(
+                    // [DEV-ONLY] title: 'Developer',
+                    // [DEV-ONLY] icon: Icons.code_rounded,
+                    // [DEV-ONLY] children: [
+                      // [DEV-ONLY] SettingsNavTile(
+                        // [DEV-ONLY] title: 'Performance Test Data Generator',
+                        // [DEV-ONLY] subtitle: 'Generate sample data for load testing',
+                        // [DEV-ONLY] icon: Icons.science_rounded,
+                        // [DEV-ONLY] color: Colors.purple,
+                        // [DEV-ONLY] onTap: () =>
+                            // [DEV-ONLY] _push(RouteNames.restaurantDataGenratorScreen),
+                      // [DEV-ONLY] ),
+                      // [DEV-ONLY] SettingsNavTile(
+                        // [DEV-ONLY] title: 'Animated Splash Preview',
+                        // [DEV-ONLY] subtitle: 'Preview the animated logo splash screen',
+                        // [DEV-ONLY] icon: Icons.animation_rounded,
+                        // [DEV-ONLY] color: Colors.deepPurple,
+                        // [DEV-ONLY] onTap: () => _push(RouteNames.restaurantSplashPreview),
+                      // [DEV-ONLY] ),
+                    // [DEV-ONLY] ],
+                  // [DEV-ONLY] ),
               ],
             ),
           ),

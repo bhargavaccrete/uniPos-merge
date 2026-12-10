@@ -1,5 +1,5 @@
 import 'package:billberrylite/util/restaurant/restaurant_session.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 
 import '../../../core/constants/hive_box_names.dart';
 import '../../../core/di/service_locator.dart';

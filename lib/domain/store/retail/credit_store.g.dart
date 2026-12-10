@@ -13,19 +13,21 @@ mixin _$CreditStore on _CreditStore, Store {
 
   @override
   int get totalDueInvoices => (_$totalDueInvoicesComputed ??= Computed<int>(
-          () => super.totalDueInvoices,
-          name: '_CreditStore.totalDueInvoices'))
-      .value;
+    () => super.totalDueInvoices,
+    name: '_CreditStore.totalDueInvoices',
+  )).value;
   Computed<double>? _$todayCollectionComputed;
 
   @override
   double get todayCollection => (_$todayCollectionComputed ??= Computed<double>(
-          () => super.todayCollection,
-          name: '_CreditStore.todayCollection'))
-      .value;
+    () => super.todayCollection,
+    name: '_CreditStore.todayCollection',
+  )).value;
 
-  late final _$paymentsAtom =
-      Atom(name: '_CreditStore.payments', context: context);
+  late final _$paymentsAtom = Atom(
+    name: '_CreditStore.payments',
+    context: context,
+  );
 
   @override
   ObservableList<CreditPaymentModel> get payments {
@@ -40,8 +42,10 @@ mixin _$CreditStore on _CreditStore, Store {
     });
   }
 
-  late final _$salesWithDueAtom =
-      Atom(name: '_CreditStore.salesWithDue', context: context);
+  late final _$salesWithDueAtom = Atom(
+    name: '_CreditStore.salesWithDue',
+    context: context,
+  );
 
   @override
   ObservableList<SaleModel> get salesWithDue {
@@ -56,8 +60,10 @@ mixin _$CreditStore on _CreditStore, Store {
     });
   }
 
-  late final _$totalOutstandingAtom =
-      Atom(name: '_CreditStore.totalOutstanding', context: context);
+  late final _$totalOutstandingAtom = Atom(
+    name: '_CreditStore.totalOutstanding',
+    context: context,
+  );
 
   @override
   double get totalOutstanding {
@@ -72,8 +78,10 @@ mixin _$CreditStore on _CreditStore, Store {
     });
   }
 
-  late final _$customersWithDueAtom =
-      Atom(name: '_CreditStore.customersWithDue', context: context);
+  late final _$customersWithDueAtom = Atom(
+    name: '_CreditStore.customersWithDue',
+    context: context,
+  );
 
   @override
   int get customersWithDue {
@@ -88,8 +96,10 @@ mixin _$CreditStore on _CreditStore, Store {
     });
   }
 
-  late final _$isLoadingAtom =
-      Atom(name: '_CreditStore.isLoading', context: context);
+  late final _$isLoadingAtom = Atom(
+    name: '_CreditStore.isLoading',
+    context: context,
+  );
 
   @override
   bool get isLoading {
@@ -104,52 +114,72 @@ mixin _$CreditStore on _CreditStore, Store {
     });
   }
 
-  late final _$loadDataAsyncAction =
-      AsyncAction('_CreditStore.loadData', context: context);
+  late final _$loadDataAsyncAction = AsyncAction(
+    '_CreditStore.loadData',
+    context: context,
+  );
 
   @override
   Future<void> loadData() {
     return _$loadDataAsyncAction.run(() => super.loadData());
   }
 
-  late final _$receivePaymentAsyncAction =
-      AsyncAction('_CreditStore.receivePayment', context: context);
+  late final _$receivePaymentAsyncAction = AsyncAction(
+    '_CreditStore.receivePayment',
+    context: context,
+  );
 
   @override
-  Future<CreditPaymentResult> receivePayment(
-      {required String customerId,
-      required double amount,
-      required String paymentMode,
-      String? referenceId,
-      String? note}) {
-    return _$receivePaymentAsyncAction.run(() => super.receivePayment(
+  Future<CreditPaymentResult> receivePayment({
+    required String customerId,
+    required double amount,
+    required String paymentMode,
+    String? referenceId,
+    String? note,
+  }) {
+    return _$receivePaymentAsyncAction.run(
+      () => super.receivePayment(
         customerId: customerId,
         amount: amount,
         paymentMode: paymentMode,
         referenceId: referenceId,
-        note: note));
+        note: note,
+      ),
+    );
   }
 
-  late final _$writeOffDebtAsyncAction =
-      AsyncAction('_CreditStore.writeOffDebt', context: context);
+  late final _$writeOffDebtAsyncAction = AsyncAction(
+    '_CreditStore.writeOffDebt',
+    context: context,
+  );
 
   @override
-  Future<CreditPaymentResult> writeOffDebt(
-      {required String customerId,
-      required String saleId,
-      double? amount,
-      String? note}) {
-    return _$writeOffDebtAsyncAction.run(() => super.writeOffDebt(
-        customerId: customerId, saleId: saleId, amount: amount, note: note));
+  Future<CreditPaymentResult> writeOffDebt({
+    required String customerId,
+    required String saleId,
+    double? amount,
+    String? note,
+  }) {
+    return _$writeOffDebtAsyncAction.run(
+      () => super.writeOffDebt(
+        customerId: customerId,
+        saleId: saleId,
+        amount: amount,
+        note: note,
+      ),
+    );
   }
 
-  late final _$getCustomerLedgerAsyncAction =
-      AsyncAction('_CreditStore.getCustomerLedger', context: context);
+  late final _$getCustomerLedgerAsyncAction = AsyncAction(
+    '_CreditStore.getCustomerLedger',
+    context: context,
+  );
 
   @override
   Future<List<LedgerEntry>> getCustomerLedger(String customerId) {
-    return _$getCustomerLedgerAsyncAction
-        .run(() => super.getCustomerLedger(customerId));
+    return _$getCustomerLedgerAsyncAction.run(
+      () => super.getCustomerLedger(customerId),
+    );
   }
 
   @override

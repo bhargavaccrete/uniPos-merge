@@ -1285,13 +1285,11 @@ class _CustomerdetailsState extends State<Customerdetails> {
       } else {
         discountApply = true;
       }
-      // calculations.discountAmount = 0;
     });
   }
 
   Future<void> proceed(CartCalculationService calculations, {int pointsUsed = 0}) async {
     if (widget.existingModel == null || widget.tableid == null) {
-      // _showSnackBar('Error: No active order or table found.', isError: true);
       NotificationService.instance.showError(
         'Error: No active order or table found.',
       );
@@ -1770,7 +1768,6 @@ class _CustomerdetailsState extends State<Customerdetails> {
           orderTime: newOrder.timeStamp,
         );
       }
-      // _showSnackBar('New order placed successfully!');
       NotificationService.instance.showSuccess(
         'New Order Placed Successfully',
       );
@@ -1780,7 +1777,6 @@ class _CustomerdetailsState extends State<Customerdetails> {
       // Show success dialog with print option
       await _showOrderSuccessDialog(newOrder, calculations);
     } catch (e) {
-      // _showSnackBar('Failed to create new order: $e', isError: true);
       NotificationService.instance.showError(
         'Failed to create new order: $e',
       );

@@ -8,7 +8,7 @@ part of 'cart_model_202.dart';
 
 class CartItemModelAdapter extends TypeAdapter<CartItemModel> {
   @override
-  final int typeId = 152;
+  final typeId = 152;
 
   @override
   CartItemModel read(BinaryReader reader) {
@@ -22,26 +22,26 @@ class CartItemModelAdapter extends TypeAdapter<CartItemModel> {
       productId: fields[2] as String,
       productName: fields[3] as String,
       attributes: (fields[21] as Map?)?.cast<String, String>(),
-      price: fields[7] as double,
-      qty: fields[8] as double,
-      total: fields[9] as double,
+      price: (fields[7] as num).toDouble(),
+      qty: (fields[8] as num).toDouble(),
+      total: (fields[9] as num).toDouble(),
       barcode: fields[10] as String?,
       addedAt: fields[11] as String,
-      gstRate: fields[12] as double?,
-      taxableAmount: fields[13] as double?,
-      gstAmount: fields[14] as double?,
-      cgstAmount: fields[15] as double?,
-      sgstAmount: fields[16] as double?,
+      gstRate: (fields[12] as num?)?.toDouble(),
+      taxableAmount: (fields[13] as num?)?.toDouble(),
+      gstAmount: (fields[14] as num?)?.toDouble(),
+      cgstAmount: (fields[15] as num?)?.toDouble(),
+      sgstAmount: (fields[16] as num?)?.toDouble(),
       hsnCode: fields[17] as String?,
-      discountAmount: fields[18] as double?,
+      discountAmount: (fields[18] as num?)?.toDouble(),
       categoryName: fields[19] as String?,
-      tabIndex: fields[20] as int?,
-      originalPrice: fields[22] as double?,
+      tabIndex: (fields[20] as num?)?.toInt(),
+      originalPrice: (fields[22] as num?)?.toDouble(),
       overrideReason: fields[23] as String?,
       overrideNote: fields[24] as String?,
       lineDiscountType: fields[25] as String?,
-      lineDiscountValue: fields[26] as double?,
-      lineDiscountAmount: fields[27] as double?,
+      lineDiscountValue: (fields[26] as num?)?.toDouble(),
+      lineDiscountAmount: (fields[27] as num?)?.toDouble(),
       lineDiscountReason: fields[28] as String?,
       lineDiscountNote: fields[29] as String?,
     );

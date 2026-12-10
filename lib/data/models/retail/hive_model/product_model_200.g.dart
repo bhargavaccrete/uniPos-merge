@@ -8,7 +8,7 @@ part of 'product_model_200.dart';
 
 class ProductModelAdapter extends TypeAdapter<ProductModel> {
   @override
-  final int typeId = 150;
+  final typeId = 150;
 
   @override
   ProductModel read(BinaryReader reader) {
@@ -27,12 +27,12 @@ class ProductModelAdapter extends TypeAdapter<ProductModel> {
       hasVariants: fields[7] as bool,
       createdAt: fields[8] as String,
       updateAt: fields[9] as String,
-      gstRate: fields[10] as double?,
+      gstRate: (fields[10] as num?)?.toDouble(),
       hsnCode: fields[11] as String?,
-      productType: fields[12] as String,
-      defaultPrice: fields[13] as double?,
-      defaultMrp: fields[14] as double?,
-      defaultCostPrice: fields[15] as double?,
+      productType: fields[12] == null ? 'simple' : fields[12] as String,
+      defaultPrice: (fields[13] as num?)?.toDouble(),
+      defaultMrp: (fields[14] as num?)?.toDouble(),
+      defaultCostPrice: (fields[15] as num?)?.toDouble(),
       taxId: fields[16] as String?,
       imageBytes: fields[17] as Uint8List?,
       stockMode: fields[18] as String?,

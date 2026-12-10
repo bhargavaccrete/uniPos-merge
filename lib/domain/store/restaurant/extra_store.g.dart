@@ -12,17 +12,18 @@ mixin _$ExtraStore on _ExtraStore, Store {
   Computed<List<Extramodel>>? _$filteredExtrasComputed;
 
   @override
-  List<Extramodel> get filteredExtras => (_$filteredExtrasComputed ??=
-          Computed<List<Extramodel>>(() => super.filteredExtras,
-              name: '_ExtraStore.filteredExtras'))
-      .value;
+  List<Extramodel> get filteredExtras =>
+      (_$filteredExtrasComputed ??= Computed<List<Extramodel>>(
+        () => super.filteredExtras,
+        name: '_ExtraStore.filteredExtras',
+      )).value;
   Computed<int>? _$totalExtrasComputed;
 
   @override
-  int get totalExtras =>
-      (_$totalExtrasComputed ??= Computed<int>(() => super.totalExtras,
-              name: '_ExtraStore.totalExtras'))
-          .value;
+  int get totalExtras => (_$totalExtrasComputed ??= Computed<int>(
+    () => super.totalExtras,
+    name: '_ExtraStore.totalExtras',
+  )).value;
 
   late final _$extrasAtom = Atom(name: '_ExtraStore.extras', context: context);
 
@@ -39,8 +40,10 @@ mixin _$ExtraStore on _ExtraStore, Store {
     });
   }
 
-  late final _$isLoadingAtom =
-      Atom(name: '_ExtraStore.isLoading', context: context);
+  late final _$isLoadingAtom = Atom(
+    name: '_ExtraStore.isLoading',
+    context: context,
+  );
 
   @override
   bool get isLoading {
@@ -55,8 +58,10 @@ mixin _$ExtraStore on _ExtraStore, Store {
     });
   }
 
-  late final _$errorMessageAtom =
-      Atom(name: '_ExtraStore.errorMessage', context: context);
+  late final _$errorMessageAtom = Atom(
+    name: '_ExtraStore.errorMessage',
+    context: context,
+  );
 
   @override
   String? get errorMessage {
@@ -71,8 +76,10 @@ mixin _$ExtraStore on _ExtraStore, Store {
     });
   }
 
-  late final _$searchQueryAtom =
-      Atom(name: '_ExtraStore.searchQuery', context: context);
+  late final _$searchQueryAtom = Atom(
+    name: '_ExtraStore.searchQuery',
+    context: context,
+  );
 
   @override
   String get searchQuery {
@@ -87,89 +94,116 @@ mixin _$ExtraStore on _ExtraStore, Store {
     });
   }
 
-  late final _$loadExtrasAsyncAction =
-      AsyncAction('_ExtraStore.loadExtras', context: context);
+  late final _$loadExtrasAsyncAction = AsyncAction(
+    '_ExtraStore.loadExtras',
+    context: context,
+  );
 
   @override
   Future<void> loadExtras() {
     return _$loadExtrasAsyncAction.run(() => super.loadExtras());
   }
 
-  late final _$refreshAsyncAction =
-      AsyncAction('_ExtraStore.refresh', context: context);
+  late final _$refreshAsyncAction = AsyncAction(
+    '_ExtraStore.refresh',
+    context: context,
+  );
 
   @override
   Future<void> refresh() {
     return _$refreshAsyncAction.run(() => super.refresh());
   }
 
-  late final _$addExtraAsyncAction =
-      AsyncAction('_ExtraStore.addExtra', context: context);
+  late final _$addExtraAsyncAction = AsyncAction(
+    '_ExtraStore.addExtra',
+    context: context,
+  );
 
   @override
   Future<bool> addExtra(Extramodel extra) {
     return _$addExtraAsyncAction.run(() => super.addExtra(extra));
   }
 
-  late final _$getExtraByIdAsyncAction =
-      AsyncAction('_ExtraStore.getExtraById', context: context);
+  late final _$getExtraByIdAsyncAction = AsyncAction(
+    '_ExtraStore.getExtraById',
+    context: context,
+  );
 
   @override
   Future<Extramodel?> getExtraById(String id) {
     return _$getExtraByIdAsyncAction.run(() => super.getExtraById(id));
   }
 
-  late final _$updateExtraAsyncAction =
-      AsyncAction('_ExtraStore.updateExtra', context: context);
+  late final _$updateExtraAsyncAction = AsyncAction(
+    '_ExtraStore.updateExtra',
+    context: context,
+  );
 
   @override
   Future<bool> updateExtra(Extramodel updatedExtra) {
     return _$updateExtraAsyncAction.run(() => super.updateExtra(updatedExtra));
   }
 
-  late final _$deleteExtraAsyncAction =
-      AsyncAction('_ExtraStore.deleteExtra', context: context);
+  late final _$deleteExtraAsyncAction = AsyncAction(
+    '_ExtraStore.deleteExtra',
+    context: context,
+  );
 
   @override
   Future<bool> deleteExtra(String id) {
     return _$deleteExtraAsyncAction.run(() => super.deleteExtra(id));
   }
 
-  late final _$addToppingAsyncAction =
-      AsyncAction('_ExtraStore.addTopping', context: context);
+  late final _$addToppingAsyncAction = AsyncAction(
+    '_ExtraStore.addTopping',
+    context: context,
+  );
 
   @override
   Future<bool> addTopping(String extraId, Topping topping) {
-    return _$addToppingAsyncAction
-        .run(() => super.addTopping(extraId, topping));
+    return _$addToppingAsyncAction.run(
+      () => super.addTopping(extraId, topping),
+    );
   }
 
-  late final _$removeToppingAsyncAction =
-      AsyncAction('_ExtraStore.removeTopping', context: context);
+  late final _$removeToppingAsyncAction = AsyncAction(
+    '_ExtraStore.removeTopping',
+    context: context,
+  );
 
   @override
   Future<bool> removeTopping(String extraId, int toppingIndex) {
-    return _$removeToppingAsyncAction
-        .run(() => super.removeTopping(extraId, toppingIndex));
+    return _$removeToppingAsyncAction.run(
+      () => super.removeTopping(extraId, toppingIndex),
+    );
   }
 
-  late final _$updateToppingAsyncAction =
-      AsyncAction('_ExtraStore.updateTopping', context: context);
+  late final _$updateToppingAsyncAction = AsyncAction(
+    '_ExtraStore.updateTopping',
+    context: context,
+  );
 
   @override
   Future<bool> updateTopping(
-      String extraId, int toppingIndex, Topping updatedTopping) {
-    return _$updateToppingAsyncAction
-        .run(() => super.updateTopping(extraId, toppingIndex, updatedTopping));
+    String extraId,
+    int toppingIndex,
+    Topping updatedTopping,
+  ) {
+    return _$updateToppingAsyncAction.run(
+      () => super.updateTopping(extraId, toppingIndex, updatedTopping),
+    );
   }
 
-  late final _$_ExtraStoreActionController =
-      ActionController(name: '_ExtraStore', context: context);
+  late final _$_ExtraStoreActionController = ActionController(
+    name: '_ExtraStore',
+    context: context,
+  );
 
   @override
   void setSearchQuery(String query) {
     final _$actionInfo = _$_ExtraStoreActionController.startAction(
-        name: '_ExtraStore.setSearchQuery');
+      name: '_ExtraStore.setSearchQuery',
+    );
     try {
       return super.setSearchQuery(query);
     } finally {
@@ -180,7 +214,8 @@ mixin _$ExtraStore on _ExtraStore, Store {
   @override
   void clearError() {
     final _$actionInfo = _$_ExtraStoreActionController.startAction(
-        name: '_ExtraStore.clearError');
+      name: '_ExtraStore.clearError',
+    );
     try {
       return super.clearError();
     } finally {

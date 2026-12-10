@@ -1,4 +1,4 @@
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:billberrylite/core/constants/hive_box_names.dart';
 import '../../models/retail/hive_model/supplier_ledger_entry_model_179.dart';
 

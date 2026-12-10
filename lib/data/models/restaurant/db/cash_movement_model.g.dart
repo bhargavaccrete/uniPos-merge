@@ -8,7 +8,7 @@ part of 'cash_movement_model.dart';
 
 class CashMovementModelAdapter extends TypeAdapter<CashMovementModel> {
   @override
-  final int typeId = 128;
+  final typeId = 128;
 
   @override
   CashMovementModel read(BinaryReader reader) {
@@ -20,7 +20,7 @@ class CashMovementModelAdapter extends TypeAdapter<CashMovementModel> {
       id: fields[0] as String,
       timestamp: fields[1] as DateTime,
       type: fields[2] as String,
-      amount: fields[3] as double,
+      amount: (fields[3] as num).toDouble(),
       reason: fields[4] as String,
       note: fields[5] as String?,
       staffName: fields[6] as String,

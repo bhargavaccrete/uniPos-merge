@@ -108,7 +108,6 @@ class _VariantSelectionScreenState extends State<VariantSelectionScreen> {
   void initState() {
     super.initState();
     _loadVariants();
-    // _initializeSelections();
   }
 
   // void _loadVariants() {
@@ -821,8 +820,6 @@ class _VariantSelectionScreenState extends State<VariantSelectionScreen> {
                 NotificationService.instance.showSuccess('Variant added successfully');
               });
             }    });
-
-    // variantNameController.dispose();
 
 
   }

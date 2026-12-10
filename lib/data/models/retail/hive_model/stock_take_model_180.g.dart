@@ -8,7 +8,7 @@ part of 'stock_take_model_180.dart';
 
 class StockTakeModelAdapter extends TypeAdapter<StockTakeModel> {
   @override
-  final int typeId = 180;
+  final typeId = 180;
 
   @override
   StockTakeModel read(BinaryReader reader) {
@@ -27,8 +27,8 @@ class StockTakeModelAdapter extends TypeAdapter<StockTakeModel> {
       createdAt: fields[7] as String,
       updatedAt: fields[8] as String,
       completedAt: fields[9] as String?,
-      committedLineCount: fields[10] as int?,
-      committedNetQty: fields[11] as double?,
+      committedLineCount: (fields[10] as num?)?.toInt(),
+      committedNetQty: (fields[11] as num?)?.toDouble(),
     );
   }
 

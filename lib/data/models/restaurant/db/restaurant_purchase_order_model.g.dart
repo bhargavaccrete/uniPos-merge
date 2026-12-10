@@ -9,7 +9,7 @@ part of 'restaurant_purchase_order_model.dart';
 class RestaurantPurchaseOrderModelAdapter
     extends TypeAdapter<RestaurantPurchaseOrderModel> {
   @override
-  final int typeId = 139;
+  final typeId = 139;
 
   @override
   RestaurantPurchaseOrderModel read(BinaryReader reader) {
@@ -23,8 +23,8 @@ class RestaurantPurchaseOrderModelAdapter
       supplierId: fields[2] as String,
       supplierName: fields[3] as String?,
       expectedDeliveryDate: fields[4] as String,
-      totalItems: fields[5] as double,
-      estimatedTotal: fields[6] as double,
+      totalItems: fields[5] == null ? 0 : (fields[5] as num).toDouble(),
+      estimatedTotal: fields[6] == null ? 0 : (fields[6] as num).toDouble(),
       status: fields[7] as String,
       notes: fields[8] as String?,
       createdAt: fields[9] as String,

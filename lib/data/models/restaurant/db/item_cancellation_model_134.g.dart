@@ -8,7 +8,7 @@ part of 'item_cancellation_model_134.dart';
 
 class ItemCancellationModelAdapter extends TypeAdapter<ItemCancellationModel> {
   @override
-  final int typeId = 134;
+  final typeId = 134;
 
   @override
   ItemCancellationModel read(BinaryReader reader) {
@@ -20,12 +20,12 @@ class ItemCancellationModelAdapter extends TypeAdapter<ItemCancellationModel> {
       id: fields[0] as String,
       itemName: fields[1] as String,
       variantName: fields[2] as String?,
-      quantity: fields[3] as int,
-      amount: fields[4] as double,
+      quantity: (fields[3] as num).toInt(),
+      amount: (fields[4] as num).toDouble(),
       reason: fields[5] as String,
       orderId: fields[6] as String,
-      billNumber: fields[7] as int?,
-      kotNumber: fields[8] as int?,
+      billNumber: (fields[7] as num?)?.toInt(),
+      kotNumber: (fields[8] as num?)?.toInt(),
       staffName: fields[9] as String?,
       timestamp: fields[10] as DateTime,
       sessionId: fields[11] as String?,

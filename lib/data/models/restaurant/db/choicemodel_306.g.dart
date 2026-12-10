@@ -8,7 +8,7 @@ part of 'choicemodel_306.dart';
 
 class ChoicesModelAdapter extends TypeAdapter<ChoicesModel> {
   @override
-  final int typeId = 106;
+  final typeId = 106;
 
   @override
   ChoicesModel read(BinaryReader reader) {
@@ -19,11 +19,13 @@ class ChoicesModelAdapter extends TypeAdapter<ChoicesModel> {
     return ChoicesModel(
       id: fields[0] as String,
       name: fields[1] as String,
-      choiceOption: (fields[2] as List).cast<ChoiceOption>(),
+      choiceOption: fields[2] == null
+          ? const []
+          : (fields[2] as List).cast<ChoiceOption>(),
       createdTime: fields[3] as DateTime?,
       lastEditedTime: fields[4] as DateTime?,
       editedBy: fields[5] as String?,
-      editCount: fields[6] as int,
+      editCount: fields[6] == null ? 0 : (fields[6] as num).toInt(),
       allowMultipleSelection: fields[7] as bool?,
     );
   }

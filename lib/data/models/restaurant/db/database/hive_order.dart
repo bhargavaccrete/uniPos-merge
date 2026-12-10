@@ -1,5 +1,5 @@
 
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:billberrylite/server/websocket.dart' as ws;
 
 import '../ordermodel_309.dart';
@@ -10,7 +10,6 @@ class HiveOrders {
   static const String _boxName = 'orderBox';
   static const String _counterBoxName = 'appCounters';
 
-  // static const String _boxName = 'orderBox';
 
   // Keep a static reference to the box instance
   static Box<OrderModel>? _box;

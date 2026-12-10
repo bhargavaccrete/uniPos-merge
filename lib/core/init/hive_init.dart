@@ -1,6 +1,6 @@
 
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:hive_flutter/hive_flutter.dart';
+import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 import 'package:billberrylite/core/init/app_instance_lock.dart';
@@ -515,7 +515,6 @@ class HiveInit {
       for (final boxName in oldBoxNames) {
         if (Hive.isBoxOpen(boxName)) {
           await Hive.box(boxName).clear();
-          // await Hive.box(boxName).close();
         }
         await Hive.deleteBoxFromDisk(boxName);
       }

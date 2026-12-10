@@ -8,7 +8,7 @@ part of 'purchase_order_model_211.dart';
 
 class PurchaseOrderModelAdapter extends TypeAdapter<PurchaseOrderModel> {
   @override
-  final int typeId = 161;
+  final typeId = 161;
 
   @override
   PurchaseOrderModel read(BinaryReader reader) {
@@ -22,8 +22,8 @@ class PurchaseOrderModelAdapter extends TypeAdapter<PurchaseOrderModel> {
       supplierId: fields[2] as String,
       supplierName: fields[3] as String?,
       expectedDeliveryDate: fields[4] as String,
-      totalItems: fields[5] as double,
-      estimatedTotal: fields[6] as double,
+      totalItems: (fields[5] as num).toDouble(),
+      estimatedTotal: fields[6] == null ? 0 : (fields[6] as num).toDouble(),
       status: fields[7] as String,
       notes: fields[8] as String?,
       createdAt: fields[9] as String,

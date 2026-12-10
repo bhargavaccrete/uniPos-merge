@@ -12,20 +12,23 @@ mixin _$PaymentMethodStore on _PaymentMethodStore, Store {
   Computed<List<PaymentMethod>>? _$enabledMethodsComputed;
 
   @override
-  List<PaymentMethod> get enabledMethods => (_$enabledMethodsComputed ??=
-          Computed<List<PaymentMethod>>(() => super.enabledMethods,
-              name: '_PaymentMethodStore.enabledMethods'))
-      .value;
+  List<PaymentMethod> get enabledMethods =>
+      (_$enabledMethodsComputed ??= Computed<List<PaymentMethod>>(
+        () => super.enabledMethods,
+        name: '_PaymentMethodStore.enabledMethods',
+      )).value;
   Computed<int>? _$enabledCountComputed;
 
   @override
-  int get enabledCount =>
-      (_$enabledCountComputed ??= Computed<int>(() => super.enabledCount,
-              name: '_PaymentMethodStore.enabledCount'))
-          .value;
+  int get enabledCount => (_$enabledCountComputed ??= Computed<int>(
+    () => super.enabledCount,
+    name: '_PaymentMethodStore.enabledCount',
+  )).value;
 
-  late final _$paymentMethodsAtom =
-      Atom(name: '_PaymentMethodStore.paymentMethods', context: context);
+  late final _$paymentMethodsAtom = Atom(
+    name: '_PaymentMethodStore.paymentMethods',
+    context: context,
+  );
 
   @override
   ObservableList<PaymentMethod> get paymentMethods {
@@ -40,8 +43,10 @@ mixin _$PaymentMethodStore on _PaymentMethodStore, Store {
     });
   }
 
-  late final _$isLoadingAtom =
-      Atom(name: '_PaymentMethodStore.isLoading', context: context);
+  late final _$isLoadingAtom = Atom(
+    name: '_PaymentMethodStore.isLoading',
+    context: context,
+  );
 
   @override
   bool get isLoading {
@@ -56,8 +61,10 @@ mixin _$PaymentMethodStore on _PaymentMethodStore, Store {
     });
   }
 
-  late final _$errorMessageAtom =
-      Atom(name: '_PaymentMethodStore.errorMessage', context: context);
+  late final _$errorMessageAtom = Atom(
+    name: '_PaymentMethodStore.errorMessage',
+    context: context,
+  );
 
   @override
   String? get errorMessage {
@@ -72,67 +79,91 @@ mixin _$PaymentMethodStore on _PaymentMethodStore, Store {
     });
   }
 
-  late final _$initAsyncAction =
-      AsyncAction('_PaymentMethodStore.init', context: context);
+  late final _$initAsyncAction = AsyncAction(
+    '_PaymentMethodStore.init',
+    context: context,
+  );
 
   @override
   Future<void> init() {
     return _$initAsyncAction.run(() => super.init());
   }
 
-  late final _$loadPaymentMethodsAsyncAction =
-      AsyncAction('_PaymentMethodStore.loadPaymentMethods', context: context);
+  late final _$loadPaymentMethodsAsyncAction = AsyncAction(
+    '_PaymentMethodStore.loadPaymentMethods',
+    context: context,
+  );
 
   @override
   Future<void> loadPaymentMethods() {
-    return _$loadPaymentMethodsAsyncAction
-        .run(() => super.loadPaymentMethods());
+    return _$loadPaymentMethodsAsyncAction.run(
+      () => super.loadPaymentMethods(),
+    );
   }
 
-  late final _$addPaymentMethodAsyncAction =
-      AsyncAction('_PaymentMethodStore.addPaymentMethod', context: context);
+  late final _$addPaymentMethodAsyncAction = AsyncAction(
+    '_PaymentMethodStore.addPaymentMethod',
+    context: context,
+  );
 
   @override
-  Future<void> addPaymentMethod(
-      {required String name, required String value, required String iconName}) {
-    return _$addPaymentMethodAsyncAction.run(() =>
-        super.addPaymentMethod(name: name, value: value, iconName: iconName));
+  Future<void> addPaymentMethod({
+    required String name,
+    required String value,
+    required String iconName,
+  }) {
+    return _$addPaymentMethodAsyncAction.run(
+      () =>
+          super.addPaymentMethod(name: name, value: value, iconName: iconName),
+    );
   }
 
-  late final _$togglePaymentMethodAsyncAction =
-      AsyncAction('_PaymentMethodStore.togglePaymentMethod', context: context);
+  late final _$togglePaymentMethodAsyncAction = AsyncAction(
+    '_PaymentMethodStore.togglePaymentMethod',
+    context: context,
+  );
 
   @override
   Future<void> togglePaymentMethod(String id) {
-    return _$togglePaymentMethodAsyncAction
-        .run(() => super.togglePaymentMethod(id));
+    return _$togglePaymentMethodAsyncAction.run(
+      () => super.togglePaymentMethod(id),
+    );
   }
 
-  late final _$deletePaymentMethodAsyncAction =
-      AsyncAction('_PaymentMethodStore.deletePaymentMethod', context: context);
+  late final _$deletePaymentMethodAsyncAction = AsyncAction(
+    '_PaymentMethodStore.deletePaymentMethod',
+    context: context,
+  );
 
   @override
   Future<void> deletePaymentMethod(String id) {
-    return _$deletePaymentMethodAsyncAction
-        .run(() => super.deletePaymentMethod(id));
+    return _$deletePaymentMethodAsyncAction.run(
+      () => super.deletePaymentMethod(id),
+    );
   }
 
-  late final _$updatePaymentMethodAsyncAction =
-      AsyncAction('_PaymentMethodStore.updatePaymentMethod', context: context);
+  late final _$updatePaymentMethodAsyncAction = AsyncAction(
+    '_PaymentMethodStore.updatePaymentMethod',
+    context: context,
+  );
 
   @override
   Future<void> updatePaymentMethod(PaymentMethod method) {
-    return _$updatePaymentMethodAsyncAction
-        .run(() => super.updatePaymentMethod(method));
+    return _$updatePaymentMethodAsyncAction.run(
+      () => super.updatePaymentMethod(method),
+    );
   }
 
-  late final _$_PaymentMethodStoreActionController =
-      ActionController(name: '_PaymentMethodStore', context: context);
+  late final _$_PaymentMethodStoreActionController = ActionController(
+    name: '_PaymentMethodStore',
+    context: context,
+  );
 
   @override
   void clearError() {
     final _$actionInfo = _$_PaymentMethodStoreActionController.startAction(
-        name: '_PaymentMethodStore.clearError');
+      name: '_PaymentMethodStore.clearError',
+    );
     try {
       return super.clearError();
     } finally {

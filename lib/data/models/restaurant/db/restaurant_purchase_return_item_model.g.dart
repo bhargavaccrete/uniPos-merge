@@ -9,7 +9,7 @@ part of 'restaurant_purchase_return_item_model.dart';
 class RestaurantPurchaseReturnItemModelAdapter
     extends TypeAdapter<RestaurantPurchaseReturnItemModel> {
   @override
-  final int typeId = 144;
+  final typeId = 144;
 
   @override
   RestaurantPurchaseReturnItemModel read(BinaryReader reader) {
@@ -23,9 +23,9 @@ class RestaurantPurchaseReturnItemModelAdapter
       grnItemId: fields[2] as String,
       itemId: fields[3] as String,
       itemName: fields[4] as String?,
-      returnedQty: fields[5] as double,
-      costPrice: fields[6] as double?,
-      totalAmount: fields[7] as double?,
+      returnedQty: (fields[5] as num).toDouble(),
+      costPrice: (fields[6] as num?)?.toDouble(),
+      totalAmount: (fields[7] as num?)?.toDouble(),
       remarks: fields[8] as String?,
       createdAt: fields[9] as String,
     );

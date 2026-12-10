@@ -1,7 +1,6 @@
-// import 'package:BillBerry/model/db/variantmodel_305.dart';
 import 'package:billberrylite/core/constants/hive_type_ids.dart';
 import 'package:billberrylite/data/models/restaurant/db/variantmodel_305.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 part 'toppingmodel_304.g.dart';
 
 @HiveType(typeId: HiveTypeIds.restaurantTopping)
@@ -126,5 +125,4 @@ class Topping extends HiveObject{
     return price;
   }
 }
-
 

@@ -8,7 +8,7 @@ part of 'variante_model_201.dart';
 
 class VarianteModelAdapter extends TypeAdapter<VarianteModel> {
   @override
-  final int typeId = 151;
+  final typeId = 151;
 
   @override
   VarianteModel read(BinaryReader reader) {
@@ -21,20 +21,20 @@ class VarianteModelAdapter extends TypeAdapter<VarianteModel> {
       productId: fields[1] as String,
       sku: fields[5] as String?,
       barcode: fields[6] as String?,
-      mrp: fields[7] as double?,
-      costPrice: fields[8] as double?,
-      stockQty: fields[9] as double,
-      minStock: fields[10] as double?,
-      taxRate: fields[11] as double?,
+      mrp: (fields[7] as num?)?.toDouble(),
+      costPrice: (fields[8] as num?)?.toDouble(),
+      stockQty: fields[9] == null ? 0 : (fields[9] as num).toDouble(),
+      minStock: (fields[10] as num?)?.toDouble(),
+      taxRate: (fields[11] as num?)?.toDouble(),
       createdAt: fields[12] as String,
       updateAt: fields[13] as String?,
       customAttributes: (fields[14] as Map?)?.cast<String, String>(),
-      sellingPrice: fields[15] as double?,
+      sellingPrice: (fields[15] as num?)?.toDouble(),
       hsnCode: fields[16] as String?,
       attributeValueIds: (fields[17] as Map?)?.cast<String, String>(),
       imagePath: fields[18] as String?,
-      isDefault: fields[19] as bool,
-      status: fields[20] as String,
+      isDefault: fields[19] == null ? false : fields[19] as bool,
+      status: fields[20] == null ? 'active' : fields[20] as String,
       taxId: fields[21] as String?,
       isDecimalQuantity: fields[22] == null ? false : fields[22] as bool,
       unit: fields[23] as String?,
@@ -66,14 +66,14 @@ class VarianteModelAdapter extends TypeAdapter<VarianteModel> {
       ..write(obj.taxRate)
       ..writeByte(12)
       ..write(obj.createdAt)
-      ..writeByte(15)
-      ..write(obj.sellingPrice)
-      ..writeByte(16)
-      ..write(obj.hsnCode)
       ..writeByte(13)
       ..write(obj.updateAt)
       ..writeByte(14)
       ..write(obj.customAttributes)
+      ..writeByte(15)
+      ..write(obj.sellingPrice)
+      ..writeByte(16)
+      ..write(obj.hsnCode)
       ..writeByte(17)
       ..write(obj.attributeValueIds)
       ..writeByte(18)

@@ -8,7 +8,7 @@ part of 'supplier_claim_model_176.dart';
 
 class SupplierClaimModelAdapter extends TypeAdapter<SupplierClaimModel> {
   @override
-  final int typeId = 176;
+  final typeId = 176;
 
   @override
   SupplierClaimModel read(BinaryReader reader) {
@@ -26,8 +26,8 @@ class SupplierClaimModelAdapter extends TypeAdapter<SupplierClaimModel> {
       supplierId: fields[6] as String,
       supplierName: fields[7] as String?,
       claimDate: fields[8] as String,
-      totalQty: fields[9] as double,
-      totalAmount: fields[10] as double,
+      totalQty: fields[9] == null ? 0 : (fields[9] as num).toDouble(),
+      totalAmount: fields[10] == null ? 0 : (fields[10] as num).toDouble(),
       status: fields[11] as String,
       resolutionNote: fields[12] as String?,
       resolvedAt: fields[13] as String?,

@@ -14,12 +14,14 @@ mixin _$RestaurantPurchaseOrderStore on _RestaurantPurchaseOrderStore, Store {
   @override
   List<RestaurantPurchaseOrderModel> get receivablePOs =>
       (_$receivablePOsComputed ??= Computed<List<RestaurantPurchaseOrderModel>>(
-              () => super.receivablePOs,
-              name: '_RestaurantPurchaseOrderStore.receivablePOs'))
-          .value;
+        () => super.receivablePOs,
+        name: '_RestaurantPurchaseOrderStore.receivablePOs',
+      )).value;
 
   late final _$purchaseOrdersAtom = Atom(
-      name: '_RestaurantPurchaseOrderStore.purchaseOrders', context: context);
+    name: '_RestaurantPurchaseOrderStore.purchaseOrders',
+    context: context,
+  );
 
   @override
   ObservableList<RestaurantPurchaseOrderModel> get purchaseOrders {
@@ -34,8 +36,10 @@ mixin _$RestaurantPurchaseOrderStore on _RestaurantPurchaseOrderStore, Store {
     });
   }
 
-  late final _$grnsAtom =
-      Atom(name: '_RestaurantPurchaseOrderStore.grns', context: context);
+  late final _$grnsAtom = Atom(
+    name: '_RestaurantPurchaseOrderStore.grns',
+    context: context,
+  );
 
   @override
   ObservableList<RestaurantGRNModel> get grns {
@@ -50,8 +54,10 @@ mixin _$RestaurantPurchaseOrderStore on _RestaurantPurchaseOrderStore, Store {
     });
   }
 
-  late final _$isLoadingAtom =
-      Atom(name: '_RestaurantPurchaseOrderStore.isLoading', context: context);
+  late final _$isLoadingAtom = Atom(
+    name: '_RestaurantPurchaseOrderStore.isLoading',
+    context: context,
+  );
 
   @override
   bool get isLoading {
@@ -67,7 +73,9 @@ mixin _$RestaurantPurchaseOrderStore on _RestaurantPurchaseOrderStore, Store {
   }
 
   late final _$errorMessageAtom = Atom(
-      name: '_RestaurantPurchaseOrderStore.errorMessage', context: context);
+    name: '_RestaurantPurchaseOrderStore.errorMessage',
+    context: context,
+  );
 
   @override
   String? get errorMessage {
@@ -83,17 +91,21 @@ mixin _$RestaurantPurchaseOrderStore on _RestaurantPurchaseOrderStore, Store {
   }
 
   late final _$loadPurchaseOrdersAsyncAction = AsyncAction(
-      '_RestaurantPurchaseOrderStore.loadPurchaseOrders',
-      context: context);
+    '_RestaurantPurchaseOrderStore.loadPurchaseOrders',
+    context: context,
+  );
 
   @override
   Future<void> loadPurchaseOrders() {
-    return _$loadPurchaseOrdersAsyncAction
-        .run(() => super.loadPurchaseOrders());
+    return _$loadPurchaseOrdersAsyncAction.run(
+      () => super.loadPurchaseOrders(),
+    );
   }
 
-  late final _$loadGRNsAsyncAction =
-      AsyncAction('_RestaurantPurchaseOrderStore.loadGRNs', context: context);
+  late final _$loadGRNsAsyncAction = AsyncAction(
+    '_RestaurantPurchaseOrderStore.loadGRNs',
+    context: context,
+  );
 
   @override
   Future<void> loadGRNs() {
@@ -101,28 +113,34 @@ mixin _$RestaurantPurchaseOrderStore on _RestaurantPurchaseOrderStore, Store {
   }
 
   late final _$createPurchaseOrderAsyncAction = AsyncAction(
-      '_RestaurantPurchaseOrderStore.createPurchaseOrder',
-      context: context);
+    '_RestaurantPurchaseOrderStore.createPurchaseOrder',
+    context: context,
+  );
 
   @override
-  Future<RestaurantPurchaseOrderModel> createPurchaseOrder(
-      {required String supplierId,
-      String? supplierName,
-      required String expectedDeliveryDate,
-      String? notes,
-      required List<
-              ({String itemId, String itemName, double? price, double qty})>
-          lines}) {
-    return _$createPurchaseOrderAsyncAction.run(() => super.createPurchaseOrder(
+  Future<RestaurantPurchaseOrderModel> createPurchaseOrder({
+    required String supplierId,
+    String? supplierName,
+    required String expectedDeliveryDate,
+    String? notes,
+    required List<({String itemId, String itemName, double? price, double qty})>
+    lines,
+  }) {
+    return _$createPurchaseOrderAsyncAction.run(
+      () => super.createPurchaseOrder(
         supplierId: supplierId,
         supplierName: supplierName,
         expectedDeliveryDate: expectedDeliveryDate,
         notes: notes,
-        lines: lines));
+        lines: lines,
+      ),
+    );
   }
 
-  late final _$markPOSentAsyncAction =
-      AsyncAction('_RestaurantPurchaseOrderStore.markPOSent', context: context);
+  late final _$markPOSentAsyncAction = AsyncAction(
+    '_RestaurantPurchaseOrderStore.markPOSent',
+    context: context,
+  );
 
   @override
   Future<void> markPOSent(String poId) {
@@ -130,64 +148,75 @@ mixin _$RestaurantPurchaseOrderStore on _RestaurantPurchaseOrderStore, Store {
   }
 
   late final _$updatePurchaseOrderAsyncAction = AsyncAction(
-      '_RestaurantPurchaseOrderStore.updatePurchaseOrder',
-      context: context);
+    '_RestaurantPurchaseOrderStore.updatePurchaseOrder',
+    context: context,
+  );
 
   @override
-  Future<RestaurantPurchaseOrderModel?> updatePurchaseOrder(
-      {required String poId,
-      required String supplierId,
-      String? supplierName,
-      required String expectedDeliveryDate,
-      String? notes,
-      required List<
-              ({String itemId, String itemName, double? price, double qty})>
-          lines}) {
-    return _$updatePurchaseOrderAsyncAction.run(() => super.updatePurchaseOrder(
+  Future<RestaurantPurchaseOrderModel?> updatePurchaseOrder({
+    required String poId,
+    required String supplierId,
+    String? supplierName,
+    required String expectedDeliveryDate,
+    String? notes,
+    required List<({String itemId, String itemName, double? price, double qty})>
+    lines,
+  }) {
+    return _$updatePurchaseOrderAsyncAction.run(
+      () => super.updatePurchaseOrder(
         poId: poId,
         supplierId: supplierId,
         supplierName: supplierName,
         expectedDeliveryDate: expectedDeliveryDate,
         notes: notes,
-        lines: lines));
+        lines: lines,
+      ),
+    );
   }
 
   late final _$deletePurchaseOrderAsyncAction = AsyncAction(
-      '_RestaurantPurchaseOrderStore.deletePurchaseOrder',
-      context: context);
+    '_RestaurantPurchaseOrderStore.deletePurchaseOrder',
+    context: context,
+  );
 
   @override
   Future<bool> deletePurchaseOrder(String poId) {
-    return _$deletePurchaseOrderAsyncAction
-        .run(() => super.deletePurchaseOrder(poId));
+    return _$deletePurchaseOrderAsyncAction.run(
+      () => super.deletePurchaseOrder(poId),
+    );
   }
 
-  late final _$confirmGRNAsyncAction =
-      AsyncAction('_RestaurantPurchaseOrderStore.confirmGRN', context: context);
+  late final _$confirmGRNAsyncAction = AsyncAction(
+    '_RestaurantPurchaseOrderStore.confirmGRN',
+    context: context,
+  );
 
   @override
-  Future<List<RestaurantGRNItemModel>> confirmGRN(
-      {required String poId,
-      required String poNumber,
-      required String supplierId,
-      String? supplierName,
-      required String receivedDate,
-      String? notes,
-      String? invoiceNumber,
-      required List<
-              ({
-                double acceptedQty,
-                double? costPrice,
-                String? damagedHandling,
-                double? damagedQty,
-                String itemId,
-                String itemName,
-                double orderedQty,
-                String poItemId,
-                double receivedQty
-              })>
-          lines}) {
-    return _$confirmGRNAsyncAction.run(() => super.confirmGRN(
+  Future<List<RestaurantGRNItemModel>> confirmGRN({
+    required String poId,
+    required String poNumber,
+    required String supplierId,
+    String? supplierName,
+    required String receivedDate,
+    String? notes,
+    String? invoiceNumber,
+    required List<
+      ({
+        double acceptedQty,
+        double? costPrice,
+        String? damagedHandling,
+        double? damagedQty,
+        String itemId,
+        String itemName,
+        double orderedQty,
+        String poItemId,
+        double receivedQty,
+      })
+    >
+    lines,
+  }) {
+    return _$confirmGRNAsyncAction.run(
+      () => super.confirmGRN(
         poId: poId,
         poNumber: poNumber,
         supplierId: supplierId,
@@ -195,7 +224,9 @@ mixin _$RestaurantPurchaseOrderStore on _RestaurantPurchaseOrderStore, Store {
         receivedDate: receivedDate,
         notes: notes,
         invoiceNumber: invoiceNumber,
-        lines: lines));
+        lines: lines,
+      ),
+    );
   }
 
   @override

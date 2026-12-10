@@ -12,34 +12,38 @@ mixin _$CategoryStore on _CategoryStore, Store {
   Computed<List<Category>>? _$filteredCategoriesComputed;
 
   @override
-  List<Category> get filteredCategories => (_$filteredCategoriesComputed ??=
-          Computed<List<Category>>(() => super.filteredCategories,
-              name: '_CategoryStore.filteredCategories'))
-      .value;
+  List<Category> get filteredCategories =>
+      (_$filteredCategoriesComputed ??= Computed<List<Category>>(
+        () => super.filteredCategories,
+        name: '_CategoryStore.filteredCategories',
+      )).value;
   Computed<int>? _$categoryCountComputed;
 
   @override
-  int get categoryCount =>
-      (_$categoryCountComputed ??= Computed<int>(() => super.categoryCount,
-              name: '_CategoryStore.categoryCount'))
-          .value;
+  int get categoryCount => (_$categoryCountComputed ??= Computed<int>(
+    () => super.categoryCount,
+    name: '_CategoryStore.categoryCount',
+  )).value;
   Computed<bool>? _$hasCategoriesComputed;
 
   @override
-  bool get hasCategories =>
-      (_$hasCategoriesComputed ??= Computed<bool>(() => super.hasCategories,
-              name: '_CategoryStore.hasCategories'))
-          .value;
+  bool get hasCategories => (_$hasCategoriesComputed ??= Computed<bool>(
+    () => super.hasCategories,
+    name: '_CategoryStore.hasCategories',
+  )).value;
   Computed<Map<String, String>>? _$categoryNameByIdComputed;
 
   @override
-  Map<String, String> get categoryNameById => (_$categoryNameByIdComputed ??=
-          Computed<Map<String, String>>(() => super.categoryNameById,
-              name: '_CategoryStore.categoryNameById'))
-      .value;
+  Map<String, String> get categoryNameById =>
+      (_$categoryNameByIdComputed ??= Computed<Map<String, String>>(
+        () => super.categoryNameById,
+        name: '_CategoryStore.categoryNameById',
+      )).value;
 
-  late final _$categoriesAtom =
-      Atom(name: '_CategoryStore.categories', context: context);
+  late final _$categoriesAtom = Atom(
+    name: '_CategoryStore.categories',
+    context: context,
+  );
 
   @override
   ObservableList<Category> get categories {
@@ -54,8 +58,10 @@ mixin _$CategoryStore on _CategoryStore, Store {
     });
   }
 
-  late final _$isLoadingAtom =
-      Atom(name: '_CategoryStore.isLoading', context: context);
+  late final _$isLoadingAtom = Atom(
+    name: '_CategoryStore.isLoading',
+    context: context,
+  );
 
   @override
   bool get isLoading {
@@ -70,8 +76,10 @@ mixin _$CategoryStore on _CategoryStore, Store {
     });
   }
 
-  late final _$errorMessageAtom =
-      Atom(name: '_CategoryStore.errorMessage', context: context);
+  late final _$errorMessageAtom = Atom(
+    name: '_CategoryStore.errorMessage',
+    context: context,
+  );
 
   @override
   String? get errorMessage {
@@ -86,8 +94,10 @@ mixin _$CategoryStore on _CategoryStore, Store {
     });
   }
 
-  late final _$searchQueryAtom =
-      Atom(name: '_CategoryStore.searchQuery', context: context);
+  late final _$searchQueryAtom = Atom(
+    name: '_CategoryStore.searchQuery',
+    context: context,
+  );
 
   @override
   String get searchQuery {
@@ -102,8 +112,10 @@ mixin _$CategoryStore on _CategoryStore, Store {
     });
   }
 
-  late final _$categoryItemsMapAtom =
-      Atom(name: '_CategoryStore.categoryItemsMap', context: context);
+  late final _$categoryItemsMapAtom = Atom(
+    name: '_CategoryStore.categoryItemsMap',
+    context: context,
+  );
 
   @override
   ObservableMap<String, List<Items>> get categoryItemsMap {
@@ -118,64 +130,82 @@ mixin _$CategoryStore on _CategoryStore, Store {
     });
   }
 
-  late final _$loadCategoriesAsyncAction =
-      AsyncAction('_CategoryStore.loadCategories', context: context);
+  late final _$loadCategoriesAsyncAction = AsyncAction(
+    '_CategoryStore.loadCategories',
+    context: context,
+  );
 
   @override
   Future<void> loadCategories() {
     return _$loadCategoriesAsyncAction.run(() => super.loadCategories());
   }
 
-  late final _$_loadCategoryItemsAsyncAction =
-      AsyncAction('_CategoryStore._loadCategoryItems', context: context);
+  late final _$_loadCategoryItemsAsyncAction = AsyncAction(
+    '_CategoryStore._loadCategoryItems',
+    context: context,
+  );
 
   @override
   Future<void> _loadCategoryItems() {
-    return _$_loadCategoryItemsAsyncAction
-        .run(() => super._loadCategoryItems());
+    return _$_loadCategoryItemsAsyncAction.run(
+      () => super._loadCategoryItems(),
+    );
   }
 
-  late final _$addCategoryAsyncAction =
-      AsyncAction('_CategoryStore.addCategory', context: context);
+  late final _$addCategoryAsyncAction = AsyncAction(
+    '_CategoryStore.addCategory',
+    context: context,
+  );
 
   @override
   Future<bool> addCategory(Category category) {
     return _$addCategoryAsyncAction.run(() => super.addCategory(category));
   }
 
-  late final _$updateCategoryAsyncAction =
-      AsyncAction('_CategoryStore.updateCategory', context: context);
+  late final _$updateCategoryAsyncAction = AsyncAction(
+    '_CategoryStore.updateCategory',
+    context: context,
+  );
 
   @override
   Future<bool> updateCategory(Category category) {
-    return _$updateCategoryAsyncAction
-        .run(() => super.updateCategory(category));
+    return _$updateCategoryAsyncAction.run(
+      () => super.updateCategory(category),
+    );
   }
 
-  late final _$deleteCategoryAsyncAction =
-      AsyncAction('_CategoryStore.deleteCategory', context: context);
+  late final _$deleteCategoryAsyncAction = AsyncAction(
+    '_CategoryStore.deleteCategory',
+    context: context,
+  );
 
   @override
   Future<bool> deleteCategory(String categoryId) {
-    return _$deleteCategoryAsyncAction
-        .run(() => super.deleteCategory(categoryId));
+    return _$deleteCategoryAsyncAction.run(
+      () => super.deleteCategory(categoryId),
+    );
   }
 
-  late final _$refreshAsyncAction =
-      AsyncAction('_CategoryStore.refresh', context: context);
+  late final _$refreshAsyncAction = AsyncAction(
+    '_CategoryStore.refresh',
+    context: context,
+  );
 
   @override
   Future<void> refresh() {
     return _$refreshAsyncAction.run(() => super.refresh());
   }
 
-  late final _$_CategoryStoreActionController =
-      ActionController(name: '_CategoryStore', context: context);
+  late final _$_CategoryStoreActionController = ActionController(
+    name: '_CategoryStore',
+    context: context,
+  );
 
   @override
   void setSearchQuery(String query) {
     final _$actionInfo = _$_CategoryStoreActionController.startAction(
-        name: '_CategoryStore.setSearchQuery');
+      name: '_CategoryStore.setSearchQuery',
+    );
     try {
       return super.setSearchQuery(query);
     } finally {
@@ -186,7 +216,8 @@ mixin _$CategoryStore on _CategoryStore, Store {
   @override
   void clearSearch() {
     final _$actionInfo = _$_CategoryStoreActionController.startAction(
-        name: '_CategoryStore.clearSearch');
+      name: '_CategoryStore.clearSearch',
+    );
     try {
       return super.clearSearch();
     } finally {

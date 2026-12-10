@@ -1,4 +1,4 @@
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 import '../../models/restaurant/db/extramodel_303.dart';
 import '../../models/restaurant/db/toppingmodel_304.dart';
 

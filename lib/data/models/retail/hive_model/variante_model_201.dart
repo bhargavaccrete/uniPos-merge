@@ -1,4 +1,4 @@
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:billberrylite/core/constants/hive_type_ids.dart';
 import 'package:billberrylite/core/constants/item_units.dart';
 import 'package:billberrylite/util/common/quantity_format.dart';

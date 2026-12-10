@@ -8,7 +8,7 @@ part of 'credit_payment_model_218.dart';
 
 class CreditPaymentModelAdapter extends TypeAdapter<CreditPaymentModel> {
   @override
-  final int typeId = 168;
+  final typeId = 168;
 
   @override
   CreditPaymentModel read(BinaryReader reader) {
@@ -20,14 +20,14 @@ class CreditPaymentModelAdapter extends TypeAdapter<CreditPaymentModel> {
       paymentId: fields[0] as String,
       customerId: fields[1] as String,
       saleId: fields[2] as String,
-      amount: fields[3] as double,
+      amount: (fields[3] as num).toDouble(),
       paymentMode: fields[4] as String,
       date: fields[5] as String,
       referenceId: fields[6] as String?,
       note: fields[7] as String?,
       createdAt: fields[8] as String,
-      balanceBefore: fields[9] as double,
-      balanceAfter: fields[10] as double,
+      balanceBefore: (fields[9] as num).toDouble(),
+      balanceAfter: (fields[10] as num).toDouble(),
       isWriteOff: fields[11] as bool?,
     );
   }

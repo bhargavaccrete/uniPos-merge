@@ -18,7 +18,7 @@ import 'package:billberrylite/presentation/screens/restaurant/Reports/purchase/r
 import 'package:billberrylite/presentation/screens/restaurant/Reports/purchase/restaurant_purchase_order_status_report_screen.dart';
 import 'package:billberrylite/presentation/screens/restaurant/Reports/purchase/restaurant_purchase_summary_report_screen.dart';
 import 'package:billberrylite/presentation/screens/restaurant/Reports/purchase/restaurant_supplier_wise_purchase_report_screen.dart';
-import 'package:billberrylite/presentation/screens/restaurant/Settings/data_generator_screen.dart';
+// [DEV-ONLY] import 'package:billberrylite/presentation/screens/restaurant/Settings/data_generator_screen.dart';
 import 'package:billberrylite/presentation/screens/common/attendance/staff_attendance_screen.dart';
 import 'package:billberrylite/presentation/screens/common/attendance/attendance_report_screen.dart';
 import 'package:billberrylite/presentation/screens/restaurant/import/bulk_import_screen.dart';
@@ -26,7 +26,7 @@ import 'package:billberrylite/presentation/screens/restaurant/tabbar/order.dart'
 
 // Core Screens
 import 'package:billberrylite/presentation/screens/onboarding/splashScreen.dart';
-import 'package:billberrylite/presentation/screens/onboarding/animated_splash_screen.dart';
+// [DEV-ONLY] import 'package:billberrylite/presentation/screens/onboarding/animated_splash_screen.dart';
 import 'package:billberrylite/presentation/screens/onboarding/walkthroughScreen.dart';
 import 'package:billberrylite/presentation/screens/onboarding/userSelectionScreen.dart';
 import 'package:billberrylite/presentation/screens/onboarding/existingUserRestoreScreen.dart';
@@ -42,6 +42,7 @@ import 'package:billberrylite/domain/store/restaurant/license_store.dart';
 // Restaurant - Home & Dashboard
 import 'package:billberrylite/presentation/screens/restaurant/welcome_Admin.dart';
 import 'package:billberrylite/presentation/screens/common/plan/usage_limit_screen.dart';
+import 'package:billberrylite/presentation/screens/common/plan/plan_details_screen.dart';
 import 'package:billberrylite/presentation/screens/common/notifications/notifications_screen.dart';
 
 // Restaurant - Orders
@@ -453,6 +454,12 @@ class RestaurantRoutes {
       const UsageLimitScreen(),
       'settings',
     ),
+    // Plan & Limits — read-only plan view + "Sync now". Like Licensing it is not
+    // entitlement-gated, so any plan can always see what it has. Role check only.
+    RouteNames.restaurantPlanDetails: _guard(
+      const PlanDetailsScreen(),
+      'settings',
+    ),
     // Licensing is the RECOVERY path (renew / reactivate / view) — it must never
     // be entitlement-gated, or a plan without `settings` (e.g. trial) could not
     // reach it to fix its own license. Role check only.
@@ -540,13 +547,14 @@ class RestaurantRoutes {
       const RestaurantBulkImportScreen(),
       'settings',
     ),
-    RouteNames.restaurantDataGenratorScreen: _guard(
-      const DataGeneratorScreen(),
-      'settings',
-    ),
-    RouteNames.restaurantSplashPreview: _guard(
-      const AnimatedSplashScreen(),
-      'settings',
-    ),
+    // [DEV-ONLY] Testing/developer tool — disabled for production. Uncomment to re-enable in debug builds.
+    // [DEV-ONLY] RouteNames.restaurantDataGenratorScreen: _guard(
+      // [DEV-ONLY] const DataGeneratorScreen(),
+      // [DEV-ONLY] 'settings',
+    // [DEV-ONLY] ),
+    // [DEV-ONLY] RouteNames.restaurantSplashPreview: _guard(
+      // [DEV-ONLY] const AnimatedSplashScreen(),
+      // [DEV-ONLY] 'settings',
+    // [DEV-ONLY] ),
   };
 }

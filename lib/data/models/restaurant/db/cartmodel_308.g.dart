@@ -8,7 +8,7 @@ part of 'cartmodel_308.dart';
 
 class CartItemAdapter extends TypeAdapter<CartItem> {
   @override
-  final int typeId = 108;
+  final typeId = 108;
 
   @override
   CartItem read(BinaryReader reader) {
@@ -19,25 +19,25 @@ class CartItemAdapter extends TypeAdapter<CartItem> {
     return CartItem(
       id: fields[0] as String,
       title: fields[1] as String,
-      price: fields[3] as double,
+      price: (fields[3] as num).toDouble(),
       productId: fields[15] as String,
       isStockManaged: fields[16] as bool?,
-      quantity: fields[4] as int,
+      quantity: fields[4] == null ? 1 : (fields[4] as num).toInt(),
       variantName: fields[5] as String?,
-      variantPrice: fields[6] as double?,
+      variantPrice: (fields[6] as num?)?.toDouble(),
       choiceNames: (fields[7] as List?)?.cast<String>(),
       instruction: fields[8] as String?,
-      taxRate: fields[9] as double?,
-      discount: fields[10] as double?,
+      taxRate: (fields[9] as num?)?.toDouble(),
+      discount: (fields[10] as num?)?.toDouble(),
       extras: (fields[12] as List?)
-          ?.map((dynamic e) => (e as Map).cast<String, dynamic>())
-          ?.toList(),
+          ?.map((e) => (e as Map).cast<String, dynamic>())
+          .toList(),
       weightDisplay: fields[11] as String?,
       categoryName: fields[13] as String?,
-      refundedQuantity: fields[14] as int?,
-      ownStockQty: fields[17] as int?,
-      freshQty: fields[18] as int?,
-      restockedQuantity: fields[19] as int?,
+      refundedQuantity: (fields[14] as num?)?.toInt(),
+      ownStockQty: (fields[17] as num?)?.toInt(),
+      freshQty: (fields[18] as num?)?.toInt(),
+      restockedQuantity: (fields[19] as num?)?.toInt(),
     );
   }
 

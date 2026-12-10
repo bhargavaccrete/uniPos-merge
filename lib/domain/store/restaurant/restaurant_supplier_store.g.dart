@@ -14,26 +14,29 @@ mixin _$RestaurantSupplierStore on _RestaurantSupplierStore, Store {
   @override
   List<RestaurantSupplierModel> get filteredSuppliers =>
       (_$filteredSuppliersComputed ??= Computed<List<RestaurantSupplierModel>>(
-              () => super.filteredSuppliers,
-              name: '_RestaurantSupplierStore.filteredSuppliers'))
-          .value;
+        () => super.filteredSuppliers,
+        name: '_RestaurantSupplierStore.filteredSuppliers',
+      )).value;
   Computed<int>? _$supplierCountComputed;
 
   @override
-  int get supplierCount =>
-      (_$supplierCountComputed ??= Computed<int>(() => super.supplierCount,
-              name: '_RestaurantSupplierStore.supplierCount'))
-          .value;
+  int get supplierCount => (_$supplierCountComputed ??= Computed<int>(
+    () => super.supplierCount,
+    name: '_RestaurantSupplierStore.supplierCount',
+  )).value;
   Computed<double>? _$totalOutstandingComputed;
 
   @override
-  double get totalOutstanding => (_$totalOutstandingComputed ??=
-          Computed<double>(() => super.totalOutstanding,
-              name: '_RestaurantSupplierStore.totalOutstanding'))
-      .value;
+  double get totalOutstanding =>
+      (_$totalOutstandingComputed ??= Computed<double>(
+        () => super.totalOutstanding,
+        name: '_RestaurantSupplierStore.totalOutstanding',
+      )).value;
 
-  late final _$suppliersAtom =
-      Atom(name: '_RestaurantSupplierStore.suppliers', context: context);
+  late final _$suppliersAtom = Atom(
+    name: '_RestaurantSupplierStore.suppliers',
+    context: context,
+  );
 
   @override
   ObservableList<RestaurantSupplierModel> get suppliers {
@@ -48,8 +51,10 @@ mixin _$RestaurantSupplierStore on _RestaurantSupplierStore, Store {
     });
   }
 
-  late final _$searchQueryAtom =
-      Atom(name: '_RestaurantSupplierStore.searchQuery', context: context);
+  late final _$searchQueryAtom = Atom(
+    name: '_RestaurantSupplierStore.searchQuery',
+    context: context,
+  );
 
   @override
   String get searchQuery {
@@ -64,8 +69,10 @@ mixin _$RestaurantSupplierStore on _RestaurantSupplierStore, Store {
     });
   }
 
-  late final _$isLoadingAtom =
-      Atom(name: '_RestaurantSupplierStore.isLoading', context: context);
+  late final _$isLoadingAtom = Atom(
+    name: '_RestaurantSupplierStore.isLoading',
+    context: context,
+  );
 
   @override
   bool get isLoading {
@@ -80,8 +87,10 @@ mixin _$RestaurantSupplierStore on _RestaurantSupplierStore, Store {
     });
   }
 
-  late final _$errorMessageAtom =
-      Atom(name: '_RestaurantSupplierStore.errorMessage', context: context);
+  late final _$errorMessageAtom = Atom(
+    name: '_RestaurantSupplierStore.errorMessage',
+    context: context,
+  );
 
   @override
   String? get errorMessage {
@@ -96,91 +105,120 @@ mixin _$RestaurantSupplierStore on _RestaurantSupplierStore, Store {
     });
   }
 
-  late final _$loadSuppliersAsyncAction =
-      AsyncAction('_RestaurantSupplierStore.loadSuppliers', context: context);
+  late final _$loadSuppliersAsyncAction = AsyncAction(
+    '_RestaurantSupplierStore.loadSuppliers',
+    context: context,
+  );
 
   @override
   Future<void> loadSuppliers() {
     return _$loadSuppliersAsyncAction.run(() => super.loadSuppliers());
   }
 
-  late final _$addSupplierAsyncAction =
-      AsyncAction('_RestaurantSupplierStore.addSupplier', context: context);
+  late final _$addSupplierAsyncAction = AsyncAction(
+    '_RestaurantSupplierStore.addSupplier',
+    context: context,
+  );
 
   @override
-  Future<RestaurantSupplierModel> addSupplier(
-      {required String name,
-      String? phone,
-      String? address,
-      String? gstNumber,
-      double openingBalance = 0}) {
-    return _$addSupplierAsyncAction.run(() => super.addSupplier(
+  Future<RestaurantSupplierModel> addSupplier({
+    required String name,
+    String? phone,
+    String? address,
+    String? gstNumber,
+    double openingBalance = 0,
+  }) {
+    return _$addSupplierAsyncAction.run(
+      () => super.addSupplier(
         name: name,
         phone: phone,
         address: address,
         gstNumber: gstNumber,
-        openingBalance: openingBalance));
+        openingBalance: openingBalance,
+      ),
+    );
   }
 
-  late final _$updateSupplierAsyncAction =
-      AsyncAction('_RestaurantSupplierStore.updateSupplier', context: context);
+  late final _$updateSupplierAsyncAction = AsyncAction(
+    '_RestaurantSupplierStore.updateSupplier',
+    context: context,
+  );
 
   @override
-  Future<void> updateSupplier(RestaurantSupplierModel supplier,
-      {required String name,
-      String? phone,
-      String? address,
-      String? gstNumber}) {
-    return _$updateSupplierAsyncAction.run(() => super.updateSupplier(supplier,
-        name: name, phone: phone, address: address, gstNumber: gstNumber));
+  Future<void> updateSupplier(
+    RestaurantSupplierModel supplier, {
+    required String name,
+    String? phone,
+    String? address,
+    String? gstNumber,
+  }) {
+    return _$updateSupplierAsyncAction.run(
+      () => super.updateSupplier(
+        supplier,
+        name: name,
+        phone: phone,
+        address: address,
+        gstNumber: gstNumber,
+      ),
+    );
   }
 
-  late final _$deleteSupplierAsyncAction =
-      AsyncAction('_RestaurantSupplierStore.deleteSupplier', context: context);
+  late final _$deleteSupplierAsyncAction = AsyncAction(
+    '_RestaurantSupplierStore.deleteSupplier',
+    context: context,
+  );
 
   @override
   Future<void> deleteSupplier(String supplierId) {
-    return _$deleteSupplierAsyncAction
-        .run(() => super.deleteSupplier(supplierId));
+    return _$deleteSupplierAsyncAction.run(
+      () => super.deleteSupplier(supplierId),
+    );
   }
 
   late final _$recordBalanceMovementAsyncAction = AsyncAction(
-      '_RestaurantSupplierStore.recordBalanceMovement',
-      context: context);
+    '_RestaurantSupplierStore.recordBalanceMovement',
+    context: context,
+  );
 
   @override
-  Future<void> recordBalanceMovement(
-      {required String supplierId,
-      required double amount,
-      required RestaurantSupplierLedgerType type,
-      required String description,
-      String? docNumber,
-      String? docId,
-      String? paymentMode,
-      String? referenceNo,
-      String? note,
-      String? date}) {
-    return _$recordBalanceMovementAsyncAction.run(() => super
-        .recordBalanceMovement(
-            supplierId: supplierId,
-            amount: amount,
-            type: type,
-            description: description,
-            docNumber: docNumber,
-            docId: docId,
-            paymentMode: paymentMode,
-            referenceNo: referenceNo,
-            note: note,
-            date: date));
+  Future<void> recordBalanceMovement({
+    required String supplierId,
+    required double amount,
+    required RestaurantSupplierLedgerType type,
+    required String description,
+    String? docNumber,
+    String? docId,
+    String? paymentMode,
+    String? referenceNo,
+    String? note,
+    String? date,
+  }) {
+    return _$recordBalanceMovementAsyncAction.run(
+      () => super.recordBalanceMovement(
+        supplierId: supplierId,
+        amount: amount,
+        type: type,
+        description: description,
+        docNumber: docNumber,
+        docId: docId,
+        paymentMode: paymentMode,
+        referenceNo: referenceNo,
+        note: note,
+        date: date,
+      ),
+    );
   }
 
-  late final _$_RestaurantSupplierStoreActionController =
-      ActionController(name: '_RestaurantSupplierStore', context: context);
+  late final _$_RestaurantSupplierStoreActionController = ActionController(
+    name: '_RestaurantSupplierStore',
+    context: context,
+  );
 
   @override
   void setSearchQuery(String value) {
     final _$actionInfo = _$_RestaurantSupplierStoreActionController.startAction(
-        name: '_RestaurantSupplierStore.setSearchQuery');
+      name: '_RestaurantSupplierStore.setSearchQuery',
+    );
     try {
       return super.setSearchQuery(value);
     } finally {

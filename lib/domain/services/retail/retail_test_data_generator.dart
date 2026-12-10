@@ -1,3 +1,4 @@
+// [DEV-ONLY] Testing/developer tool. Not wired into the production app (menu + route commented out).
 import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';

@@ -8,7 +8,7 @@ part of 'toppingmodel_304.dart';
 
 class ToppingAdapter extends TypeAdapter<Topping> {
   @override
-  final int typeId = 104;
+  final typeId = 104;
 
   @override
   Topping read(BinaryReader reader) {
@@ -19,14 +19,14 @@ class ToppingAdapter extends TypeAdapter<Topping> {
     return Topping(
       name: fields[0] as String,
       isveg: fields[1] as bool,
-      price: fields[2] as double,
+      price: (fields[2] as num).toDouble(),
       isContainSize: fields[3] as bool?,
       variantion: (fields[4] as List?)?.cast<VariantModel>(),
       variantPrices: (fields[5] as Map?)?.cast<String, double>(),
       createdTime: fields[6] as DateTime?,
       lastEditedTime: fields[7] as DateTime?,
       editedBy: fields[8] as String?,
-      editCount: fields[9] as int,
+      editCount: fields[9] == null ? 0 : (fields[9] as num).toInt(),
     );
   }
 

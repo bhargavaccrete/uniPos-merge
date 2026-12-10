@@ -16,12 +16,18 @@ class ManifestData {
   /// { featurekey -> 1 Restaurant | 2 Retail | 3 Both }. Empty when not sent.
   final Map<String, int> featureBusinessTypes;
 
+  /// Plan identity (2026-12-09). Null on older manifests that didn't send it.
+  final String? planCode;
+  final String? planName;
+
   const ManifestData({
     required this.entitlements,
     required this.license,
     required this.version,
     this.planBusinessType,
     this.featureBusinessTypes = const {},
+    this.planCode,
+    this.planName,
   });
 }
 
@@ -87,6 +93,8 @@ class ManifestService {
         version: version,
         planBusinessType: planBt,
         featureBusinessTypes: fbt,
+        planCode: m['plancode'] as String?,
+        planName: m['planname'] as String?,
       );
     } catch (e) {
       if (kDebugMode) debugPrint('── MANIFEST parse error: $e');

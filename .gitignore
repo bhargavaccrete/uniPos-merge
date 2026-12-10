@@ -4,7 +4,15 @@ build/
 .flutter-plugins
 .flutter-plugins-dependencies
 .idea/
-ios/Flutter/
+# ios/Flutter: ignore only generated files. Debug.xcconfig, Release.xcconfig and
+# AppFrameworkInfo.plist MUST be tracked (iOS builds fail without them; they were
+# lost once already because the whole folder was ignored — restored 2026-12-10).
+ios/Flutter/Generated.xcconfig
+ios/Flutter/ephemeral/
+ios/Flutter/flutter_export_environment.sh
+ios/Flutter/Flutter.podspec
+ios/Flutter/App.framework
+ios/Flutter/Flutter.framework
 android/.gradle/
 nul
 
@@ -23,3 +31,9 @@ nul
 /lib/presentation/screens/restaurant/Reports/void Order Report/voidOrderReport.dart.backup
 /lib/presentation/screens/restaurant/Reports/refundDetails/refunddetails.dart.backup
 /lib/presentation/screens/restaurant/Reports/Discount Order Report/dicountOrderReport.dart.backup
+
+# OS junk
+.DS_Store
+
+# macOS generated
+macos/Flutter/ephemeral/

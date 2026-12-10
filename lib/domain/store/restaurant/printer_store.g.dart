@@ -12,42 +12,48 @@ mixin _$PrinterStore on _PrinterStore, Store {
   Computed<bool>? _$hasDefaultKotPrinterComputed;
 
   @override
-  bool get hasDefaultKotPrinter => (_$hasDefaultKotPrinterComputed ??=
-          Computed<bool>(() => super.hasDefaultKotPrinter,
-              name: '_PrinterStore.hasDefaultKotPrinter'))
-      .value;
+  bool get hasDefaultKotPrinter =>
+      (_$hasDefaultKotPrinterComputed ??= Computed<bool>(
+        () => super.hasDefaultKotPrinter,
+        name: '_PrinterStore.hasDefaultKotPrinter',
+      )).value;
   Computed<bool>? _$hasDefaultReceiptPrinterComputed;
 
   @override
-  bool get hasDefaultReceiptPrinter => (_$hasDefaultReceiptPrinterComputed ??=
-          Computed<bool>(() => super.hasDefaultReceiptPrinter,
-              name: '_PrinterStore.hasDefaultReceiptPrinter'))
-      .value;
+  bool get hasDefaultReceiptPrinter =>
+      (_$hasDefaultReceiptPrinterComputed ??= Computed<bool>(
+        () => super.hasDefaultReceiptPrinter,
+        name: '_PrinterStore.hasDefaultReceiptPrinter',
+      )).value;
   Computed<List<SavedPrinterModel>>? _$bluetoothPrintersComputed;
 
   @override
   List<SavedPrinterModel> get bluetoothPrinters =>
       (_$bluetoothPrintersComputed ??= Computed<List<SavedPrinterModel>>(
-              () => super.bluetoothPrinters,
-              name: '_PrinterStore.bluetoothPrinters'))
-          .value;
+        () => super.bluetoothPrinters,
+        name: '_PrinterStore.bluetoothPrinters',
+      )).value;
   Computed<List<SavedPrinterModel>>? _$wifiPrintersComputed;
 
   @override
-  List<SavedPrinterModel> get wifiPrinters => (_$wifiPrintersComputed ??=
-          Computed<List<SavedPrinterModel>>(() => super.wifiPrinters,
-              name: '_PrinterStore.wifiPrinters'))
-      .value;
+  List<SavedPrinterModel> get wifiPrinters =>
+      (_$wifiPrintersComputed ??= Computed<List<SavedPrinterModel>>(
+        () => super.wifiPrinters,
+        name: '_PrinterStore.wifiPrinters',
+      )).value;
   Computed<List<SavedPrinterModel>>? _$windowsPrintersComputed;
 
   @override
-  List<SavedPrinterModel> get windowsPrinters => (_$windowsPrintersComputed ??=
-          Computed<List<SavedPrinterModel>>(() => super.windowsPrinters,
-              name: '_PrinterStore.windowsPrinters'))
-      .value;
+  List<SavedPrinterModel> get windowsPrinters =>
+      (_$windowsPrintersComputed ??= Computed<List<SavedPrinterModel>>(
+        () => super.windowsPrinters,
+        name: '_PrinterStore.windowsPrinters',
+      )).value;
 
-  late final _$savedPrintersAtom =
-      Atom(name: '_PrinterStore.savedPrinters', context: context);
+  late final _$savedPrintersAtom = Atom(
+    name: '_PrinterStore.savedPrinters',
+    context: context,
+  );
 
   @override
   ObservableList<SavedPrinterModel> get savedPrinters {
@@ -62,8 +68,10 @@ mixin _$PrinterStore on _PrinterStore, Store {
     });
   }
 
-  late final _$defaultKotPrinterAtom =
-      Atom(name: '_PrinterStore.defaultKotPrinter', context: context);
+  late final _$defaultKotPrinterAtom = Atom(
+    name: '_PrinterStore.defaultKotPrinter',
+    context: context,
+  );
 
   @override
   SavedPrinterModel? get defaultKotPrinter {
@@ -78,8 +86,10 @@ mixin _$PrinterStore on _PrinterStore, Store {
     });
   }
 
-  late final _$defaultReceiptPrinterAtom =
-      Atom(name: '_PrinterStore.defaultReceiptPrinter', context: context);
+  late final _$defaultReceiptPrinterAtom = Atom(
+    name: '_PrinterStore.defaultReceiptPrinter',
+    context: context,
+  );
 
   @override
   SavedPrinterModel? get defaultReceiptPrinter {
@@ -89,14 +99,19 @@ mixin _$PrinterStore on _PrinterStore, Store {
 
   @override
   set defaultReceiptPrinter(SavedPrinterModel? value) {
-    _$defaultReceiptPrinterAtom.reportWrite(value, super.defaultReceiptPrinter,
-        () {
-      super.defaultReceiptPrinter = value;
-    });
+    _$defaultReceiptPrinterAtom.reportWrite(
+      value,
+      super.defaultReceiptPrinter,
+      () {
+        super.defaultReceiptPrinter = value;
+      },
+    );
   }
 
-  late final _$discoveredDevicesAtom =
-      Atom(name: '_PrinterStore.discoveredDevices', context: context);
+  late final _$discoveredDevicesAtom = Atom(
+    name: '_PrinterStore.discoveredDevices',
+    context: context,
+  );
 
   @override
   ObservableList<DiscoveredPrinter> get discoveredDevices {
@@ -111,8 +126,10 @@ mixin _$PrinterStore on _PrinterStore, Store {
     });
   }
 
-  late final _$isScanningAtom =
-      Atom(name: '_PrinterStore.isScanning', context: context);
+  late final _$isScanningAtom = Atom(
+    name: '_PrinterStore.isScanning',
+    context: context,
+  );
 
   @override
   bool get isScanning {
@@ -127,8 +144,10 @@ mixin _$PrinterStore on _PrinterStore, Store {
     });
   }
 
-  late final _$isConnectingAtom =
-      Atom(name: '_PrinterStore.isConnecting', context: context);
+  late final _$isConnectingAtom = Atom(
+    name: '_PrinterStore.isConnecting',
+    context: context,
+  );
 
   @override
   bool get isConnecting {
@@ -143,8 +162,10 @@ mixin _$PrinterStore on _PrinterStore, Store {
     });
   }
 
-  late final _$connectionStatusAtom =
-      Atom(name: '_PrinterStore.connectionStatus', context: context);
+  late final _$connectionStatusAtom = Atom(
+    name: '_PrinterStore.connectionStatus',
+    context: context,
+  );
 
   @override
   String get connectionStatus {
@@ -159,8 +180,10 @@ mixin _$PrinterStore on _PrinterStore, Store {
     });
   }
 
-  late final _$errorMessageAtom =
-      Atom(name: '_PrinterStore.errorMessage', context: context);
+  late final _$errorMessageAtom = Atom(
+    name: '_PrinterStore.errorMessage',
+    context: context,
+  );
 
   @override
   String? get errorMessage {
@@ -175,8 +198,10 @@ mixin _$PrinterStore on _PrinterStore, Store {
     });
   }
 
-  late final _$isPrintingAtom =
-      Atom(name: '_PrinterStore.isPrinting', context: context);
+  late final _$isPrintingAtom = Atom(
+    name: '_PrinterStore.isPrinting',
+    context: context,
+  );
 
   @override
   bool get isPrinting {
@@ -191,167 +216,218 @@ mixin _$PrinterStore on _PrinterStore, Store {
     });
   }
 
-  late final _$loadSavedPrintersAsyncAction =
-      AsyncAction('_PrinterStore.loadSavedPrinters', context: context);
+  late final _$loadSavedPrintersAsyncAction = AsyncAction(
+    '_PrinterStore.loadSavedPrinters',
+    context: context,
+  );
 
   @override
   Future<void> loadSavedPrinters() {
     return _$loadSavedPrintersAsyncAction.run(() => super.loadSavedPrinters());
   }
 
-  late final _$savePrinterAsyncAction =
-      AsyncAction('_PrinterStore.savePrinter', context: context);
+  late final _$savePrinterAsyncAction = AsyncAction(
+    '_PrinterStore.savePrinter',
+    context: context,
+  );
 
   @override
   Future<void> savePrinter(SavedPrinterModel printer) {
     return _$savePrinterAsyncAction.run(() => super.savePrinter(printer));
   }
 
-  late final _$deletePrinterAsyncAction =
-      AsyncAction('_PrinterStore.deletePrinter', context: context);
+  late final _$deletePrinterAsyncAction = AsyncAction(
+    '_PrinterStore.deletePrinter',
+    context: context,
+  );
 
   @override
   Future<void> deletePrinter(String id) {
     return _$deletePrinterAsyncAction.run(() => super.deletePrinter(id));
   }
 
-  late final _$setDefaultForRoleAsyncAction =
-      AsyncAction('_PrinterStore.setDefaultForRole', context: context);
+  late final _$setDefaultForRoleAsyncAction = AsyncAction(
+    '_PrinterStore.setDefaultForRole',
+    context: context,
+  );
 
   @override
   Future<void> setDefaultForRole(String printerId, String role) {
-    return _$setDefaultForRoleAsyncAction
-        .run(() => super.setDefaultForRole(printerId, role));
+    return _$setDefaultForRoleAsyncAction.run(
+      () => super.setDefaultForRole(printerId, role),
+    );
   }
 
-  late final _$addWifiPrinterAsyncAction =
-      AsyncAction('_PrinterStore.addWifiPrinter', context: context);
+  late final _$addWifiPrinterAsyncAction = AsyncAction(
+    '_PrinterStore.addWifiPrinter',
+    context: context,
+  );
 
   @override
-  Future<void> addWifiPrinter(
-      {required String name,
-      required String ip,
-      int port = 9100,
-      int paperSize = 80,
-      String role = 'both',
-      String? assignRole}) {
-    return _$addWifiPrinterAsyncAction.run(() => super.addWifiPrinter(
+  Future<void> addWifiPrinter({
+    required String name,
+    required String ip,
+    int port = 9100,
+    int paperSize = 80,
+    String role = 'both',
+    String? assignRole,
+  }) {
+    return _$addWifiPrinterAsyncAction.run(
+      () => super.addWifiPrinter(
         name: name,
         ip: ip,
         port: port,
         paperSize: paperSize,
         role: role,
-        assignRole: assignRole));
+        assignRole: assignRole,
+      ),
+    );
   }
 
-  late final _$saveWindowsPrinterAsyncAction =
-      AsyncAction('_PrinterStore.saveWindowsPrinter', context: context);
+  late final _$saveWindowsPrinterAsyncAction = AsyncAction(
+    '_PrinterStore.saveWindowsPrinter',
+    context: context,
+  );
 
   @override
-  Future<void> saveWindowsPrinter(
-      {required String name,
-      required String queueName,
-      int paperSize = 80,
-      String role = 'both',
-      String? assignRole,
-      bool asPdfPrinter = false}) {
-    return _$saveWindowsPrinterAsyncAction.run(() => super.saveWindowsPrinter(
+  Future<void> saveWindowsPrinter({
+    required String name,
+    required String queueName,
+    int paperSize = 80,
+    String role = 'both',
+    String? assignRole,
+    bool asPdfPrinter = false,
+  }) {
+    return _$saveWindowsPrinterAsyncAction.run(
+      () => super.saveWindowsPrinter(
         name: name,
         queueName: queueName,
         paperSize: paperSize,
         role: role,
         assignRole: assignRole,
-        asPdfPrinter: asPdfPrinter));
+        asPdfPrinter: asPdfPrinter,
+      ),
+    );
   }
 
-  late final _$testWifiConnectionAsyncAction =
-      AsyncAction('_PrinterStore.testWifiConnection', context: context);
+  late final _$testWifiConnectionAsyncAction = AsyncAction(
+    '_PrinterStore.testWifiConnection',
+    context: context,
+  );
 
   @override
   Future<bool> testWifiConnection(String ip, int port) {
-    return _$testWifiConnectionAsyncAction
-        .run(() => super.testWifiConnection(ip, port));
+    return _$testWifiConnectionAsyncAction.run(
+      () => super.testWifiConnection(ip, port),
+    );
   }
 
-  late final _$startBluetoothScanAsyncAction =
-      AsyncAction('_PrinterStore.startBluetoothScan', context: context);
+  late final _$startBluetoothScanAsyncAction = AsyncAction(
+    '_PrinterStore.startBluetoothScan',
+    context: context,
+  );
 
   @override
   Future<void> startBluetoothScan() {
-    return _$startBluetoothScanAsyncAction
-        .run(() => super.startBluetoothScan());
+    return _$startBluetoothScanAsyncAction.run(
+      () => super.startBluetoothScan(),
+    );
   }
 
-  late final _$startUsbScanAsyncAction =
-      AsyncAction('_PrinterStore.startUsbScan', context: context);
+  late final _$startUsbScanAsyncAction = AsyncAction(
+    '_PrinterStore.startUsbScan',
+    context: context,
+  );
 
   @override
   Future<void> startUsbScan() {
     return _$startUsbScanAsyncAction.run(() => super.startUsbScan());
   }
 
-  late final _$saveUsbPrinterAsyncAction =
-      AsyncAction('_PrinterStore.saveUsbPrinter', context: context);
+  late final _$saveUsbPrinterAsyncAction = AsyncAction(
+    '_PrinterStore.saveUsbPrinter',
+    context: context,
+  );
 
   @override
-  Future<void> saveUsbPrinter(
-      {required DiscoveredPrinter device,
-      required String name,
-      int paperSize = 80,
-      String role = 'both',
-      String? assignRole}) {
-    return _$saveUsbPrinterAsyncAction.run(() => super.saveUsbPrinter(
+  Future<void> saveUsbPrinter({
+    required DiscoveredPrinter device,
+    required String name,
+    int paperSize = 80,
+    String role = 'both',
+    String? assignRole,
+  }) {
+    return _$saveUsbPrinterAsyncAction.run(
+      () => super.saveUsbPrinter(
         device: device,
         name: name,
         paperSize: paperSize,
         role: role,
-        assignRole: assignRole));
+        assignRole: assignRole,
+      ),
+    );
   }
 
-  late final _$saveBluetoothPrinterAsyncAction =
-      AsyncAction('_PrinterStore.saveBluetoothPrinter', context: context);
+  late final _$saveBluetoothPrinterAsyncAction = AsyncAction(
+    '_PrinterStore.saveBluetoothPrinter',
+    context: context,
+  );
 
   @override
-  Future<void> saveBluetoothPrinter(
-      {required DiscoveredPrinter device,
-      required String name,
-      int paperSize = 80,
-      String role = 'both',
-      String? assignRole}) {
-    return _$saveBluetoothPrinterAsyncAction.run(() => super
-        .saveBluetoothPrinter(
-            device: device,
-            name: name,
-            paperSize: paperSize,
-            role: role,
-            assignRole: assignRole));
+  Future<void> saveBluetoothPrinter({
+    required DiscoveredPrinter device,
+    required String name,
+    int paperSize = 80,
+    String role = 'both',
+    String? assignRole,
+  }) {
+    return _$saveBluetoothPrinterAsyncAction.run(
+      () => super.saveBluetoothPrinter(
+        device: device,
+        name: name,
+        paperSize: paperSize,
+        role: role,
+        assignRole: assignRole,
+      ),
+    );
   }
 
-  late final _$sendBytesAsyncAction =
-      AsyncAction('_PrinterStore.sendBytes', context: context);
+  late final _$sendBytesAsyncAction = AsyncAction(
+    '_PrinterStore.sendBytes',
+    context: context,
+  );
 
   @override
-  Future<bool> sendBytes(List<int> bytes, SavedPrinterModel printer,
-      {bool verifyDelivery = false}) {
+  Future<bool> sendBytes(
+    List<int> bytes,
+    SavedPrinterModel printer, {
+    bool verifyDelivery = false,
+  }) {
     return _$sendBytesAsyncAction.run(
-        () => super.sendBytes(bytes, printer, verifyDelivery: verifyDelivery));
+      () => super.sendBytes(bytes, printer, verifyDelivery: verifyDelivery),
+    );
   }
 
-  late final _$testPrintAsyncAction =
-      AsyncAction('_PrinterStore.testPrint', context: context);
+  late final _$testPrintAsyncAction = AsyncAction(
+    '_PrinterStore.testPrint',
+    context: context,
+  );
 
   @override
   Future<bool> testPrint(SavedPrinterModel printer) {
     return _$testPrintAsyncAction.run(() => super.testPrint(printer));
   }
 
-  late final _$_PrinterStoreActionController =
-      ActionController(name: '_PrinterStore', context: context);
+  late final _$_PrinterStoreActionController = ActionController(
+    name: '_PrinterStore',
+    context: context,
+  );
 
   @override
   void stopScan() {
     final _$actionInfo = _$_PrinterStoreActionController.startAction(
-        name: '_PrinterStore.stopScan');
+      name: '_PrinterStore.stopScan',
+    );
     try {
       return super.stopScan();
     } finally {

@@ -12,34 +12,38 @@ mixin _$SupplierStore on _SupplierStore, Store {
   Computed<List<SupplierModel>>? _$filteredSuppliersComputed;
 
   @override
-  List<SupplierModel> get filteredSuppliers => (_$filteredSuppliersComputed ??=
-          Computed<List<SupplierModel>>(() => super.filteredSuppliers,
-              name: '_SupplierStore.filteredSuppliers'))
-      .value;
+  List<SupplierModel> get filteredSuppliers =>
+      (_$filteredSuppliersComputed ??= Computed<List<SupplierModel>>(
+        () => super.filteredSuppliers,
+        name: '_SupplierStore.filteredSuppliers',
+      )).value;
   Computed<int>? _$supplierCountComputed;
 
   @override
-  int get supplierCount =>
-      (_$supplierCountComputed ??= Computed<int>(() => super.supplierCount,
-              name: '_SupplierStore.supplierCount'))
-          .value;
+  int get supplierCount => (_$supplierCountComputed ??= Computed<int>(
+    () => super.supplierCount,
+    name: '_SupplierStore.supplierCount',
+  )).value;
   Computed<bool>? _$hasSelectionComputed;
 
   @override
-  bool get hasSelection =>
-      (_$hasSelectionComputed ??= Computed<bool>(() => super.hasSelection,
-              name: '_SupplierStore.hasSelection'))
-          .value;
+  bool get hasSelection => (_$hasSelectionComputed ??= Computed<bool>(
+    () => super.hasSelection,
+    name: '_SupplierStore.hasSelection',
+  )).value;
   Computed<double>? _$totalOutstandingComputed;
 
   @override
-  double get totalOutstanding => (_$totalOutstandingComputed ??=
-          Computed<double>(() => super.totalOutstanding,
-              name: '_SupplierStore.totalOutstanding'))
-      .value;
+  double get totalOutstanding =>
+      (_$totalOutstandingComputed ??= Computed<double>(
+        () => super.totalOutstanding,
+        name: '_SupplierStore.totalOutstanding',
+      )).value;
 
-  late final _$suppliersAtom =
-      Atom(name: '_SupplierStore.suppliers', context: context);
+  late final _$suppliersAtom = Atom(
+    name: '_SupplierStore.suppliers',
+    context: context,
+  );
 
   @override
   ObservableList<SupplierModel> get suppliers {
@@ -54,8 +58,10 @@ mixin _$SupplierStore on _SupplierStore, Store {
     });
   }
 
-  late final _$searchResultsAtom =
-      Atom(name: '_SupplierStore.searchResults', context: context);
+  late final _$searchResultsAtom = Atom(
+    name: '_SupplierStore.searchResults',
+    context: context,
+  );
 
   @override
   ObservableList<SupplierModel> get searchResults {
@@ -70,8 +76,10 @@ mixin _$SupplierStore on _SupplierStore, Store {
     });
   }
 
-  late final _$searchQueryAtom =
-      Atom(name: '_SupplierStore.searchQuery', context: context);
+  late final _$searchQueryAtom = Atom(
+    name: '_SupplierStore.searchQuery',
+    context: context,
+  );
 
   @override
   String get searchQuery {
@@ -86,8 +94,10 @@ mixin _$SupplierStore on _SupplierStore, Store {
     });
   }
 
-  late final _$selectedSupplierAtom =
-      Atom(name: '_SupplierStore.selectedSupplier', context: context);
+  late final _$selectedSupplierAtom = Atom(
+    name: '_SupplierStore.selectedSupplier',
+    context: context,
+  );
 
   @override
   SupplierModel? get selectedSupplier {
@@ -102,84 +112,104 @@ mixin _$SupplierStore on _SupplierStore, Store {
     });
   }
 
-  late final _$loadSuppliersAsyncAction =
-      AsyncAction('_SupplierStore.loadSuppliers', context: context);
+  late final _$loadSuppliersAsyncAction = AsyncAction(
+    '_SupplierStore.loadSuppliers',
+    context: context,
+  );
 
   @override
   Future<void> loadSuppliers() {
     return _$loadSuppliersAsyncAction.run(() => super.loadSuppliers());
   }
 
-  late final _$addSupplierAsyncAction =
-      AsyncAction('_SupplierStore.addSupplier', context: context);
+  late final _$addSupplierAsyncAction = AsyncAction(
+    '_SupplierStore.addSupplier',
+    context: context,
+  );
 
   @override
   Future<void> addSupplier(SupplierModel supplier) {
     return _$addSupplierAsyncAction.run(() => super.addSupplier(supplier));
   }
 
-  late final _$updateSupplierAsyncAction =
-      AsyncAction('_SupplierStore.updateSupplier', context: context);
+  late final _$updateSupplierAsyncAction = AsyncAction(
+    '_SupplierStore.updateSupplier',
+    context: context,
+  );
 
   @override
   Future<void> updateSupplier(SupplierModel supplier) {
-    return _$updateSupplierAsyncAction
-        .run(() => super.updateSupplier(supplier));
+    return _$updateSupplierAsyncAction.run(
+      () => super.updateSupplier(supplier),
+    );
   }
 
-  late final _$deleteSupplierAsyncAction =
-      AsyncAction('_SupplierStore.deleteSupplier', context: context);
+  late final _$deleteSupplierAsyncAction = AsyncAction(
+    '_SupplierStore.deleteSupplier',
+    context: context,
+  );
 
   @override
   Future<void> deleteSupplier(String supplierId) {
-    return _$deleteSupplierAsyncAction
-        .run(() => super.deleteSupplier(supplierId));
+    return _$deleteSupplierAsyncAction.run(
+      () => super.deleteSupplier(supplierId),
+    );
   }
 
-  late final _$searchSuppliersAsyncAction =
-      AsyncAction('_SupplierStore.searchSuppliers', context: context);
+  late final _$searchSuppliersAsyncAction = AsyncAction(
+    '_SupplierStore.searchSuppliers',
+    context: context,
+  );
 
   @override
   Future<void> searchSuppliers(String query) {
     return _$searchSuppliersAsyncAction.run(() => super.searchSuppliers(query));
   }
 
-  late final _$recordBalanceMovementAsyncAction =
-      AsyncAction('_SupplierStore.recordBalanceMovement', context: context);
+  late final _$recordBalanceMovementAsyncAction = AsyncAction(
+    '_SupplierStore.recordBalanceMovement',
+    context: context,
+  );
 
   @override
-  Future<void> recordBalanceMovement(
-      {required String supplierId,
-      required double amount,
-      required SupplierLedgerType type,
-      required String description,
-      String? docNumber,
-      String? docId,
-      String? paymentMode,
-      String? referenceNo,
-      String? note,
-      String? date}) {
-    return _$recordBalanceMovementAsyncAction.run(() => super
-        .recordBalanceMovement(
-            supplierId: supplierId,
-            amount: amount,
-            type: type,
-            description: description,
-            docNumber: docNumber,
-            docId: docId,
-            paymentMode: paymentMode,
-            referenceNo: referenceNo,
-            note: note,
-            date: date));
+  Future<void> recordBalanceMovement({
+    required String supplierId,
+    required double amount,
+    required SupplierLedgerType type,
+    required String description,
+    String? docNumber,
+    String? docId,
+    String? paymentMode,
+    String? referenceNo,
+    String? note,
+    String? date,
+  }) {
+    return _$recordBalanceMovementAsyncAction.run(
+      () => super.recordBalanceMovement(
+        supplierId: supplierId,
+        amount: amount,
+        type: type,
+        description: description,
+        docNumber: docNumber,
+        docId: docId,
+        paymentMode: paymentMode,
+        referenceNo: referenceNo,
+        note: note,
+        date: date,
+      ),
+    );
   }
 
-  late final _$_SupplierStoreActionController =
-      ActionController(name: '_SupplierStore', context: context);
+  late final _$_SupplierStoreActionController = ActionController(
+    name: '_SupplierStore',
+    context: context,
+  );
 
   @override
   void setSearchQuery(String query) {
     final _$actionInfo = _$_SupplierStoreActionController.startAction(
-        name: '_SupplierStore.setSearchQuery');
+      name: '_SupplierStore.setSearchQuery',
+    );
     try {
       return super.setSearchQuery(query);
     } finally {
@@ -190,7 +220,8 @@ mixin _$SupplierStore on _SupplierStore, Store {
   @override
   void selectSupplier(SupplierModel? supplier) {
     final _$actionInfo = _$_SupplierStoreActionController.startAction(
-        name: '_SupplierStore.selectSupplier');
+      name: '_SupplierStore.selectSupplier',
+    );
     try {
       return super.selectSupplier(supplier);
     } finally {
@@ -201,7 +232,8 @@ mixin _$SupplierStore on _SupplierStore, Store {
   @override
   void clearSelection() {
     final _$actionInfo = _$_SupplierStoreActionController.startAction(
-        name: '_SupplierStore.clearSelection');
+      name: '_SupplierStore.clearSelection',
+    );
     try {
       return super.clearSelection();
     } finally {

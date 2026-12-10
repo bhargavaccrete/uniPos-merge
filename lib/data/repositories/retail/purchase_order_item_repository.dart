@@ -1,4 +1,4 @@
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 import '../../models/retail/hive_model/purchase_order_item_model_212.dart';
 
 class PurchaseOrderItemRepository {

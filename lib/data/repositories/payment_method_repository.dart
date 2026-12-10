@@ -1,4 +1,4 @@
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:billberrylite/models/payment_method.dart';
 import 'package:uuid/uuid.dart';
 

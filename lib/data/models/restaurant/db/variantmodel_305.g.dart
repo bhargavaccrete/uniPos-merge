@@ -8,7 +8,7 @@ part of 'variantmodel_305.dart';
 
 class VariantModelAdapter extends TypeAdapter<VariantModel> {
   @override
-  final int typeId = 105;
+  final typeId = 105;
 
   @override
   VariantModel read(BinaryReader reader) {
@@ -22,7 +22,7 @@ class VariantModelAdapter extends TypeAdapter<VariantModel> {
       createdTime: fields[2] as DateTime?,
       lastEditedTime: fields[3] as DateTime?,
       editedBy: fields[4] as String?,
-      editCount: fields[5] as int,
+      editCount: fields[5] == null ? 0 : (fields[5] as num).toInt(),
     );
   }
 

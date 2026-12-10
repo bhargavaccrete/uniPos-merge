@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'dart:convert';
 import 'dart:typed_data';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -193,7 +194,7 @@ class StoreSettingsService {
       final businessDetails = _businessDetailsRepo.get();
       return businessDetails?.logo;
     } catch (e) {
-      print('Error getting logo from Hive: $e');
+      debugPrint('Error getting logo from Hive: $e');
       return null;
     }
   }
@@ -203,7 +204,7 @@ class StoreSettingsService {
     try {
       final currentDetails = _businessDetailsRepo.get();
       if (currentDetails == null) {
-        print('Error: No business details found in Hive');
+        debugPrint('Error: No business details found in Hive');
         return false;
       }
 
@@ -212,7 +213,7 @@ class StoreSettingsService {
       await _businessDetailsRepo.save(updatedDetails);
       return true;
     } catch (e) {
-      print('Error saving logo to Hive: $e');
+      debugPrint('Error saving logo to Hive: $e');
       return false;
     }
   }
@@ -222,7 +223,7 @@ class StoreSettingsService {
     try {
       final currentDetails = _businessDetailsRepo.get();
       if (currentDetails == null) {
-        print('Error: No business details found in Hive');
+        debugPrint('Error: No business details found in Hive');
         return false;
       }
 
@@ -231,7 +232,7 @@ class StoreSettingsService {
       await _businessDetailsRepo.save(updatedDetails);
       return true;
     } catch (e) {
-      print('Error deleting logo from Hive: $e');
+      debugPrint('Error deleting logo from Hive: $e');
       return false;
     }
   }

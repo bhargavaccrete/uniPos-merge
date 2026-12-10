@@ -9,7 +9,7 @@ part of 'session_model.dart';
 class RestaurantSessionModelAdapter
     extends TypeAdapter<RestaurantSessionModel> {
   @override
-  final int typeId = 131;
+  final typeId = 131;
 
   @override
   RestaurantSessionModel read(BinaryReader reader) {
@@ -21,9 +21,9 @@ class RestaurantSessionModelAdapter
       sessionId: fields[0] as String,
       startTime: fields[1] as DateTime,
       endTime: fields[2] as DateTime?,
-      openingCash: fields[3] as double,
-      closingCash: fields[4] as double?,
-      isClosed: fields[5] as bool,
+      openingCash: (fields[3] as num).toDouble(),
+      closingCash: (fields[4] as num?)?.toDouble(),
+      isClosed: fields[5] == null ? false : fields[5] as bool,
     );
   }
 

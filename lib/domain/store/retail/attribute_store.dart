@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:mobx/mobx.dart';
 import 'package:uuid/uuid.dart';
 
@@ -151,12 +152,12 @@ abstract class _AttributeStoreBase with Store {
         try {
           await loadValuesForAttribute(attr.attributeId);
         } catch (e) {
-          print('⚠️ Error loading values for attribute ${attr.name}: $e');
+          debugPrint('⚠️ Error loading values for attribute ${attr.name}: $e');
           // Continue with other attributes
         }
       }
     } catch (e) {
-      print('❌ Error loading attributes: $e');
+      debugPrint('❌ Error loading attributes: $e');
       errorMessage = 'Failed to load attributes: $e';
       // Initialize with empty list on error
       attributes = ObservableList<AttributeModel>();
@@ -183,7 +184,7 @@ abstract class _AttributeStoreBase with Store {
       // Auto-fix corruption before checking
       final wasCorrupted = await _repository.checkAndFixCorruption();
       if (wasCorrupted) {
-        print('🔧 Fixed corrupted data, reloading attributes...');
+        debugPrint('🔧 Fixed corrupted data, reloading attributes...');
         await loadAttributes();
       }
 
@@ -191,7 +192,7 @@ abstract class _AttributeStoreBase with Store {
       final exists = await _repository.attributeNameExists(name);
       if (exists) {
         errorMessage = 'Attribute "$name" already exists from imported data';
-        print('ℹ️ Attribute "$name" already exists, skipping creation');
+        debugPrint('ℹ️ Attribute "$name" already exists, skipping creation');
         return false;
       }
 
@@ -209,10 +210,10 @@ abstract class _AttributeStoreBase with Store {
       attributes.add(attribute);
       attributeValues[attribute.attributeId] = ObservableList<AttributeValueModel>();
 
-      print('✅ Created attribute: $name');
+      debugPrint('✅ Created attribute: $name');
       return true;
     } catch (e) {
-      print('❌ Error adding attribute "$name": $e');
+      debugPrint('❌ Error adding attribute "$name": $e');
       errorMessage = 'Failed to add attribute "$name": ${e.toString()}';
       return false;
     }
@@ -662,10 +663,6 @@ abstract class _AttributeStoreBase with Store {
       result.putIfAbsent(key, () => value);
     });
 
-
-    // addLegacy('Size', variant.size);
-    // addLegacy('Color', variant.color);
-    // addLegacy('Weight', variant.weight);
 
     return result;
   }

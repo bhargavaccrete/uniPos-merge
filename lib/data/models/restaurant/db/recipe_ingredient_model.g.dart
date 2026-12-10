@@ -8,7 +8,7 @@ part of 'recipe_ingredient_model.dart';
 
 class RecipeIngredientModelAdapter extends TypeAdapter<RecipeIngredientModel> {
   @override
-  final int typeId = 136;
+  final typeId = 136;
 
   @override
   RecipeIngredientModel read(BinaryReader reader) {
@@ -18,11 +18,11 @@ class RecipeIngredientModelAdapter extends TypeAdapter<RecipeIngredientModel> {
     };
     return RecipeIngredientModel(
       ingredientItemId: fields[0] as String,
-      quantity: fields[1] as double,
+      quantity: (fields[1] as num).toDouble(),
       unit: fields[2] as String?,
-      wastagePercent: fields[3] == null ? 0.0 : fields[3] as double,
+      wastagePercent: fields[3] == null ? 0.0 : (fields[3] as num).toDouble(),
       note: fields[4] as String?,
-      conversionFactor: fields[5] == null ? 1.0 : fields[5] as double,
+      conversionFactor: fields[5] == null ? 1.0 : (fields[5] as num).toDouble(),
     );
   }
 

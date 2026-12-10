@@ -9,7 +9,7 @@ import 'package:billberrylite/domain/services/restaurant/day_management_service.
 import 'package:billberrylite/domain/services/restaurant/refund_service.dart';
 import '../../../core/constants/hive_box_names.dart';
 import '../../../data/models/restaurant/db/cash_movement_model.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:billberrylite/util/restaurant/order_status_filter.dart';
 import 'package:billberrylite/util/restaurant/payment_mode_summary.dart';
 import 'package:billberrylite/util/restaurant/refund_allocation.dart';

@@ -8,7 +8,7 @@ part of 'itemvariantemodel_312.dart';
 
 class ItemVarianteAdapter extends TypeAdapter<ItemVariante> {
   @override
-  final int typeId = 112;
+  final typeId = 112;
 
   @override
   ItemVariante read(BinaryReader reader) {
@@ -18,9 +18,9 @@ class ItemVarianteAdapter extends TypeAdapter<ItemVariante> {
     };
     return ItemVariante(
       variantId: fields[0] as String,
-      price: fields[1] as double,
+      price: (fields[1] as num).toDouble(),
       trackInventory: fields[2] as bool?,
-      stockQuantity: fields[3] as double?,
+      stockQuantity: (fields[3] as num?)?.toDouble(),
     );
   }
 

@@ -8,7 +8,7 @@ part of 'attendance_model.dart';
 
 class AttendanceModelAdapter extends TypeAdapter<AttendanceModel> {
   @override
-  final int typeId = 132;
+  final typeId = 132;
 
   @override
   AttendanceModel read(BinaryReader reader) {
@@ -22,11 +22,11 @@ class AttendanceModelAdapter extends TypeAdapter<AttendanceModel> {
       staffRole: fields[2] as String,
       clockIn: fields[3] as DateTime,
       clockOut: fields[4] as DateTime?,
-      totalMinutes: fields[5] as int?,
+      totalMinutes: (fields[5] as num?)?.toInt(),
       date: fields[6] as String,
       sessionId: fields[7] as String?,
       breakStartTime: fields[8] as DateTime?,
-      breakTotalMinutes: fields[9] as int?,
+      breakTotalMinutes: (fields[9] as num?)?.toInt(),
       staffId: fields[10] as String?,
     );
   }

@@ -1,4 +1,4 @@
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 import '../../models/retail/hive_model/sale_item_model_204.dart';
 
 /// Repository layer for SaleItem data access

@@ -1413,9 +1413,6 @@ class _ProductSearchDialogState extends State<_ProductSearchDialog> {
 
   String _getVariantDescription(VarianteModel variant) {
     List<String> parts = [];
-    // if (variant.size != null) parts.add(variant.size!);
-    // if (variant.color != null) parts.add(variant.color!);
-    // if (variant.weight != null) parts.add(variant.weight!);
     if (variant.customAttributes != null &&
         variant.customAttributes!.isNotEmpty) {
       for (var entry in variant.customAttributes!.entries) {
@@ -1746,9 +1743,6 @@ class _QuantityConfirmationDialogState
 
   String _getVariantDescription(VarianteModel variant) {
     List<String> parts = [];
-    // if (variant.size != null) parts.add(variant.size!);
-    // if (variant.color != null) parts.add(variant.color!);
-    // if (variant.weight != null) parts.add(variant.weight!);
     if (variant.customAttributes != null &&
         variant.customAttributes!.isNotEmpty) {
       for (var entry in variant.customAttributes!.entries) {

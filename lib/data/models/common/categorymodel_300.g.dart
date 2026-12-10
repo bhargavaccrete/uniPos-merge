@@ -8,7 +8,7 @@ part of 'categorymodel_300.dart';
 
 class CategoryAdapter extends TypeAdapter<Category> {
   @override
-  final int typeId = 100;
+  final typeId = 100;
 
   @override
   Category read(BinaryReader reader) {
@@ -22,7 +22,7 @@ class CategoryAdapter extends TypeAdapter<Category> {
       createdTime: fields[3] as DateTime?,
       lastEditedTime: fields[4] as DateTime?,
       editedBy: fields[5] as String?,
-      editCount: fields[6] as int,
+      editCount: fields[6] == null ? 0 : (fields[6] as num).toInt(),
     );
   }
 

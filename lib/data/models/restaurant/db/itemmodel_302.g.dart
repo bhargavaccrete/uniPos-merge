@@ -8,7 +8,7 @@ part of 'itemmodel_302.dart';
 
 class ItemsAdapter extends TypeAdapter<Items> {
   @override
-  final int typeId = 102;
+  final typeId = 102;
 
   @override
   Items read(BinaryReader reader) {
@@ -19,28 +19,36 @@ class ItemsAdapter extends TypeAdapter<Items> {
     return Items(
       id: fields[0] as String,
       name: fields[1] as String,
-      price: fields[3] as double?,
+      price: (fields[3] as num?)?.toDouble(),
       description: fields[4] as String?,
       categoryOfItem: fields[5] as String?,
       imageBytes: fields[2] as Uint8List?,
       isVeg: fields[6] as String?,
       unit: fields[7] as String?,
-      isSoldByWeight: fields[16] as bool,
-      variant: (fields[8] as List?)?.cast<ItemVariante>(),
-      choiceIds: (fields[9] as List?)?.cast<String>(),
-      extraId: (fields[10] as List?)?.cast<String>(),
-      taxRate: fields[11] as double?,
-      isEnabled: fields[12] as bool,
-      trackInventory: fields[13] as bool,
-      stockQuantity: fields[14] as double,
-      allowOrderWhenOutOfStock: fields[15] as bool,
+      isSoldByWeight: fields[16] == null ? false : fields[16] as bool,
+      variant: fields[8] == null
+          ? const []
+          : (fields[8] as List?)?.cast<ItemVariante>(),
+      choiceIds: fields[9] == null
+          ? const []
+          : (fields[9] as List?)?.cast<String>(),
+      extraId: fields[10] == null
+          ? const []
+          : (fields[10] as List?)?.cast<String>(),
+      taxRate: (fields[11] as num?)?.toDouble(),
+      isEnabled: fields[12] == null ? true : fields[12] as bool,
+      trackInventory: fields[13] == null ? false : fields[13] as bool,
+      stockQuantity: fields[14] == null ? 0.0 : (fields[14] as num).toDouble(),
+      allowOrderWhenOutOfStock: fields[15] == null ? true : fields[15] as bool,
       createdTime: fields[17] as DateTime?,
       lastEditedTime: fields[18] as DateTime?,
       editedBy: fields[19] as String?,
-      editCount: fields[20] as int,
-      extraConstraints: (fields[21] as Map?)?.map((dynamic k, dynamic v) =>
-          MapEntry(k as String, (v as Map).cast<String, int>())),
-      lowStockThreshold: fields[22] as double?,
+      editCount: fields[20] == null ? 0 : (fields[20] as num).toInt(),
+      extraConstraints: (fields[21] as Map?)?.map(
+        (dynamic k, dynamic v) =>
+            MapEntry(k as String, (v as Map).cast<String, int>()),
+      ),
+      lowStockThreshold: (fields[22] as num?)?.toDouble(),
       lowStockAlertEnabled: fields[23] == null ? false : fields[23] as bool,
       isFavorite: fields[24] == null ? false : fields[24] as bool,
       itemCode: fields[25] as String?,
@@ -48,7 +56,7 @@ class ItemsAdapter extends TypeAdapter<Items> {
       taxIds: (fields[27] as List?)?.cast<String>(),
       productType: fields[28] as String?,
       recipeId: fields[29] as String?,
-      lastPurchaseCost: fields[30] as double?,
+      lastPurchaseCost: (fields[30] as num?)?.toDouble(),
       sellDirectlyAtPos: fields[31] as bool?,
       prepMode: fields[32] as String?,
       makeFreshWhenOut: fields[33] == null ? false : fields[33] as bool,

@@ -1,4 +1,5 @@
-import 'package:hive/hive.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:hive_ce/hive.dart';
 import '../../models/retail/hive_model/variante_model_201.dart';
 import '../../../domain/services/retail/barcode_generator_service.dart';
 
@@ -113,7 +114,7 @@ class VariantRepository {
       return variant.copyWith(barcode: code);
     } catch (e) {
       // ignore: avoid_print
-      print('Barcode generation skipped for ${variant.varianteId}: $e');
+      debugPrint('Barcode generation skipped for ${variant.varianteId}: $e');
       return variant;
     }
   }

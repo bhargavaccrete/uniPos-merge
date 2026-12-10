@@ -49,7 +49,7 @@ Keep this picture in mind. Almost every restaurant-specific rule in this guide c
 
 A **database** keeps information after the app is closed. The restaurant side uses the same storage as retail:
 
-- **Hive** (`hive ^2.2.3`, `hive_flutter ^1.1.0`, `pubspec.yaml:42-43`) for all business data. There is no SQL layer.
+- **Hive** (`hive_ce ^2.24.0`, `hive_ce_flutter ^2.6.0` — the maintained drop-in for Hive v2, since 2026-12-09) for all business data. There is no SQL layer.
 - **SharedPreferences** for settings toggles (for example "Generate KOT", "Tax Is Inclusive", "Auto Serve Dine In On Payment"), the logged-in staff session and print settings.
 - **flutter_secure_storage** for the backup password and the license.
 

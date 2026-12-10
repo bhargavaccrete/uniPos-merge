@@ -12,34 +12,36 @@ mixin _$LicenseStore on _LicenseStore, Store {
   Computed<LicenseStatus>? _$statusComputed;
 
   @override
-  LicenseStatus get status =>
-      (_$statusComputed ??= Computed<LicenseStatus>(() => super.status,
-              name: '_LicenseStore.status'))
-          .value;
+  LicenseStatus get status => (_$statusComputed ??= Computed<LicenseStatus>(
+    () => super.status,
+    name: '_LicenseStore.status',
+  )).value;
   Computed<bool>? _$isLicensedComputed;
 
   @override
-  bool get isLicensed =>
-      (_$isLicensedComputed ??= Computed<bool>(() => super.isLicensed,
-              name: '_LicenseStore.isLicensed'))
-          .value;
+  bool get isLicensed => (_$isLicensedComputed ??= Computed<bool>(
+    () => super.isLicensed,
+    name: '_LicenseStore.isLicensed',
+  )).value;
   Computed<bool>? _$isExpiringSoonComputed;
 
   @override
-  bool get isExpiringSoon =>
-      (_$isExpiringSoonComputed ??= Computed<bool>(() => super.isExpiringSoon,
-              name: '_LicenseStore.isExpiringSoon'))
-          .value;
+  bool get isExpiringSoon => (_$isExpiringSoonComputed ??= Computed<bool>(
+    () => super.isExpiringSoon,
+    name: '_LicenseStore.isExpiringSoon',
+  )).value;
   Computed<DeviceInfo?>? _$deviceInfoComputed;
 
   @override
-  DeviceInfo? get deviceInfo =>
-      (_$deviceInfoComputed ??= Computed<DeviceInfo?>(() => super.deviceInfo,
-              name: '_LicenseStore.deviceInfo'))
-          .value;
+  DeviceInfo? get deviceInfo => (_$deviceInfoComputed ??= Computed<DeviceInfo?>(
+    () => super.deviceInfo,
+    name: '_LicenseStore.deviceInfo',
+  )).value;
 
-  late final _$licenseBypassedAtom =
-      Atom(name: '_LicenseStore.licenseBypassed', context: context);
+  late final _$licenseBypassedAtom = Atom(
+    name: '_LicenseStore.licenseBypassed',
+    context: context,
+  );
 
   @override
   bool get licenseBypassed {
@@ -54,8 +56,10 @@ mixin _$LicenseStore on _LicenseStore, Store {
     });
   }
 
-  late final _$licenseInfoAtom =
-      Atom(name: '_LicenseStore.licenseInfo', context: context);
+  late final _$licenseInfoAtom = Atom(
+    name: '_LicenseStore.licenseInfo',
+    context: context,
+  );
 
   @override
   LicenseInfo? get licenseInfo {
@@ -70,8 +74,10 @@ mixin _$LicenseStore on _LicenseStore, Store {
     });
   }
 
-  late final _$isLoadingAtom =
-      Atom(name: '_LicenseStore.isLoading', context: context);
+  late final _$isLoadingAtom = Atom(
+    name: '_LicenseStore.isLoading',
+    context: context,
+  );
 
   @override
   bool get isLoading {
@@ -86,8 +92,10 @@ mixin _$LicenseStore on _LicenseStore, Store {
     });
   }
 
-  late final _$errorMessageAtom =
-      Atom(name: '_LicenseStore.errorMessage', context: context);
+  late final _$errorMessageAtom = Atom(
+    name: '_LicenseStore.errorMessage',
+    context: context,
+  );
 
   @override
   String? get errorMessage {
@@ -102,8 +110,10 @@ mixin _$LicenseStore on _LicenseStore, Store {
     });
   }
 
-  late final _$isRequestingOtpAtom =
-      Atom(name: '_LicenseStore.isRequestingOtp', context: context);
+  late final _$isRequestingOtpAtom = Atom(
+    name: '_LicenseStore.isRequestingOtp',
+    context: context,
+  );
 
   @override
   bool get isRequestingOtp {
@@ -118,8 +128,10 @@ mixin _$LicenseStore on _LicenseStore, Store {
     });
   }
 
-  late final _$isVerifyingAtom =
-      Atom(name: '_LicenseStore.isVerifying', context: context);
+  late final _$isVerifyingAtom = Atom(
+    name: '_LicenseStore.isVerifying',
+    context: context,
+  );
 
   @override
   bool get isVerifying {
@@ -134,8 +146,10 @@ mixin _$LicenseStore on _LicenseStore, Store {
     });
   }
 
-  late final _$signupErrorAtom =
-      Atom(name: '_LicenseStore.signupError', context: context);
+  late final _$signupErrorAtom = Atom(
+    name: '_LicenseStore.signupError',
+    context: context,
+  );
 
   @override
   String? get signupError {
@@ -150,8 +164,10 @@ mixin _$LicenseStore on _LicenseStore, Store {
     });
   }
 
-  late final _$otpExpiresAtAtom =
-      Atom(name: '_LicenseStore.otpExpiresAt', context: context);
+  late final _$otpExpiresAtAtom = Atom(
+    name: '_LicenseStore.otpExpiresAt',
+    context: context,
+  );
 
   @override
   DateTime? get otpExpiresAt {
@@ -166,165 +182,214 @@ mixin _$LicenseStore on _LicenseStore, Store {
     });
   }
 
-  late final _$clearAllLicenseStateAsyncAction =
-      AsyncAction('_LicenseStore.clearAllLicenseState', context: context);
+  late final _$clearAllLicenseStateAsyncAction = AsyncAction(
+    '_LicenseStore.clearAllLicenseState',
+    context: context,
+  );
 
   @override
   Future<void> clearAllLicenseState() {
-    return _$clearAllLicenseStateAsyncAction
-        .run(() => super.clearAllLicenseState());
+    return _$clearAllLicenseStateAsyncAction.run(
+      () => super.clearAllLicenseState(),
+    );
   }
 
-  late final _$syncEntitlementsAsyncAction =
-      AsyncAction('_LicenseStore.syncEntitlements', context: context);
+  late final _$syncEntitlementsAsyncAction = AsyncAction(
+    '_LicenseStore.syncEntitlements',
+    context: context,
+  );
 
   @override
   Future<bool> syncEntitlements() {
     return _$syncEntitlementsAsyncAction.run(() => super.syncEntitlements());
   }
 
-  late final _$loadBypassFlagAsyncAction =
-      AsyncAction('_LicenseStore.loadBypassFlag', context: context);
+  late final _$loadBypassFlagAsyncAction = AsyncAction(
+    '_LicenseStore.loadBypassFlag',
+    context: context,
+  );
 
   @override
   Future<void> loadBypassFlag() {
     return _$loadBypassFlagAsyncAction.run(() => super.loadBypassFlag());
   }
 
-  late final _$skipLicenseAsyncAction =
-      AsyncAction('_LicenseStore.skipLicense', context: context);
+  late final _$skipLicenseAsyncAction = AsyncAction(
+    '_LicenseStore.skipLicense',
+    context: context,
+  );
 
   @override
   Future<void> skipLicense() {
     return _$skipLicenseAsyncAction.run(() => super.skipLicense());
   }
 
-  late final _$clearBypassAsyncAction =
-      AsyncAction('_LicenseStore.clearBypass', context: context);
+  late final _$clearBypassAsyncAction = AsyncAction(
+    '_LicenseStore.clearBypass',
+    context: context,
+  );
 
   @override
   Future<void> clearBypass() {
     return _$clearBypassAsyncAction.run(() => super.clearBypass());
   }
 
-  late final _$loadCachedLicenseAsyncAction =
-      AsyncAction('_LicenseStore.loadCachedLicense', context: context);
+  late final _$loadCachedLicenseAsyncAction = AsyncAction(
+    '_LicenseStore.loadCachedLicense',
+    context: context,
+  );
 
   @override
   Future<void> loadCachedLicense() {
     return _$loadCachedLicenseAsyncAction.run(() => super.loadCachedLicense());
   }
 
-  late final _$validateKeyAsyncAction =
-      AsyncAction('_LicenseStore.validateKey', context: context);
+  late final _$validateKeyAsyncAction = AsyncAction(
+    '_LicenseStore.validateKey',
+    context: context,
+  );
 
   @override
   Future<bool> validateKey(String key) {
     return _$validateKeyAsyncAction.run(() => super.validateKey(key));
   }
 
-  late final _$requestSignupOtpAsyncAction =
-      AsyncAction('_LicenseStore.requestSignupOtp', context: context);
+  late final _$requestSignupOtpAsyncAction = AsyncAction(
+    '_LicenseStore.requestSignupOtp',
+    context: context,
+  );
 
   @override
   Future<bool> requestSignupOtp(Map<String, dynamic> signup) {
-    return _$requestSignupOtpAsyncAction
-        .run(() => super.requestSignupOtp(signup));
+    return _$requestSignupOtpAsyncAction.run(
+      () => super.requestSignupOtp(signup),
+    );
   }
 
-  late final _$verifyOtpAsyncAction =
-      AsyncAction('_LicenseStore.verifyOtp', context: context);
+  late final _$verifyOtpAsyncAction = AsyncAction(
+    '_LicenseStore.verifyOtp',
+    context: context,
+  );
 
   @override
   Future<bool> verifyOtp(String email, String otp) {
     return _$verifyOtpAsyncAction.run(() => super.verifyOtp(email, otp));
   }
 
-  late final _$resendOtpAsyncAction =
-      AsyncAction('_LicenseStore.resendOtp', context: context);
+  late final _$resendOtpAsyncAction = AsyncAction(
+    '_LicenseStore.resendOtp',
+    context: context,
+  );
 
   @override
   Future<bool> resendOtp(String email) {
     return _$resendOtpAsyncAction.run(() => super.resendOtp(email));
   }
 
-  late final _$activateLicenseAsyncAction =
-      AsyncAction('_LicenseStore.activateLicense', context: context);
+  late final _$activateLicenseAsyncAction = AsyncAction(
+    '_LicenseStore.activateLicense',
+    context: context,
+  );
 
   @override
-  Future<bool> activateLicense(String key,
-      {String businessName = '',
-      String businessType = 'restaurant',
-      String businessSubtype = 'other'}) {
-    return _$activateLicenseAsyncAction.run(() => super.activateLicense(key,
+  Future<bool> activateLicense(
+    String key, {
+    String businessName = '',
+    String businessType = 'restaurant',
+    String businessSubtype = 'other',
+  }) {
+    return _$activateLicenseAsyncAction.run(
+      () => super.activateLicense(
+        key,
         businessName: businessName,
         businessType: businessType,
-        businessSubtype: businessSubtype));
+        businessSubtype: businessSubtype,
+      ),
+    );
   }
 
-  late final _$checkStatusAsyncAction =
-      AsyncAction('_LicenseStore.checkStatus', context: context);
+  late final _$checkStatusAsyncAction = AsyncAction(
+    '_LicenseStore.checkStatus',
+    context: context,
+  );
 
   @override
   Future<void> checkStatus() {
     return _$checkStatusAsyncAction.run(() => super.checkStatus());
   }
 
-  late final _$heartbeatAsyncAction =
-      AsyncAction('_LicenseStore.heartbeat', context: context);
+  late final _$heartbeatAsyncAction = AsyncAction(
+    '_LicenseStore.heartbeat',
+    context: context,
+  );
 
   @override
   Future<void> heartbeat() {
     return _$heartbeatAsyncAction.run(() => super.heartbeat());
   }
 
-  late final _$refreshLicenseAsyncAction =
-      AsyncAction('_LicenseStore.refreshLicense', context: context);
+  late final _$refreshLicenseAsyncAction = AsyncAction(
+    '_LicenseStore.refreshLicense',
+    context: context,
+  );
 
   @override
   Future<bool> refreshLicense() {
     return _$refreshLicenseAsyncAction.run(() => super.refreshLicense());
   }
 
-  late final _$activateWithPendingKeyAsyncAction =
-      AsyncAction('_LicenseStore.activateWithPendingKey', context: context);
+  late final _$activateWithPendingKeyAsyncAction = AsyncAction(
+    '_LicenseStore.activateWithPendingKey',
+    context: context,
+  );
 
   @override
-  Future<bool> activateWithPendingKey(
-      {required String businessName,
-      String businessType = 'restaurant',
-      String businessSubtype = 'other'}) {
-    return _$activateWithPendingKeyAsyncAction.run(() => super
-        .activateWithPendingKey(
-            businessName: businessName,
-            businessType: businessType,
-            businessSubtype: businessSubtype));
+  Future<bool> activateWithPendingKey({
+    required String businessName,
+    String businessType = 'restaurant',
+    String businessSubtype = 'other',
+  }) {
+    return _$activateWithPendingKeyAsyncAction.run(
+      () => super.activateWithPendingKey(
+        businessName: businessName,
+        businessType: businessType,
+        businessSubtype: businessSubtype,
+      ),
+    );
   }
 
-  late final _$deactivateLicenseAsyncAction =
-      AsyncAction('_LicenseStore.deactivateLicense', context: context);
+  late final _$deactivateLicenseAsyncAction = AsyncAction(
+    '_LicenseStore.deactivateLicense',
+    context: context,
+  );
 
   @override
   Future<void> deactivateLicense() {
     return _$deactivateLicenseAsyncAction.run(() => super.deactivateLicense());
   }
 
-  late final _$injectMockLicenseAsyncAction =
-      AsyncAction('_LicenseStore.injectMockLicense', context: context);
+  late final _$injectMockLicenseAsyncAction = AsyncAction(
+    '_LicenseStore.injectMockLicense',
+    context: context,
+  );
 
   @override
   Future<void> injectMockLicense({int validityDays = 30}) {
-    return _$injectMockLicenseAsyncAction
-        .run(() => super.injectMockLicense(validityDays: validityDays));
+    return _$injectMockLicenseAsyncAction.run(
+      () => super.injectMockLicense(validityDays: validityDays),
+    );
   }
 
-  late final _$injectExpiredLicenseAsyncAction =
-      AsyncAction('_LicenseStore.injectExpiredLicense', context: context);
+  late final _$injectExpiredLicenseAsyncAction = AsyncAction(
+    '_LicenseStore.injectExpiredLicense',
+    context: context,
+  );
 
   @override
   Future<void> injectExpiredLicense() {
-    return _$injectExpiredLicenseAsyncAction
-        .run(() => super.injectExpiredLicense());
+    return _$injectExpiredLicenseAsyncAction.run(
+      () => super.injectExpiredLicense(),
+    );
   }
 
   @override

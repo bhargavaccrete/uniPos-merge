@@ -1,3 +1,4 @@
+// [DEV-ONLY] Testing/developer tool. Not wired into the production app (menu + route commented out).
 import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';

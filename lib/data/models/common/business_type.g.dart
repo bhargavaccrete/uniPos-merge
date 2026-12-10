@@ -8,7 +8,7 @@ part of 'business_type.dart';
 
 class BusinessTypeAdapter extends TypeAdapter<BusinessType> {
   @override
-  final int typeId = 3;
+  final typeId = 3;
 
   @override
   BusinessType read(BinaryReader reader) {
@@ -21,7 +21,7 @@ class BusinessTypeAdapter extends TypeAdapter<BusinessType> {
       name: fields[1] as String?,
       description: fields[2] as String?,
       iconName: fields[3] as String?,
-      isSelected: fields[4] as bool,
+      isSelected: fields[4] == null ? false : fields[4] as bool,
       createdAt: fields[5] as DateTime?,
       updatedAt: fields[6] as DateTime?,
     );

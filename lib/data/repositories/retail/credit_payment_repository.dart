@@ -1,4 +1,4 @@
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 import '../../models/retail/hive_model/credit_payment_model_218.dart';
 
 /// Repository layer for Credit Payment data access

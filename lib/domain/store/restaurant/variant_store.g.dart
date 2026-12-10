@@ -12,20 +12,23 @@ mixin _$VariantStore on _VariantStore, Store {
   Computed<List<VariantModel>>? _$filteredVariantsComputed;
 
   @override
-  List<VariantModel> get filteredVariants => (_$filteredVariantsComputed ??=
-          Computed<List<VariantModel>>(() => super.filteredVariants,
-              name: '_VariantStore.filteredVariants'))
-      .value;
+  List<VariantModel> get filteredVariants =>
+      (_$filteredVariantsComputed ??= Computed<List<VariantModel>>(
+        () => super.filteredVariants,
+        name: '_VariantStore.filteredVariants',
+      )).value;
   Computed<int>? _$totalVariantsComputed;
 
   @override
-  int get totalVariants =>
-      (_$totalVariantsComputed ??= Computed<int>(() => super.totalVariants,
-              name: '_VariantStore.totalVariants'))
-          .value;
+  int get totalVariants => (_$totalVariantsComputed ??= Computed<int>(
+    () => super.totalVariants,
+    name: '_VariantStore.totalVariants',
+  )).value;
 
-  late final _$variantsAtom =
-      Atom(name: '_VariantStore.variants', context: context);
+  late final _$variantsAtom = Atom(
+    name: '_VariantStore.variants',
+    context: context,
+  );
 
   @override
   ObservableList<VariantModel> get variants {
@@ -40,8 +43,10 @@ mixin _$VariantStore on _VariantStore, Store {
     });
   }
 
-  late final _$isLoadingAtom =
-      Atom(name: '_VariantStore.isLoading', context: context);
+  late final _$isLoadingAtom = Atom(
+    name: '_VariantStore.isLoading',
+    context: context,
+  );
 
   @override
   bool get isLoading {
@@ -56,8 +61,10 @@ mixin _$VariantStore on _VariantStore, Store {
     });
   }
 
-  late final _$errorMessageAtom =
-      Atom(name: '_VariantStore.errorMessage', context: context);
+  late final _$errorMessageAtom = Atom(
+    name: '_VariantStore.errorMessage',
+    context: context,
+  );
 
   @override
   String? get errorMessage {
@@ -72,8 +79,10 @@ mixin _$VariantStore on _VariantStore, Store {
     });
   }
 
-  late final _$searchQueryAtom =
-      Atom(name: '_VariantStore.searchQuery', context: context);
+  late final _$searchQueryAtom = Atom(
+    name: '_VariantStore.searchQuery',
+    context: context,
+  );
 
   @override
   String get searchQuery {
@@ -88,62 +97,78 @@ mixin _$VariantStore on _VariantStore, Store {
     });
   }
 
-  late final _$loadVariantsAsyncAction =
-      AsyncAction('_VariantStore.loadVariants', context: context);
+  late final _$loadVariantsAsyncAction = AsyncAction(
+    '_VariantStore.loadVariants',
+    context: context,
+  );
 
   @override
   Future<void> loadVariants() {
     return _$loadVariantsAsyncAction.run(() => super.loadVariants());
   }
 
-  late final _$refreshAsyncAction =
-      AsyncAction('_VariantStore.refresh', context: context);
+  late final _$refreshAsyncAction = AsyncAction(
+    '_VariantStore.refresh',
+    context: context,
+  );
 
   @override
   Future<void> refresh() {
     return _$refreshAsyncAction.run(() => super.refresh());
   }
 
-  late final _$addVariantAsyncAction =
-      AsyncAction('_VariantStore.addVariant', context: context);
+  late final _$addVariantAsyncAction = AsyncAction(
+    '_VariantStore.addVariant',
+    context: context,
+  );
 
   @override
   Future<bool> addVariant(VariantModel variant) {
     return _$addVariantAsyncAction.run(() => super.addVariant(variant));
   }
 
-  late final _$getVariantByIdAsyncAction =
-      AsyncAction('_VariantStore.getVariantById', context: context);
+  late final _$getVariantByIdAsyncAction = AsyncAction(
+    '_VariantStore.getVariantById',
+    context: context,
+  );
 
   @override
   Future<VariantModel?> getVariantById(String id) {
     return _$getVariantByIdAsyncAction.run(() => super.getVariantById(id));
   }
 
-  late final _$updateVariantAsyncAction =
-      AsyncAction('_VariantStore.updateVariant', context: context);
+  late final _$updateVariantAsyncAction = AsyncAction(
+    '_VariantStore.updateVariant',
+    context: context,
+  );
 
   @override
   Future<bool> updateVariant(VariantModel updatedVariant) {
-    return _$updateVariantAsyncAction
-        .run(() => super.updateVariant(updatedVariant));
+    return _$updateVariantAsyncAction.run(
+      () => super.updateVariant(updatedVariant),
+    );
   }
 
-  late final _$deleteVariantAsyncAction =
-      AsyncAction('_VariantStore.deleteVariant', context: context);
+  late final _$deleteVariantAsyncAction = AsyncAction(
+    '_VariantStore.deleteVariant',
+    context: context,
+  );
 
   @override
   Future<bool> deleteVariant(String id) {
     return _$deleteVariantAsyncAction.run(() => super.deleteVariant(id));
   }
 
-  late final _$_VariantStoreActionController =
-      ActionController(name: '_VariantStore', context: context);
+  late final _$_VariantStoreActionController = ActionController(
+    name: '_VariantStore',
+    context: context,
+  );
 
   @override
   void setSearchQuery(String query) {
     final _$actionInfo = _$_VariantStoreActionController.startAction(
-        name: '_VariantStore.setSearchQuery');
+      name: '_VariantStore.setSearchQuery',
+    );
     try {
       return super.setSearchQuery(query);
     } finally {
@@ -154,7 +179,8 @@ mixin _$VariantStore on _VariantStore, Store {
   @override
   void clearFilters() {
     final _$actionInfo = _$_VariantStoreActionController.startAction(
-        name: '_VariantStore.clearFilters');
+      name: '_VariantStore.clearFilters',
+    );
     try {
       return super.clearFilters();
     } finally {
@@ -165,7 +191,8 @@ mixin _$VariantStore on _VariantStore, Store {
   @override
   void clearError() {
     final _$actionInfo = _$_VariantStoreActionController.startAction(
-        name: '_VariantStore.clearError');
+      name: '_VariantStore.clearError',
+    );
     try {
       return super.clearError();
     } finally {

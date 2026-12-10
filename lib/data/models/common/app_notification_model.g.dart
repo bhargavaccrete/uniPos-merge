@@ -8,7 +8,7 @@ part of 'app_notification_model.dart';
 
 class AppNotificationModelAdapter extends TypeAdapter<AppNotificationModel> {
   @override
-  final int typeId = 133;
+  final typeId = 133;
 
   @override
   AppNotificationModel read(BinaryReader reader) {
@@ -23,9 +23,9 @@ class AppNotificationModelAdapter extends TypeAdapter<AppNotificationModel> {
       subjectId: fields[3] as String?,
       data: fields[4] as String?,
       timestamp: fields[5] as DateTime,
-      isRead: fields[6] as bool,
-      isResolved: fields[7] as bool,
-      source: fields[8] as String,
+      isRead: fields[6] == null ? false : fields[6] as bool,
+      isResolved: fields[7] == null ? false : fields[7] as bool,
+      source: fields[8] == null ? 'local' : fields[8] as String,
     );
   }
 

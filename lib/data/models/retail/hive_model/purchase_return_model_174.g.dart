@@ -8,7 +8,7 @@ part of 'purchase_return_model_174.dart';
 
 class PurchaseReturnModelAdapter extends TypeAdapter<PurchaseReturnModel> {
   @override
-  final int typeId = 174;
+  final typeId = 174;
 
   @override
   PurchaseReturnModel read(BinaryReader reader) {
@@ -26,12 +26,12 @@ class PurchaseReturnModelAdapter extends TypeAdapter<PurchaseReturnModel> {
       supplierId: fields[6] as String,
       supplierName: fields[7] as String?,
       returnDate: fields[8] as String,
-      totalQty: fields[9] as double,
-      totalAmount: fields[10] as double,
+      totalQty: fields[9] == null ? 0 : (fields[9] as num).toDouble(),
+      totalAmount: fields[10] == null ? 0 : (fields[10] as num).toDouble(),
       status: fields[11] as String,
       creditNoteNumber: fields[12] as String?,
       creditNoteDate: fields[13] as String?,
-      creditNoteAmount: fields[14] as double?,
+      creditNoteAmount: (fields[14] as num?)?.toDouble(),
       notes: fields[15] as String?,
       createdAt: fields[16] as String,
       updatedAt: fields[17] as String,

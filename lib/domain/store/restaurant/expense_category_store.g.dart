@@ -14,27 +14,29 @@ mixin _$ExpenseCategoryStore on _ExpenseCategoryStore, Store {
   @override
   List<ExpenseCategory> get filteredCategories =>
       (_$filteredCategoriesComputed ??= Computed<List<ExpenseCategory>>(
-              () => super.filteredCategories,
-              name: '_ExpenseCategoryStore.filteredCategories'))
-          .value;
+        () => super.filteredCategories,
+        name: '_ExpenseCategoryStore.filteredCategories',
+      )).value;
   Computed<List<ExpenseCategory>>? _$enabledCategoriesComputed;
 
   @override
   List<ExpenseCategory> get enabledCategories =>
       (_$enabledCategoriesComputed ??= Computed<List<ExpenseCategory>>(
-              () => super.enabledCategories,
-              name: '_ExpenseCategoryStore.enabledCategories'))
-          .value;
+        () => super.enabledCategories,
+        name: '_ExpenseCategoryStore.enabledCategories',
+      )).value;
   Computed<int>? _$totalCategoriesComputed;
 
   @override
-  int get totalCategories =>
-      (_$totalCategoriesComputed ??= Computed<int>(() => super.totalCategories,
-              name: '_ExpenseCategoryStore.totalCategories'))
-          .value;
+  int get totalCategories => (_$totalCategoriesComputed ??= Computed<int>(
+    () => super.totalCategories,
+    name: '_ExpenseCategoryStore.totalCategories',
+  )).value;
 
-  late final _$categoriesAtom =
-      Atom(name: '_ExpenseCategoryStore.categories', context: context);
+  late final _$categoriesAtom = Atom(
+    name: '_ExpenseCategoryStore.categories',
+    context: context,
+  );
 
   @override
   ObservableList<ExpenseCategory> get categories {
@@ -49,8 +51,10 @@ mixin _$ExpenseCategoryStore on _ExpenseCategoryStore, Store {
     });
   }
 
-  late final _$isLoadingAtom =
-      Atom(name: '_ExpenseCategoryStore.isLoading', context: context);
+  late final _$isLoadingAtom = Atom(
+    name: '_ExpenseCategoryStore.isLoading',
+    context: context,
+  );
 
   @override
   bool get isLoading {
@@ -65,8 +69,10 @@ mixin _$ExpenseCategoryStore on _ExpenseCategoryStore, Store {
     });
   }
 
-  late final _$errorMessageAtom =
-      Atom(name: '_ExpenseCategoryStore.errorMessage', context: context);
+  late final _$errorMessageAtom = Atom(
+    name: '_ExpenseCategoryStore.errorMessage',
+    context: context,
+  );
 
   @override
   String? get errorMessage {
@@ -81,8 +87,10 @@ mixin _$ExpenseCategoryStore on _ExpenseCategoryStore, Store {
     });
   }
 
-  late final _$searchQueryAtom =
-      Atom(name: '_ExpenseCategoryStore.searchQuery', context: context);
+  late final _$searchQueryAtom = Atom(
+    name: '_ExpenseCategoryStore.searchQuery',
+    context: context,
+  );
 
   @override
   String get searchQuery {
@@ -97,62 +105,78 @@ mixin _$ExpenseCategoryStore on _ExpenseCategoryStore, Store {
     });
   }
 
-  late final _$loadCategoriesAsyncAction =
-      AsyncAction('_ExpenseCategoryStore.loadCategories', context: context);
+  late final _$loadCategoriesAsyncAction = AsyncAction(
+    '_ExpenseCategoryStore.loadCategories',
+    context: context,
+  );
 
   @override
   Future<void> loadCategories() {
     return _$loadCategoriesAsyncAction.run(() => super.loadCategories());
   }
 
-  late final _$refreshAsyncAction =
-      AsyncAction('_ExpenseCategoryStore.refresh', context: context);
+  late final _$refreshAsyncAction = AsyncAction(
+    '_ExpenseCategoryStore.refresh',
+    context: context,
+  );
 
   @override
   Future<void> refresh() {
     return _$refreshAsyncAction.run(() => super.refresh());
   }
 
-  late final _$addCategoryAsyncAction =
-      AsyncAction('_ExpenseCategoryStore.addCategory', context: context);
+  late final _$addCategoryAsyncAction = AsyncAction(
+    '_ExpenseCategoryStore.addCategory',
+    context: context,
+  );
 
   @override
   Future<bool> addCategory(ExpenseCategory category) {
     return _$addCategoryAsyncAction.run(() => super.addCategory(category));
   }
 
-  late final _$getCategoryByIdAsyncAction =
-      AsyncAction('_ExpenseCategoryStore.getCategoryById', context: context);
+  late final _$getCategoryByIdAsyncAction = AsyncAction(
+    '_ExpenseCategoryStore.getCategoryById',
+    context: context,
+  );
 
   @override
   Future<ExpenseCategory?> getCategoryById(String id) {
     return _$getCategoryByIdAsyncAction.run(() => super.getCategoryById(id));
   }
 
-  late final _$updateCategoryAsyncAction =
-      AsyncAction('_ExpenseCategoryStore.updateCategory', context: context);
+  late final _$updateCategoryAsyncAction = AsyncAction(
+    '_ExpenseCategoryStore.updateCategory',
+    context: context,
+  );
 
   @override
   Future<bool> updateCategory(ExpenseCategory updatedCategory) {
-    return _$updateCategoryAsyncAction
-        .run(() => super.updateCategory(updatedCategory));
+    return _$updateCategoryAsyncAction.run(
+      () => super.updateCategory(updatedCategory),
+    );
   }
 
-  late final _$deleteCategoryAsyncAction =
-      AsyncAction('_ExpenseCategoryStore.deleteCategory', context: context);
+  late final _$deleteCategoryAsyncAction = AsyncAction(
+    '_ExpenseCategoryStore.deleteCategory',
+    context: context,
+  );
 
   @override
   Future<bool> deleteCategory(String id) {
     return _$deleteCategoryAsyncAction.run(() => super.deleteCategory(id));
   }
 
-  late final _$_ExpenseCategoryStoreActionController =
-      ActionController(name: '_ExpenseCategoryStore', context: context);
+  late final _$_ExpenseCategoryStoreActionController = ActionController(
+    name: '_ExpenseCategoryStore',
+    context: context,
+  );
 
   @override
   void setSearchQuery(String query) {
     final _$actionInfo = _$_ExpenseCategoryStoreActionController.startAction(
-        name: '_ExpenseCategoryStore.setSearchQuery');
+      name: '_ExpenseCategoryStore.setSearchQuery',
+    );
     try {
       return super.setSearchQuery(query);
     } finally {
@@ -163,7 +187,8 @@ mixin _$ExpenseCategoryStore on _ExpenseCategoryStore, Store {
   @override
   void clearError() {
     final _$actionInfo = _$_ExpenseCategoryStoreActionController.startAction(
-        name: '_ExpenseCategoryStore.clearError');
+      name: '_ExpenseCategoryStore.clearError',
+    );
     try {
       return super.clearError();
     } finally {

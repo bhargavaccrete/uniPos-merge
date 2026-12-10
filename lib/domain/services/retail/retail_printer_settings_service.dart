@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../data/models/retail/printer_settings_model.dart';
@@ -32,7 +33,7 @@ class RetailPrinterSettingsService {
         final Map<String, dynamic> json = jsonDecode(settingsJson);
         _settings = RetailPrinterSettings.fromJson(json);
       } catch (e) {
-        print('Error loading printer settings: $e');
+        debugPrint('Error loading printer settings: $e');
         // Use default settings if loading fails
         _settings = const RetailPrinterSettings();
       }
