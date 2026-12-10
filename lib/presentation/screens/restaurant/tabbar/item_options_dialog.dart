@@ -416,8 +416,9 @@ class _ItemOptionsDialogState extends State<ItemOptionsDialog> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Drag handle
-          Container(
+          // Drag handle (a centred dialog on desktop has nothing to drag)
+          if (!AppResponsive.isCompactHeight(context))
+            Container(
             margin: EdgeInsets.only(top: AppResponsive.mediumSpacing(context)),
             width: 40,
             height: 4,
@@ -481,7 +482,11 @@ class _ItemOptionsDialogState extends State<ItemOptionsDialog> {
             ),
           ),
 
-          SizedBox(height: AppResponsive.largeSpacing(context)),
+          SizedBox(
+            height: AppResponsive.isCompactHeight(context)
+                ? AppResponsive.smallSpacing(context)
+                : AppResponsive.largeSpacing(context),
+          ),
 
           // Scrollable content
           Flexible(
@@ -732,6 +737,27 @@ class _ItemOptionsDialogState extends State<ItemOptionsDialog> {
     );
   }
 
+  /// Options as a full-width list, or — on short desktop screens (Landi C20
+  /// Pro) — side by side in [columns] so whole groups fit without scrolling.
+  Widget _optionGrid(List<Widget> children, int columns) {
+    if (!AppResponsive.isCompactHeight(context)) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: children,
+      );
+    }
+    final gap = AppResponsive.smallSpacing(context);
+    return LayoutBuilder(
+      builder: (context, c) {
+        final w = (c.maxWidth - gap * (columns - 1)) / columns;
+        return Wrap(
+          spacing: gap,
+          children: [for (final ch in children) SizedBox(width: w, child: ch)],
+        );
+      },
+    );
+  }
+
   Widget _buildVariantSection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -770,7 +796,7 @@ class _ItemOptionsDialogState extends State<ItemOptionsDialog> {
           ),
         ),
         SizedBox(height: AppResponsive.mediumSpacing(context)),
-        ..._displayVariants.map((variant) {
+        _optionGrid(_displayVariants.map((variant) {
           final isSelected = _selectedVariant == variant;
           final isOutOfStock =
               widget.item.trackInventory && variant.stockQuantity <= 0;
@@ -943,7 +969,7 @@ class _ItemOptionsDialogState extends State<ItemOptionsDialog> {
               ),
             ),
           );
-        }).toList(),
+        }).toList(), 3),
         SizedBox(height: AppResponsive.largeSpacing(context)),
       ],
     );
@@ -990,7 +1016,7 @@ class _ItemOptionsDialogState extends State<ItemOptionsDialog> {
               ),
             ),
             SizedBox(height: AppResponsive.mediumSpacing(context)),
-            ...choiceGroup.choiceOption.map((option) {
+            _optionGrid(choiceGroup.choiceOption.map((option) {
               final isSelected = _selectedChoices.contains(option);
               final allowMultiple = choiceGroup.allowMultipleSelection ?? false;
 
@@ -1093,7 +1119,7 @@ class _ItemOptionsDialogState extends State<ItemOptionsDialog> {
                   ),
                 ),
               );
-            }).toList(),
+            }).toList(), 3),
             SizedBox(height: AppResponsive.largeSpacing(context)),
           ],
         );
@@ -1195,7 +1221,7 @@ class _ItemOptionsDialogState extends State<ItemOptionsDialog> {
                   ),
                 ),
               ),
-            ...filteredToppings.map((topping) {
+            _optionGrid(filteredToppings.map((topping) {
               // Calculate the display price based on selected variant
               double displayPrice = topping.price;
               if (_selectedVariant != null &&
@@ -1351,7 +1377,7 @@ class _ItemOptionsDialogState extends State<ItemOptionsDialog> {
                   ],
                 ),
               );
-            }).toList(),
+            }).toList(), 2),
             SizedBox(height: AppResponsive.largeSpacing(context)),
           ],
         );

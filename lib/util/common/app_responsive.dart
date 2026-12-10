@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 /// Comprehensive responsive utility for consistent UI across all screen sizes
@@ -42,9 +43,46 @@ class AppResponsive {
 
   // ==================== RESPONSIVE VALUES ====================
 
+  /// Desktop width but short height, e.g. the Landi C20 Pro POS
+  /// (1280 × ~650 usable). On such a screen [getValue] sizes step down to
+  /// tablet and spacing/padding/control heights to mobile, app-wide; layout
+  /// (columns, width caps, isDesktop) stays desktop.
+  ///
+  /// Android only: a POS terminal like the C20 Pro. Windows/web/iOS screens of
+  /// the same shape keep the regular desktop sizes.
+  static bool isCompactHeight(BuildContext context) =>
+      isCompactPosSize(MediaQuery.sizeOf(context));
+
+  /// [isCompactHeight] for a raw logical screen size (no context needed).
+  static bool isCompactPosSize(Size size) =>
+      !kIsWeb &&
+      defaultTargetPlatform == TargetPlatform.android &&
+      size.width >= desktopBreakpoint &&
+      size.height < compactHeightBreakpoint;
+
+  /// Below this height a desktop-width screen counts as compact.
+  static const double compactHeightBreakpoint = 760;
+
   /// Get responsive value based on screen size
   /// Usage: AppResponsive.getValue(context, mobile: 12, tablet: 14, desktop: 16)
   static T getValue<T>(
+    BuildContext context, {
+    required T mobile,
+    T? tablet,
+    T? desktop,
+  }) {
+    if (isDesktop(context)) {
+      // Short desktop (Landi C20 Pro): sizes (doubles — fonts, icons, radii)
+      // step down to tablet. Counts (int) and layout keep the desktop value.
+      if (T == double && isCompactHeight(context)) return tablet ?? mobile;
+      return desktop ?? tablet ?? mobile;
+    }
+    if (isTablet(context)) return tablet ?? mobile;
+    return mobile;
+  }
+
+  /// Layout widths/caps: never stepped down on a compact screen.
+  static T _layout<T>(
     BuildContext context, {
     required T mobile,
     T? tablet,
@@ -54,6 +92,18 @@ class AppResponsive {
     if (isTablet(context)) return tablet ?? mobile;
     return mobile;
   }
+
+  /// Spacing, padding and control heights: the tightest (mobile) step on a
+  /// compact screen, where vertical room is what runs out.
+  static double _space(
+    BuildContext context, {
+    required double mobile,
+    required double tablet,
+    required double desktop,
+  }) =>
+      isCompactHeight(context)
+          ? mobile
+          : getValue(context, mobile: mobile, tablet: tablet, desktop: desktop);
 
   // ==================== FONT SIZES ====================
 
@@ -99,31 +149,31 @@ class AppResponsive {
 
   /// Responsive small spacing
   static double smallSpacing(BuildContext context) =>
-      getValue(context, mobile: 8.0, tablet: 10.0, desktop: 12.0);
+      _space(context, mobile: 8.0, tablet: 10.0, desktop: 12.0);
 
   /// Responsive medium spacing
   static double mediumSpacing(BuildContext context) =>
-      getValue(context, mobile: 12.0, tablet: 14.0, desktop: 16.0);
+      _space(context, mobile: 12.0, tablet: 14.0, desktop: 16.0);
 
   /// Responsive large spacing
   static double largeSpacing(BuildContext context) =>
-      getValue(context, mobile: 16.0, tablet: 20.0, desktop: 24.0);
+      _space(context, mobile: 16.0, tablet: 20.0, desktop: 24.0);
 
   /// Responsive extra large spacing
   static double extraLargeSpacing(BuildContext context) =>
-      getValue(context, mobile: 24.0, tablet: 28.0, desktop: 32.0);
+      _space(context, mobile: 24.0, tablet: 28.0, desktop: 32.0);
 
   // ==================== PADDING ====================
 
   /// Responsive padding (all sides)
   static EdgeInsets padding(BuildContext context) => EdgeInsets.all(
-    getValue(context, mobile: 16.0, tablet: 20.0, desktop: 24.0),
+    _space(context, mobile: 16.0, tablet: 20.0, desktop: 24.0),
   );
 
   /// Responsive horizontal padding
   static EdgeInsets horizontalPadding(BuildContext context) =>
       EdgeInsets.symmetric(
-        horizontal: getValue(
+        horizontal: _space(
           context,
           mobile: 16.0,
           tablet: 20.0,
@@ -134,17 +184,17 @@ class AppResponsive {
   /// Responsive vertical padding
   static EdgeInsets verticalPadding(BuildContext context) =>
       EdgeInsets.symmetric(
-        vertical: getValue(context, mobile: 16.0, tablet: 20.0, desktop: 24.0),
+        vertical: _space(context, mobile: 16.0, tablet: 20.0, desktop: 24.0),
       );
 
   /// Responsive card padding
   static EdgeInsets cardPadding(BuildContext context) => EdgeInsets.all(
-    getValue(context, mobile: 16.0, tablet: 20.0, desktop: 24.0),
+    _space(context, mobile: 16.0, tablet: 20.0, desktop: 24.0),
   );
 
   /// Responsive screen padding
   static EdgeInsets screenPadding(BuildContext context) => EdgeInsets.all(
-    getValue(context, mobile: 16.0, tablet: 20.0, desktop: 24.0),
+    _space(context, mobile: 16.0, tablet: 20.0, desktop: 24.0),
   );
 
   // ==================== BORDER RADIUS ====================
@@ -165,15 +215,15 @@ class AppResponsive {
 
   /// Responsive button height
   static double buttonHeight(BuildContext context) =>
-      getValue(context, mobile: 48.0, tablet: 52.0, desktop: 56.0);
+      _space(context, mobile: 48.0, tablet: 52.0, desktop: 56.0);
 
   /// Responsive input field height
   static double inputHeight(BuildContext context) =>
-      getValue(context, mobile: 48.0, tablet: 52.0, desktop: 56.0);
+      _space(context, mobile: 48.0, tablet: 52.0, desktop: 56.0);
 
   /// Responsive app bar height
   static double appBarHeight(BuildContext context) =>
-      getValue(context, mobile: 56.0, tablet: 64.0, desktop: 72.0);
+      _space(context, mobile: 56.0, tablet: 64.0, desktop: 72.0);
 
   /// Responsive card elevation
   static double cardElevation(BuildContext context) =>
@@ -182,7 +232,7 @@ class AppResponsive {
   // ==================== MAX CONTENT WIDTH ====================
 
   /// Get max content width for centering content on large screens
-  static double maxContentWidth(BuildContext context) => getValue(
+  static double maxContentWidth(BuildContext context) => _layout(
     context,
     mobile: double.infinity,
     tablet: 1000.0,
@@ -191,10 +241,10 @@ class AppResponsive {
 
   /// Get max form width for forms and dialogs
   static double maxFormWidth(BuildContext context) =>
-      getValue(context, mobile: double.infinity, tablet: 600.0, desktop: 800.0);
+      _layout(context, mobile: double.infinity, tablet: 600.0, desktop: 800.0);
 
   /// Get max card width for cards in lists
-  static double maxCardWidth(BuildContext context) => getValue(
+  static double maxCardWidth(BuildContext context) => _layout(
     context,
     mobile: double.infinity,
     tablet: 800.0,
@@ -209,15 +259,15 @@ class AppResponsive {
 
   /// Responsive data table heading row height
   static double tableHeadingHeight(BuildContext context) =>
-      getValue(context, mobile: 48.0, tablet: 56.0, desktop: 64.0);
+      _space(context, mobile: 48.0, tablet: 56.0, desktop: 64.0);
 
   /// Responsive data table row min height
   static double tableRowMinHeight(BuildContext context) =>
-      getValue(context, mobile: 48.0, tablet: 52.0, desktop: 60.0);
+      _space(context, mobile: 48.0, tablet: 52.0, desktop: 60.0);
 
   /// Responsive data table row max height
   static double tableRowMaxHeight(BuildContext context) =>
-      getValue(context, mobile: 56.0, tablet: 64.0, desktop: 72.0);
+      _space(context, mobile: 56.0, tablet: 64.0, desktop: 72.0);
 
   // ==================== GRID ====================
 
@@ -231,7 +281,7 @@ class AppResponsive {
 
   /// Responsive grid spacing
   static double gridSpacing(BuildContext context) =>
-      getValue(context, mobile: 12.0, tablet: 16.0, desktop: 20.0);
+      _space(context, mobile: 12.0, tablet: 16.0, desktop: 20.0);
 
   /// Responsive grid child aspect ratio
   static double gridAspectRatio(BuildContext context) =>
@@ -259,7 +309,7 @@ class AppResponsive {
 
   /// Responsive dialog width
   static double dialogWidth(BuildContext context) =>
-      getValue(context, mobile: double.infinity, tablet: 500.0, desktop: 600.0);
+      _layout(context, mobile: double.infinity, tablet: 500.0, desktop: 600.0);
 
   /// Responsive bottom sheet max height
   static double bottomSheetMaxHeight(BuildContext context) =>
@@ -270,7 +320,7 @@ class AppResponsive {
 
   /// Responsive list tile height
   static double listTileHeight(BuildContext context) =>
-      getValue(context, mobile: 56.0, tablet: 64.0, desktop: 72.0);
+      _space(context, mobile: 56.0, tablet: 64.0, desktop: 72.0);
 
   /// Responsive list tile padding
   static EdgeInsets listTilePadding(BuildContext context) =>

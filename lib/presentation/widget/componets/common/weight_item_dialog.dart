@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'package:billberrylite/domain/services/restaurant/notification_service.dart';
 import 'package:billberrylite/util/color.dart';
+import 'package:billberrylite/util/common/app_responsive.dart';
 import 'package:billberrylite/util/common/currency_helper.dart';
 import 'package:billberrylite/util/common/decimal_settings.dart';
 
@@ -52,6 +53,10 @@ Future<WeightSelection?> showWeightItemDialog(
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+    // Two-column layout on short desktop screens; keep it a readable width.
+    constraints: AppResponsive.isCompactHeight(context)
+        ? const BoxConstraints(maxWidth: 860)
+        : null,
     builder: (_) => WeightItemDialog(
       name: name,
       unitPrice: unitPrice,
@@ -199,6 +204,7 @@ class _WeightItemDialogState extends State<WeightItemDialog> {
 
   @override
   Widget build(BuildContext context) {
+    if (AppResponsive.isCompactHeight(context)) return _buildCompact();
     return Container(
       decoration: BoxDecoration(
         color: AppColors.white,
@@ -331,7 +337,16 @@ class _WeightItemDialogState extends State<WeightItemDialog> {
             // Bottom Add Button
             Container(
               padding: EdgeInsets.all(20),
-              child: GestureDetector(
+              child: _buildAddButton(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAddButton() {
+    return GestureDetector(
                 onTap: () {
                   if (_displayWeight > 0 && _displayAmount > 0) {
                     // ✅ VALIDATION: Check stock availability for weight-based items
@@ -414,12 +429,7 @@ class _WeightItemDialogState extends State<WeightItemDialog> {
                     ],
                   ),
                 ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+              );
   }
 
   // --- Helper build methods for UI components ---
@@ -524,7 +534,121 @@ class _WeightItemDialogState extends State<WeightItemDialog> {
     );
   }
 
-  Widget _buildNumpad() {
+  /// Short desktop screens (Landi C20 Pro): summary, modes, value and the Add
+  /// button on the left, keypad on the right, so nothing is cut off.
+  Widget _buildCompact() {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+      child: SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    widget.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.poppins(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                ),
+                if (widget.trackInventory) ...[
+                  Text(
+                    'Available: ${_formatWeightDisplay(widget.stockQuantity, widget.unit)}',
+                    style: GoogleFonts.poppins(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: widget.stockQuantity > 0
+                          ? Colors.green.shade700
+                          : Colors.red.shade700,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                ],
+                GestureDetector(
+                  onTap: () => Navigator.of(context).pop(),
+                  child: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceMedium,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Icon(
+                      Icons.close,
+                      size: 20,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  flex: 5,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _buildDisplaySection(),
+                      const SizedBox(height: 12),
+                      _buildModeButtons(),
+                      const SizedBox(height: 12),
+                      _buildValueField(),
+                      const SizedBox(height: 12),
+                      _buildAddButton(),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(flex: 4, child: _buildNumpad(keyPadding: 12)),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildValueField() {
+    return TextField(
+      controller: _inputController,
+      readOnly: true,
+      textAlign: TextAlign.center,
+      style: GoogleFonts.poppins(
+        fontSize: 24,
+        fontWeight: FontWeight.bold,
+        color: AppColors.textPrimary,
+      ),
+      decoration: InputDecoration(
+        hintText: _getHintText,
+        hintStyle: GoogleFonts.poppins(color: AppColors.textSecondary),
+        filled: true,
+        fillColor: AppColors.surfaceLight,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide.none,
+        ),
+        contentPadding: const EdgeInsets.symmetric(
+          vertical: 12,
+          horizontal: 16,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNumpad({double keyPadding = 18}) {
     final keys = [
       ['1', '2', '3'],
       ['4', '5', '6'],
@@ -543,7 +667,7 @@ class _WeightItemDialogState extends State<WeightItemDialog> {
                 borderRadius: BorderRadius.circular(12),
                 child: Container(
                   alignment: Alignment.center,
-                  padding: EdgeInsets.symmetric(vertical: 18),
+                  padding: EdgeInsets.symmetric(vertical: keyPadding),
                   decoration: BoxDecoration(
                     color: key == '⌫' ? AppColors.danger.withOpacity(0.1) : AppColors.surfaceLight,
                     borderRadius: BorderRadius.circular(12),

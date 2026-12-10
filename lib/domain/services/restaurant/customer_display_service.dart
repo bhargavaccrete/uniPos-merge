@@ -11,6 +11,7 @@ import 'package:billberrylite/data/models/restaurant/db/cartmodel_308.dart';
 import 'package:billberrylite/domain/services/restaurant/cart_calculation_service.dart';
 import 'package:billberrylite/domain/services/restaurant/customer_display_snapshot.dart';
 import 'package:billberrylite/domain/services/retail/store_settings_service.dart';
+import 'package:billberrylite/stores/payment_method_store.dart';
 import 'package:billberrylite/presentation/widget/componets/common/money_scope.dart';
 import 'package:billberrylite/util/common/upi_qr_helper.dart';
 import 'package:billberrylite/util/restaurant/print_settings.dart';
@@ -35,6 +36,7 @@ class CustomerDisplayService {
   bool? _hasDisplay;
   bool _active = false;
   ReactionDisposer? _cartReaction;
+  ReactionDisposer? _paymentReaction;
   Timer? _debounce;
   Timer? _paidTimer;
 
@@ -95,6 +97,14 @@ class CustomerDisplayService {
       },
     );
 
+    // A payment method added, removed, renamed or toggled updates the idle
+    // screen's list.
+    _paymentReaction?.call();
+    _paymentReaction = reaction<String>(
+      (_) => _paymentNames.join('|'),
+      (_) => refresh(),
+    );
+
     if (_active) return _schedule();
     _active = true;
     await _loadBranding();
@@ -110,6 +120,8 @@ class CustomerDisplayService {
   Future<void> _stop() async {
     _cartReaction?.call();
     _cartReaction = null;
+    _paymentReaction?.call();
+    _paymentReaction = null;
     _debounce?.cancel();
     _paidTimer?.cancel();
     _paidTimer = null;
@@ -246,6 +258,8 @@ class CustomerDisplayService {
       mode: CustomerDisplayMode.paid,
       storeName: _storeName,
       paidAmount: formatMoney(amount),
+      character: AppSettings.customerCharacter,
+      showPayments: AppSettings.customerDisplayPayments,
     ));
   }
 
@@ -274,6 +288,9 @@ class CustomerDisplayService {
       _send(CustomerDisplaySnapshot(
         mode: CustomerDisplayMode.idle,
         storeName: _storeName,
+        character: AppSettings.customerCharacter,
+        showPayments: AppSettings.customerDisplayPayments,
+        paymentMethods: _paymentNames,
       ));
       return;
     }
@@ -291,7 +308,27 @@ class CustomerDisplayService {
       totals: _totals(calc),
       upiQr: _orderItems != null ? _upiQrPng : null,
       upiCaption: _orderItems != null && _upiQrPng != null ? _upiCaption : '',
+      character: AppSettings.customerCharacter,
+      showPayments: AppSettings.customerDisplayPayments,
     ));
+  }
+
+  /// Enabled payment methods, in their saved order. Reads observables, so a
+  /// MobX reaction on it re-runs when the list changes.
+  List<String> get _paymentNames {
+    try {
+      final enabled = [...locator<PaymentMethodStore>().enabledMethods]
+        ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+      return [for (final m in enabled) m.name];
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  /// A customer-screen setting (character, payment list) changed: republish.
+  void refresh() {
+    _lastSignature = null;
+    _schedule();
   }
 
   void _send(CustomerDisplaySnapshot snapshot) {

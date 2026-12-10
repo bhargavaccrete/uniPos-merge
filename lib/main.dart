@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:billberrylite/util/color.dart';
+import 'package:billberrylite/util/common/app_responsive.dart';
 import 'package:billberrylite/core/di/service_locator.dart';
 import 'package:billberrylite/core/config/app_config.dart';
 import 'package:billberrylite/core/init/hive_init.dart';
@@ -367,11 +368,13 @@ class BillBerryApp extends StatelessWidget {
 
       // Wrap all routes with NotificationOverlay + app-wide inactivity handling + global back exit protection.
       builder: (context, child) {
-        return NotificationOverlay(
-          service: NotificationService.instance,
-          child: _SessionActivityWrapper(
-            child: _GlobalBackProtection(
-              child: child ?? const SizedBox.shrink(),
+        return _CompactPosScale(
+          child: NotificationOverlay(
+            service: NotificationService.instance,
+            child: _SessionActivityWrapper(
+              child: _GlobalBackProtection(
+                child: child ?? const SizedBox.shrink(),
+              ),
             ),
           ),
         );
@@ -577,4 +580,55 @@ class _GlobalBackProtectionState extends State<_GlobalBackProtection>
 
   @override
   Widget build(BuildContext context) => widget.child;
+}
+
+/// How much smaller the whole UI is drawn on a compact POS (Landi C20 Pro).
+const double kCompactPosScale = 0.9;
+
+/// Draws the entire app at [kCompactPosScale] on an Android POS whose screen
+/// is desktop-wide but short (see [AppResponsive.isCompactPosSize]). Every
+/// other device gets [child] untouched.
+///
+/// The app lays out at size / scale and FittedBox paints it back to the real
+/// screen, so painting and hit-testing stay aligned. Dialogs, sheets and the
+/// notification overlay sit inside [child] and scale with it.
+class _CompactPosScale extends StatelessWidget {
+  final Widget child;
+  const _CompactPosScale({required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final mq = MediaQuery.of(context);
+    if (!AppResponsive.isCompactPosSize(mq.size)) return child;
+
+    const s = kCompactPosScale;
+    final logical = mq.size / s;
+    EdgeInsets up(EdgeInsets e) => EdgeInsets.fromLTRB(
+          e.left / s,
+          e.top / s,
+          e.right / s,
+          e.bottom / s,
+        );
+
+    return MediaQuery(
+      data: mq.copyWith(
+        size: logical,
+        padding: up(mq.padding),
+        viewPadding: up(mq.viewPadding),
+        viewInsets: up(mq.viewInsets),
+        devicePixelRatio: mq.devicePixelRatio * s,
+      ),
+      child: SizedBox.expand(
+        child: FittedBox(
+          fit: BoxFit.fill,
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            width: logical.width,
+            height: logical.height,
+            child: child,
+          ),
+        ),
+      ),
+    );
+  }
 }

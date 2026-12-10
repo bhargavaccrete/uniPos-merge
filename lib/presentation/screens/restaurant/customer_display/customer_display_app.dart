@@ -24,6 +24,7 @@ class _Palette {
   static const Color line = Color(0xFFE1E7F0);
   static const Color success = AppColors.success;
   static const Color gold = Color(0xFFF5C451);
+  static const Color navy = Color(0xFF0B2A5E);
 }
 
 class _CustomerDisplayApp extends StatelessWidget {
@@ -118,6 +119,7 @@ class _CustomerDisplayScreenState extends State<_CustomerDisplayScreen> {
                   ),
                 ),
               ),
+              _PoweredByFooter(storeName: _storeName, unit: unit),
             ],
           );
         },
@@ -192,7 +194,7 @@ class _BrandBar extends StatelessWidget {
   }
 }
 
-// ── Idle: floating gold serving dome with steam + welcome ─────────────────
+// ── Idle: host character, welcome and accepted payments ───────────────────
 
 class _IdleView extends StatelessWidget {
   final CustomerDisplaySnapshot snapshot;
@@ -203,38 +205,145 @@ class _IdleView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final name = snapshot.storeName.trim();
+    final female = snapshot.character != 'arjun';
     final welcomeStyle = TextStyle(
-      fontSize: unit * 2.2,
+      fontSize: unit * 2.3,
       fontWeight: FontWeight.w800,
+      height: 1.15,
       color: _Palette.text,
     );
     return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _FloatingDome(width: unit * 11),
-          SizedBox(height: unit * 0.6),
-          Text.rich(
-            TextSpan(
-              style: welcomeStyle,
-              children: name.isEmpty
-                  ? const [TextSpan(text: 'Welcome!')]
-                  : [
-                      const TextSpan(text: 'Welcome to '),
-                      TextSpan(
-                        text: name,
-                        style: const TextStyle(color: _Palette.primary),
-                      ),
-                      const TextSpan(text: '!'),
-                    ],
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _HostAvatar(
+              female: female,
+              mood: _Mood.idle,
+              diameter: unit * 13,
             ),
-            textAlign: TextAlign.center,
+            SizedBox(width: unit * 2.4),
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: unit * 22),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text.rich(
+                    TextSpan(
+                      style: welcomeStyle,
+                      children: name.isEmpty
+                          ? const [TextSpan(text: 'Welcome!')]
+                          : [
+                              const TextSpan(text: 'Welcome to '),
+                              TextSpan(
+                                text: name,
+                                style: const TextStyle(
+                                  color: _Palette.primary,
+                                ),
+                              ),
+                            ],
+                    ),
+                  ),
+                  SizedBox(height: unit * 0.6),
+                  Text(
+                    'Your order will appear here as it is added.',
+                    style: TextStyle(
+                      fontSize: unit * 0.95,
+                      height: 1.4,
+                      color: _Palette.textSoft,
+                    ),
+                  ),
+                  if (snapshot.showPayments &&
+                      snapshot.paymentMethods.isNotEmpty) ...[
+                    SizedBox(height: unit * 1.0),
+                    Wrap(
+                      spacing: unit * 0.5,
+                      runSpacing: unit * 0.5,
+                      children: [
+                        // The shop's own enabled payment methods.
+                        for (final p in snapshot.paymentMethods)
+                          _PayChip(label: p, unit: unit),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PayChip extends StatelessWidget {
+  final String label;
+  final double unit;
+  const _PayChip({required this.label, required this.unit});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: unit * 0.8, vertical: unit * 0.3),
+      decoration: BoxDecoration(
+        color: _Palette.card,
+        borderRadius: BorderRadius.circular(99),
+        border: Border.all(color: _Palette.line),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: unit * 0.75,
+          fontWeight: FontWeight.w600,
+          color: const Color(0xFF344054),
+        ),
+      ),
+    );
+  }
+}
+
+// ── Footer: store thank-you + company credit ──────────────────────────────
+
+class _PoweredByFooter extends StatelessWidget {
+  final String storeName;
+  final double unit;
+
+  const _PoweredByFooter({required this.storeName, required this.unit});
+
+  @override
+  Widget build(BuildContext context) {
+    final soft = TextStyle(fontSize: unit * 0.7, color: _Palette.textSoft);
+    final name = storeName.trim();
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(horizontal: unit * 1.2, vertical: unit * 0.5),
+      decoration: const BoxDecoration(
+        color: _Palette.card,
+        border: Border(top: BorderSide(color: _Palette.line)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              name.isEmpty
+                  ? 'Thank you for visiting'
+                  : 'Thank you for choosing $name',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: soft,
+            ),
           ),
-          SizedBox(height: unit * 0.3),
-          Text(
-            'Your order details will appear here',
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: unit * 0.95, color: _Palette.textSoft),
+          Text('Powered by ', style: soft),
+          SizedBox(width: unit * 0.4),
+          // The company logo already carries the "Accrete" name.
+          Image.asset(
+            'assets/images/accrete_logo.png',
+            height: unit * 1.7,
+            fit: BoxFit.contain,
+            filterQuality: FilterQuality.high,
+            semanticLabel: 'Accrete',
           ),
         ],
       ),
@@ -242,157 +351,6 @@ class _IdleView extends StatelessWidget {
   }
 }
 
-/// Gold serving dome (cloche) that bobs gently, with steam rising from it.
-class _FloatingDome extends StatefulWidget {
-  final double width;
-  const _FloatingDome({required this.width});
-
-  @override
-  State<_FloatingDome> createState() => _FloatingDomeState();
-}
-
-class _FloatingDomeState extends State<_FloatingDome>
-    with TickerProviderStateMixin {
-  late final AnimationController _bob = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 2),
-  )..repeat(reverse: true);
-  late final AnimationController _steam = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 3600),
-  )..repeat();
-
-  @override
-  void dispose() {
-    _bob.dispose();
-    _steam.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final w = widget.width;
-    return SizedBox(
-      width: w,
-      height: w * 0.9, // dome block (0.6) + room for steam above
-      child: AnimatedBuilder(
-        animation: Listenable.merge([_bob, _steam]),
-        builder: (_, _) => CustomPaint(
-          painter: _DomePainter(
-            lift: Curves.easeInOut.transform(_bob.value),
-            steam: _steam.value,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _DomePainter extends CustomPainter {
-  final double lift; // 0..1, dome bob
-  final double steam; // 0..1, loops
-  _DomePainter({required this.lift, required this.steam});
-
-  static const _goldLight = Color(0xFFFFDD85);
-  static const _goldDeep = Color(0xFFE2A21F);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = w * 0.6; // dome block height
-    final top = size.height - h; // steam room above the block
-    final dy = -h * 0.06 * lift;
-
-    // Shadow shrinks as the dome rises.
-    canvas.drawOval(
-      Rect.fromCenter(
-        center: Offset(w / 2, top + h * 0.92),
-        width: w * (0.70 - 0.08 * lift),
-        height: h * 0.10,
-      ),
-      Paint()..color = _Palette.primary.withValues(alpha: 0.10),
-    );
-
-    canvas.save();
-    canvas.translate(0, top + dy);
-
-    // Steam: three soft wisps rising from the knob, staggered, fading out.
-    final knob = Offset(w / 2, h * 0.14);
-    for (var i = 0; i < 3; i++) {
-      final p = (steam + i / 3) % 1.0;
-      final x = knob.dx + (i - 1) * w * 0.07;
-      final baseY = knob.dy - h * 0.08 - p * top * 0.75;
-      final len = h * 0.22;
-      final path = Path()..moveTo(x, baseY);
-      for (var k = 1; k <= 12; k++) {
-        final f = k / 12;
-        path.lineTo(
-          x + math.sin(f * math.pi * 2 + p * math.pi * 2 + i) * w * 0.018,
-          baseY - f * len,
-        );
-      }
-      canvas.drawPath(
-        path,
-        Paint()
-          ..color = _Palette.textSoft.withValues(
-            alpha: 0.45 * math.sin(math.pi * p),
-          )
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = h * 0.03
-          ..strokeCap = StrokeCap.round,
-      );
-    }
-
-    // Tray
-    final tray = RRect.fromRectAndRadius(
-      Rect.fromLTWH(w * 0.12, h * 0.66, w * 0.76, h * 0.09),
-      Radius.circular(h * 0.045),
-    );
-    canvas.drawRRect(tray, Paint()..color = _Palette.primary);
-
-    // Gold dome with a soft vertical gradient for depth.
-    final domeRect = Rect.fromLTWH(w * 0.18, h * 0.16, w * 0.64, h * 0.50);
-    final dome = Path()
-      ..moveTo(w * 0.18, h * 0.66)
-      ..arcToPoint(
-        Offset(w * 0.82, h * 0.66),
-        radius: Radius.elliptical(w * 0.32, h * 0.5),
-      );
-    canvas.drawPath(
-      dome,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [_goldLight, _goldDeep],
-        ).createShader(domeRect),
-    );
-
-    // Shine
-    final highlight = Path()
-      ..moveTo(w * 0.27, h * 0.62)
-      ..arcToPoint(
-        Offset(w * 0.45, h * 0.30),
-        radius: Radius.elliptical(w * 0.25, h * 0.4),
-      );
-    canvas.drawPath(
-      highlight,
-      Paint()
-        ..color = Colors.white.withValues(alpha: 0.75)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = h * 0.035
-        ..strokeCap = StrokeCap.round,
-    );
-
-    // Knob
-    canvas.drawCircle(knob, h * 0.055, Paint()..color = _Palette.primary);
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(_DomePainter old) =>
-      old.lift != lift || old.steam != steam;
-}
 
 // ── Cart: item list + totals (+ UPI QR at settle) ──────────────────────────
 
@@ -477,7 +435,12 @@ class _CartView extends StatelessWidget {
                             caption: snapshot.upiCaption,
                             unit: unit,
                           )
-                        : _CartArt(key: const ValueKey('art'), unit: unit),
+                        : _HostCard(
+                            key: const ValueKey('host'),
+                            female: snapshot.character != 'arjun',
+                            lineCount: lines.length,
+                            unit: unit,
+                          ),
                   ),
                 ),
                 SizedBox(height: unit * 0.6),
@@ -517,104 +480,82 @@ class _Card extends StatelessWidget {
   }
 }
 
-/// Fills the space above the totals: a pulsing order icon and a beating
-/// heart, alternating every few seconds. Neutral, so it suits any business.
-class _CartArt extends StatefulWidget {
+/// Fills the space above the totals: the host reacts to the order with a short
+/// line that changes every time an item is added.
+class _HostCard extends StatelessWidget {
+  final bool female;
+  final int lineCount;
   final double unit;
-  const _CartArt({super.key, required this.unit});
 
-  @override
-  State<_CartArt> createState() => _CartArtState();
-}
+  const _HostCard({
+    super.key,
+    required this.female,
+    required this.lineCount,
+    required this.unit,
+  });
 
-class _CartArtState extends State<_CartArt> {
-  static const _swapEvery = Duration(seconds: 8);
-  Timer? _timer;
-  bool _showHeart = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _timer = Timer.periodic(_swapEvery, (_) {
-      if (mounted) setState(() => _showHeart = !_showHeart);
-    });
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
+  static const _lines = [
+    ('Great choice!', 'Added to your order'),
+    ('Nice pick!', 'Freshly made for you'),
+    ('Good one!', 'Anything else today?'),
+    ('Lovely!', 'We will have it ready soon'),
+  ];
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 600),
-        transitionBuilder: (child, anim) => FadeTransition(
-          opacity: anim,
-          child: ScaleTransition(
-            scale: Tween(begin: 0.92, end: 1.0).animate(anim),
-            child: child,
-          ),
-        ),
-        child: _showHeart
-            ? _HeartArt(key: const ValueKey('heart'), unit: widget.unit)
-            : _PulseArt(key: const ValueKey('pulse'), unit: widget.unit),
-      ),
-    );
-  }
-}
-
-/// Soft rings pulsing out from a blue cart icon.
-class _PulseArt extends StatefulWidget {
-  final double unit;
-  const _PulseArt({super.key, required this.unit});
-
-  @override
-  State<_PulseArt> createState() => _PulseArtState();
-}
-
-class _PulseArtState extends State<_PulseArt>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 2400),
-  )..repeat();
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final size = widget.unit * 8;
-    final core = size * 0.46;
-    return SizedBox.square(
-      dimension: size,
-      child: Stack(
-        alignment: Alignment.center,
+    final msg = _lines[(lineCount - 1).clamp(0, 1 << 20) % _lines.length];
+    return _Card(
+      padding: EdgeInsets.all(unit * 0.7),
+      child: Row(
         children: [
-          AnimatedBuilder(
-            animation: _c,
-            builder: (_, _) => CustomPaint(
-              size: Size.square(size),
-              painter: _RingsPainter(_c.value),
-            ),
-          ),
-          Container(
-            width: core,
-            height: core,
-            decoration: const BoxDecoration(
-              color: _Palette.primary,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.shopping_cart_rounded,
-              color: Colors.white,
-              size: core * 0.5,
+          _HostAvatar(female: female, mood: _Mood.cart, diameter: unit * 6.2),
+          SizedBox(width: unit * 0.7),
+          Expanded(
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 350),
+              transitionBuilder: (child, anim) => FadeTransition(
+                opacity: anim,
+                child: SlideTransition(
+                  position: Tween<Offset>(
+                    begin: const Offset(-0.06, 0),
+                    end: Offset.zero,
+                  ).animate(anim),
+                  child: child,
+                ),
+              ),
+              child: Container(
+                key: ValueKey(lineCount),
+                width: double.infinity,
+                padding: EdgeInsets.symmetric(
+                  horizontal: unit * 0.7,
+                  vertical: unit * 0.55,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEEF4FF),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      msg.$1,
+                      style: TextStyle(
+                        fontSize: unit * 0.95,
+                        fontWeight: FontWeight.w700,
+                        color: _Palette.navy,
+                      ),
+                    ),
+                    Text(
+                      msg.$2,
+                      style: TextStyle(
+                        fontSize: unit * 0.7,
+                        color: _Palette.textSoft,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
         ],
@@ -622,171 +563,6 @@ class _PulseArtState extends State<_PulseArt>
     );
   }
 }
-
-class _RingsPainter extends CustomPainter {
-  final double t; // 0..1, loops
-  _RingsPainter(this.t);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final c = size.center(Offset.zero);
-    final base = size.width * 0.23;
-    for (var i = 0; i < 3; i++) {
-      final p = (t + i / 3) % 1.0;
-      canvas.drawCircle(
-        c,
-        base * (1 + p * 1.15),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = size.width * 0.018
-          ..color = (i == 2 ? _Palette.gold : _Palette.primary).withValues(
-            alpha: 0.7 * (1 - p),
-          ),
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_RingsPainter old) => old.t != t;
-}
-
-/// A heart beating gently with gold sparkles and "Made with love".
-class _HeartArt extends StatefulWidget {
-  final double unit;
-  const _HeartArt({super.key, required this.unit});
-
-  @override
-  State<_HeartArt> createState() => _HeartArtState();
-}
-
-class _HeartArtState extends State<_HeartArt>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1200),
-  )..repeat();
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  /// Double "lub-dub" beat.
-  static double _beat(double t) {
-    if (t < 0.15) return 1 + 0.12 * (t / 0.15);
-    if (t < 0.30) return 1.12 - 0.14 * ((t - 0.15) / 0.15);
-    if (t < 0.45) return 0.98 + 0.10 * ((t - 0.30) / 0.15);
-    if (t < 0.70) return 1.08 - 0.08 * ((t - 0.45) / 0.25);
-    return 1;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final unit = widget.unit;
-    final size = unit * 8;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        SizedBox.square(
-          dimension: size,
-          child: AnimatedBuilder(
-            animation: _c,
-            builder: (_, _) => CustomPaint(
-              painter: _HeartPainter(scale: _beat(_c.value), t: _c.value),
-            ),
-          ),
-        ),
-        Text(
-          'Made with love',
-          style: TextStyle(
-            fontSize: unit * 0.85,
-            fontWeight: FontWeight.w600,
-            color: _Palette.textSoft,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _HeartPainter extends CustomPainter {
-  final double scale;
-  final double t; // 0..1 per beat, drives the sparkle twinkle
-  _HeartPainter({required this.scale, required this.t});
-
-  static const _pink = Color(0xFFFF8FA3);
-  static const _red = Color(0xFFE53950);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-
-    // Sparkles, each twinkling on its own phase.
-    const spots = [
-      (0.16, 0.22, 0.09, 0.0),
-      (0.84, 0.16, 0.07, 0.33),
-      (0.86, 0.70, 0.06, 0.66),
-    ];
-    for (final (x, y, r, phase) in spots) {
-      final k = 0.5 + 0.5 * math.sin((t + phase) * 2 * math.pi);
-      _sparkle(
-        canvas,
-        Offset(w * x, h * y),
-        w * r * (0.4 + 0.6 * k),
-        _Palette.gold.withValues(alpha: 0.3 + 0.7 * k),
-      );
-    }
-
-    canvas.save();
-    canvas.translate(w / 2, h * 0.55);
-    canvas.scale(scale);
-    final s = w * 0.36;
-    final heart = Path()
-      ..moveTo(0, s * 0.85)
-      ..cubicTo(-s * 1.2, s * 0.05, -s * 0.95, -s * 0.95, 0, -s * 0.38)
-      ..cubicTo(s * 0.95, -s * 0.95, s * 1.2, s * 0.05, 0, s * 0.85)
-      ..close();
-    canvas.drawPath(
-      heart,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [_pink, _red],
-        ).createShader(Rect.fromLTRB(-s, -s, s, s)),
-    );
-    // Shine
-    canvas.drawArc(
-      Rect.fromCircle(center: Offset(-s * 0.42, -s * 0.28), radius: s * 0.28),
-      math.pi * 1.05,
-      math.pi * 0.5,
-      false,
-      Paint()
-        ..color = Colors.white.withValues(alpha: 0.55)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = s * 0.09
-        ..strokeCap = StrokeCap.round,
-    );
-    canvas.restore();
-  }
-
-  void _sparkle(Canvas canvas, Offset c, double r, Color color) {
-    final path = Path()
-      ..moveTo(c.dx, c.dy - r)
-      ..quadraticBezierTo(c.dx, c.dy, c.dx + r, c.dy)
-      ..quadraticBezierTo(c.dx, c.dy, c.dx, c.dy + r)
-      ..quadraticBezierTo(c.dx, c.dy, c.dx - r, c.dy)
-      ..quadraticBezierTo(c.dx, c.dy, c.dx, c.dy - r)
-      ..close();
-    canvas.drawPath(path, Paint()..color = color);
-  }
-
-  @override
-  bool shouldRepaint(_HeartPainter old) => old.scale != scale || old.t != t;
-}
-
 class _UpiQrCard extends StatelessWidget {
   final Uint8List qr;
   final String caption;
@@ -1075,52 +851,77 @@ class _PaidViewState extends State<_PaidView>
           ),
         ),
         Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AnimatedBuilder(
-                animation: tick,
-                builder: (_, _) => CustomPaint(
-                  size: Size.square(unit * 5.5),
-                  painter: _TickPainter(tick.value),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _HostAvatar(
+                  female: widget.snapshot.character != 'arjun',
+                  mood: _Mood.paid,
+                  diameter: unit * 12,
                 ),
-              ),
-              SizedBox(height: unit),
-              FadeTransition(
-                opacity: text,
-                child: Column(
-                  children: [
-                    Text(
-                      'Thank you!',
-                      style: TextStyle(
-                        fontSize: unit * 2.4,
-                        fontWeight: FontWeight.w800,
-                        color: _Palette.text,
+                SizedBox(width: unit * 2.2),
+                FadeTransition(
+                  opacity: text,
+                  child: _Card(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: unit * 1.6,
+                      vertical: unit * 1.2,
+                    ),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minWidth: unit * 16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              AnimatedBuilder(
+                                animation: tick,
+                                builder: (_, _) => CustomPaint(
+                                  size: Size.square(unit * 2.4),
+                                  painter: _TickPainter(tick.value),
+                                ),
+                              ),
+                              SizedBox(width: unit * 0.6),
+                              Text(
+                                'Payment received',
+                                style: TextStyle(
+                                  fontSize: unit * 1.4,
+                                  fontWeight: FontWeight.w800,
+                                  color: _Palette.success,
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (widget.snapshot.paidAmount.isNotEmpty) ...[
+                            SizedBox(height: unit * 0.5),
+                            Text(
+                              widget.snapshot.paidAmount,
+                              style: TextStyle(
+                                fontSize: unit * 3.2,
+                                fontWeight: FontWeight.w800,
+                                color: _Palette.primary,
+                              ),
+                            ),
+                          ],
+                          SizedBox(height: unit * 0.5),
+                          Text(
+                            'Thank you, please visit again',
+                            style: TextStyle(
+                              fontSize: unit * 0.95,
+                              color: _Palette.textSoft,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    if (widget.snapshot.paidAmount.isNotEmpty) ...[
-                      SizedBox(height: unit * 0.4),
-                      Text(
-                        'Paid ${widget.snapshot.paidAmount}',
-                        style: TextStyle(
-                          fontSize: unit * 1.4,
-                          fontWeight: FontWeight.w700,
-                          color: _Palette.primary,
-                        ),
-                      ),
-                    ],
-                    SizedBox(height: unit * 0.8),
-                    Text(
-                      'Please visit again',
-                      style: TextStyle(
-                        fontSize: unit * 1.0,
-                        color: _Palette.textSoft,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ],
@@ -1219,4 +1020,507 @@ class _ConfettiPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ConfettiPainter old) => old.t != t;
+}
+
+
+// ── Host character (Ava / Arjun) ───────────────────────────────────────────
+
+enum _Mood { idle, cart, paid }
+
+/// Round avatar: a tinted disc with the host drawn from the chest up.
+class _HostAvatar extends StatelessWidget {
+  final bool female;
+  final _Mood mood;
+  final double diameter;
+
+  const _HostAvatar({
+    required this.female,
+    required this.mood,
+    required this.diameter,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: diameter,
+      height: diameter,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: const Color(0xFFE3EBF8),
+        border: Border.all(color: Colors.white, width: diameter * 0.025),
+        boxShadow: [
+          BoxShadow(
+            color: _Palette.primary.withValues(alpha: 0.12),
+            blurRadius: 14,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: diameter * 1.12,
+            child: _HostCharacter(female: female, mood: mood),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Animated host. The mood decides what the character does:
+/// idle waves, cart nods and glances at the order, paid cheers and jumps.
+class _HostCharacter extends StatefulWidget {
+  final bool female;
+  final _Mood mood;
+
+  const _HostCharacter({required this.female, required this.mood});
+
+  @override
+  State<_HostCharacter> createState() => _HostCharacterState();
+}
+
+class _HostCharacterState extends State<_HostCharacter>
+    with TickerProviderStateMixin {
+  late final AnimationController _loop = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 4600),
+  )..repeat();
+  // One-shot: arms ease into the pose, and the paid mood jumps twice.
+  late final AnimationController _enter = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2000),
+  )..forward();
+
+  @override
+  void dispose() {
+    _loop.dispose();
+    _enter.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(_HostCharacter old) {
+    super.didUpdateWidget(old);
+    if (old.mood != widget.mood) _enter.forward(from: 0);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: Listenable.merge([_loop, _enter]),
+        builder: (_, _) => CustomPaint(
+          painter: _HostPainter(
+            female: widget.female,
+            mood: widget.mood,
+            t: _loop.value,
+            enter: _enter.value,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Draws the host in a 200 x 224 design space. Shapes are written as small
+/// SVG-style paths (M / L / Q / Z only) so they stay easy to tweak.
+class _HostPainter extends CustomPainter {
+  final bool female;
+  final _Mood mood;
+  final double t; // 0..1, loops
+  final double enter; // 0..1, one-shot
+
+  _HostPainter({
+    required this.female,
+    required this.mood,
+    required this.t,
+    required this.enter,
+  });
+
+  static const _navy = Color(0xFF0B2A5E);
+  static const _navyDark = Color(0xFF08306A);
+  static const _blue = Color(0xFF1556B8);
+  static const _gold = Color(0xFFF2B93B);
+  static const _ink = Color(0xFF1B120F);
+
+  Color get _skin => female ? const Color(0xFFF4CDAF) : const Color(0xFFF2C9A5);
+  Color get _shade =>
+      female ? const Color(0xFFE3B08B) : const Color(0xFFE6B58C);
+  Color get _hair => female ? const Color(0xFF2E1F1A) : const Color(0xFF3A2A22);
+
+  static double _rad(double deg) => deg * math.pi / 180;
+
+  static final Map<String, Path> _paths = {};
+  static Path _p(String d) => _paths.putIfAbsent(d, () => _parse(d));
+
+  static Path _parse(String d) {
+    final path = Path();
+    final tokens = RegExp(r'[MLQZ]|-?\d+\.?\d*')
+        .allMatches(d)
+        .map((m) => m[0]!)
+        .toList();
+    var i = 0;
+    var cmd = 'M';
+    double n() => double.parse(tokens[i++]);
+    while (i < tokens.length) {
+      if (RegExp(r'[MLQZ]').hasMatch(tokens[i])) {
+        cmd = tokens[i++];
+        if (cmd == 'Z') {
+          path.close();
+          continue;
+        }
+      }
+      switch (cmd) {
+        case 'M':
+          path.moveTo(n(), n());
+          cmd = 'L';
+        case 'L':
+          path.lineTo(n(), n());
+        case 'Q':
+          path.quadraticBezierTo(n(), n(), n(), n());
+      }
+    }
+    return path;
+  }
+
+  void _fill(Canvas c, String d, Color color) =>
+      c.drawPath(_p(d), Paint()..color = color);
+
+  void _line(Canvas c, String d, Color color, double w) => c.drawPath(
+        _p(d),
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = w
+          ..strokeCap = StrokeCap.round,
+      );
+
+  void _arm(
+    Canvas c,
+    Offset shoulder,
+    Offset tip,
+    double angle, {
+    bool open = false,
+  }) {
+    c.save();
+    c.translate(shoulder.dx, shoulder.dy);
+    c.rotate(angle);
+    c.drawLine(
+      Offset.zero,
+      tip,
+      Paint()
+        ..color = _navy
+        ..strokeWidth = 19
+        ..strokeCap = StrokeCap.round,
+    );
+    final dir = tip / tip.distance;
+    final side = Offset(-dir.dy, dir.dx);
+    final hand = tip + dir * 4.5;
+    final skin = Paint()..color = _skin;
+    if (open) {
+      // Raised hand: palm plus four fingers and a thumb, so it reads as a wave.
+      final finger = Paint()
+        ..color = _skin
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 4.4
+        ..strokeCap = StrokeCap.round;
+      // Four fingers fanned out from the palm; middle two are the longest.
+      const fan = [-26.0, -9.0, 9.0, 26.0];
+      const reach = [12.0, 15.0, 15.0, 12.0];
+      for (var i = 0; i < 4; i++) {
+        final a = fan[i] * math.pi / 180;
+        final d = Offset(
+          dir.dx * math.cos(a) - dir.dy * math.sin(a),
+          dir.dx * math.sin(a) + dir.dy * math.cos(a),
+        );
+        c.drawLine(hand + dir * 3, hand + dir * 3 + d * reach[i], finger);
+      }
+      // Thumb on the side facing the body.
+      final inner = tip.dx > 0 ? -side : side;
+      c.drawLine(hand + inner * 5, hand + inner * 12 + dir * 6, finger);
+    }
+    c.drawCircle(hand, open ? 8.5 : 7.5, skin);
+    c.restore();
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 200);
+
+    final bob = math.sin(t * 2 * math.pi) * 1.5;
+    final jump = mood == _Mood.paid && enter < 1
+        ? math.max(0.0, math.sin(enter * 4 * math.pi)) * 12
+        : 0.0;
+    canvas.translate(0, bob - jump);
+
+    final ease = Curves.easeOutBack.transform((enter * 3).clamp(0.0, 1.0));
+    final double rightArm;
+    final double leftArm;
+    switch (mood) {
+      case _Mood.idle:
+        // Welcome: hands stay at rest (see the draw switch below).
+        rightArm = 0;
+        leftArm = 0;
+      case _Mood.cart:
+        rightArm = _rad(-4) * ease;
+        leftArm = 0;
+      case _Mood.paid:
+        // Mirror images: both forearms point the same angle off vertical.
+        rightArm = _rad(-150) * ease;
+        leftArm = _rad(150) * ease;
+    }
+
+    if (female) {
+      _fill(
+        canvas,
+        'M62 102 Q52 56 100 53 Q148 56 138 102 L144 176 Q140 200 122 194 '
+        'L78 194 Q60 200 56 176 Z',
+        _hair,
+      );
+    }
+
+    // Torso
+    _fill(canvas, 'M34 232 Q36 166 74 158 L126 158 Q164 166 166 232 Z', _navy);
+    if (female) {
+      _fill(canvas, 'M82 158 L100 190 L118 158 Z', Colors.white);
+      _fill(canvas, 'M74 158 L90 158 L102 196 L84 200 Z', _navyDark);
+      _fill(canvas, 'M126 158 L110 158 L98 196 L116 200 Z', _navyDark);
+      _line(canvas, 'M86 162 Q100 180 114 162', _gold, 1.8);
+      canvas.drawCircle(const Offset(100, 176), 2.4, Paint()..color = _gold);
+    } else {
+      // Same shade as the neck, so raised palms stay distinct from the chest.
+      _fill(canvas, 'M84 156 L100 178 L116 156 Z', _shade);
+      _fill(canvas, 'M78 156 L96 180 L88 182 L68 162 Z', _blue);
+      _fill(canvas, 'M122 156 L104 180 L112 182 L132 162 Z', _blue);
+    }
+    // Name badge
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(128, 188, 24, 12),
+        const Radius.circular(3),
+      ),
+      Paint()..color = Colors.white,
+    );
+    canvas.drawRect(
+      const Rect.fromLTWH(132, 192, 12, 2),
+      Paint()..color = _blue,
+    );
+    canvas.drawRect(
+      const Rect.fromLTWH(132, 196, 16, 2),
+      Paint()..color = const Color(0xFF98A2B3),
+    );
+
+    if (female) {
+      _fill(canvas, 'M68 108 Q54 138 58 176 Q68 182 74 170 Q72 142 78 118 Z',
+          _hair);
+      _fill(canvas, 'M132 108 Q146 138 142 176 Q132 182 126 170 Q128 142 122 118 Z',
+          _hair);
+    }
+
+    _head(canvas);
+
+    switch (mood) {
+      case _Mood.idle:
+      case _Mood.cart:
+        // Relaxed: both hands rest in front of the body, fully in the circle.
+        _restingHands(canvas);
+      case _Mood.paid:
+        // Both raised arms are drawn in front of the body, so they match.
+        _arm(canvas, const Offset(46, 174), const Offset(-9, 19), leftArm,
+            open: true);
+        _arm(canvas, const Offset(154, 174), const Offset(9, 19), rightArm,
+            open: true);
+    }
+    canvas.restore();
+  }
+
+  /// Relaxed pose: forearms come in at the waist with fingers pointing toward
+  /// the centre. [leftOnly] draws just the left hand (the right arm is then
+  /// busy doing something else).
+  void _restingHands(Canvas c, {bool leftOnly = false}) {
+    final sleeve = Paint()
+      ..color = const Color(0xFF14397A)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 19
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final skin = Paint()..color = _skin;
+    for (final mirror in leftOnly ? const [false] : const [false, true]) {
+      Offset pt(double x, double y) => Offset(mirror ? 200 - x : x, y);
+      final shoulder = pt(46, 174);
+      final elbow = pt(46, 196);
+      final hand = pt(80, 200);
+      c.drawPath(
+        Path()
+          ..moveTo(shoulder.dx, shoulder.dy)
+          ..lineTo(elbow.dx, elbow.dy)
+          ..lineTo(hand.dx, hand.dy),
+        sleeve,
+      );
+      final dir = (hand - elbow) / (hand - elbow).distance;
+      final side = Offset(-dir.dy, dir.dx);
+      final finger = Paint()
+        ..color = _skin
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3.6
+        ..strokeCap = StrokeCap.round;
+      for (var i = -1; i <= 2; i++) {
+        final base = hand + side * ((i - 0.5) * 4.2);
+        c.drawLine(base + dir * 3, base + dir * 11.5, finger);
+      }
+      // Thumb on top of the hand, pointing toward the centre.
+      const up = Offset(0, -1);
+      c.drawLine(
+        hand + up * 5,
+        hand + up * 8 + dir * 9,
+        Paint()
+          ..color = _skin
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 4.4
+          ..strokeCap = StrokeCap.round,
+      );
+      c.drawCircle(hand, 7.5, skin);
+    }
+  }
+
+  void _head(Canvas canvas) {
+    final nod = switch (mood) {
+      // Gentle tilt toward the welcome text.
+      _Mood.idle => _rad(-2.5) * math.sin(t * 2 * math.pi),
+      _Mood.cart => _rad(3) * (0.5 + 0.5 * math.sin(t * 2 * math.pi * 2)),
+      _Mood.paid => 0.0,
+    };
+    canvas.save();
+    canvas.translate(100, 140);
+    canvas.rotate(nod);
+    canvas.translate(-100, -140);
+
+    // Neck, ears, face
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(93, 126, 14, 34),
+        const Radius.circular(7),
+      ),
+      Paint()..color = _shade,
+    );
+    for (final x in const [71.0, 129.0]) {
+      canvas.drawCircle(Offset(x, 108), 5.5, Paint()..color = _shade);
+    }
+    if (female) {
+      for (final x in const [70.0, 130.0]) {
+        canvas.drawCircle(Offset(x, 115), 2.6, Paint()..color = _gold);
+      }
+    }
+    _fill(
+      canvas,
+      'M71 100 Q71 68 100 68 Q129 68 129 100 Q129 134 100 139 Q71 134 71 100 Z',
+      _skin,
+    );
+
+    // Hair on top
+    if (female) {
+      _fill(
+        canvas,
+        'M68 110 Q56 60 100 55 Q144 60 132 110 Q130 90 120 80 Q104 74 90 84 '
+        'Q78 94 68 110 Z',
+        _hair,
+      );
+      _line(canvas, 'M84 65 Q100 59 118 67',
+          Colors.white.withValues(alpha: 0.18), 3);
+    } else {
+      _fill(
+        canvas,
+        'M68 104 Q60 56 102 58 Q144 58 132 104 Q128 86 114 80 Q96 90 76 82 '
+        'Q70 90 68 104 Z',
+        _hair,
+      );
+      _line(canvas, 'M70 92 Q66 70 82 62', _hair, 8);
+    }
+
+    // Brows
+    _line(canvas, 'M80 94 Q88 88 96 92 M104 92 Q112 88 120 94', _hair,
+        female ? 2.4 : 3.4);
+
+    // Eyes
+    final happy = mood == _Mood.paid;
+    if (happy) {
+      _line(canvas, 'M82 106 Q88 98 94 106 M106 106 Q112 98 118 106', _ink,
+          3.2);
+      if (female) {
+        _line(canvas, 'M82 106 L79.5 103 M118 106 L120.5 103', _ink, 2);
+      }
+    } else {
+      final blink = (t > 0.94 && t < 0.98) ? 0.1 : 1.0;
+      final glance =
+          mood == _Mood.cart ? const Offset(-2, 1) : Offset.zero;
+      for (final side in const [-1.0, 1.0]) {
+        canvas.save();
+        canvas.translate(100 + side * 12, 104);
+        canvas.scale(1, blink);
+        canvas.drawOval(
+          Rect.fromCenter(center: glance, width: 8.4, height: 10),
+          Paint()..color = const Color(0xFF2B1B17),
+        );
+        canvas.drawCircle(
+          glance + const Offset(1.6, -1.6),
+          1.4,
+          Paint()..color = Colors.white,
+        );
+        if (female) {
+          canvas.drawPath(
+            Path()
+              ..moveTo(-6, -1)
+              ..quadraticBezierTo(0, -6.5, 6, -1)
+              ..moveTo(side * 6, -1)
+              ..lineTo(side * 9, -4),
+            Paint()
+              ..color = _ink
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 2.1
+              ..strokeCap = StrokeCap.round,
+          );
+        }
+        canvas.restore();
+      }
+    }
+
+    // Nose, cheeks
+    _line(canvas, 'M99 112 Q100 116 102.5 116', _shade, 1.8);
+    for (final x in const [79.0, 121.0]) {
+      canvas.drawCircle(
+        Offset(x, 117),
+        5.5,
+        Paint()
+          ..color = const Color(0xFFF29C9C)
+              .withValues(alpha: female ? 0.3 : 0.15),
+      );
+    }
+
+    // Mouth
+    if (happy) {
+      _fill(canvas, 'M87 121 Q100 143 113 121 Z', const Color(0xFF8A2E3E));
+      _fill(canvas, 'M90 122 Q100 127 110 122 L109 125 Q100 130 91 125 Z',
+          Colors.white);
+    } else if (female) {
+      _fill(canvas, 'M90 123 Q100 129 110 123 Q100 135 90 123 Z',
+          const Color(0xFFD9506A));
+    } else {
+      _line(canvas, 'M89 122 Q100 132 111 122', const Color(0xFF8A3B2E), 3);
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_HostPainter old) =>
+      old.t != t ||
+      old.enter != enter ||
+      old.mood != mood ||
+      old.female != female;
 }
