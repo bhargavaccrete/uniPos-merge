@@ -104,7 +104,7 @@ class _CategorySectionCard extends StatelessWidget {
                   // Absolute height on desktop — see kMenuItemCardHeightDesktop
                   // in menu.dart (this file is `part of` it).
                   mainAxisExtent: AppResponsive.isDesktop(context)
-                      ? kMenuItemCardHeightDesktop
+                      ? menuItemCardHeight(context)
                       : null,
                   childAspectRatio: AppResponsive.getValue(
                     context,

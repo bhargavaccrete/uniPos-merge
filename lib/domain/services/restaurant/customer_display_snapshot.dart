@@ -61,6 +61,15 @@ class CustomerDisplaySnapshot {
   final Uint8List? upiQr;
   final String upiCaption;
 
+  /// Which host character the customer screen draws (`ava` or `arjun`), and
+  /// whether the idle screen lists accepted payment methods.
+  final String character;
+  final bool showPayments;
+
+  /// Names of the payment methods currently enabled in Payment Methods
+  /// settings, in their saved order. Shown as chips on the idle screen.
+  final List<String> paymentMethods;
+
   const CustomerDisplaySnapshot({
     required this.mode,
     this.storeName = '',
@@ -70,6 +79,9 @@ class CustomerDisplaySnapshot {
     this.paidAmount = '',
     this.upiQr,
     this.upiCaption = '',
+    this.character = 'ava',
+    this.showPayments = true,
+    this.paymentMethods = const [],
   });
 
   Map<String, Object?> toMap() => {
@@ -81,6 +93,9 @@ class CustomerDisplaySnapshot {
         'paid': paidAmount,
         'upiQr': upiQr,
         'upiCaption': upiCaption,
+        'character': character,
+        'showPayments': showPayments,
+        'paymentMethods': paymentMethods,
       };
 
   factory CustomerDisplaySnapshot.fromMap(Map<Object?, Object?> m) {
@@ -103,6 +118,11 @@ class CustomerDisplaySnapshot {
       paidAmount: m['paid'] as String? ?? '',
       upiQr: m['upiQr'] as Uint8List?,
       upiCaption: m['upiCaption'] as String? ?? '',
+      character: m['character'] as String? ?? 'ava',
+      showPayments: m['showPayments'] as bool? ?? true,
+      paymentMethods: [
+        for (final p in (m['paymentMethods'] as List?) ?? const []) '$p',
+      ],
     );
   }
 }

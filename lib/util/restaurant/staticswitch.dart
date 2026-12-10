@@ -36,6 +36,8 @@ class AppSettings {
     "Auto Serve Dine In On Payment": false,
     // Show the live cart on a customer-facing second screen (dual-screen POS).
     "Customer Display": false,
+    // Customer screen idle view: list accepted payment methods.
+    "Customer Display Payments": true,
 
     // Staff & Shifts
     "Shift Handover": true, // Enable 2-step cash handover between staff shifts
@@ -115,6 +117,12 @@ class AppSettings {
   static final ValueNotifier<int> refundWindowNotifier =
       ValueNotifier(_refundWindowDefault);
 
+  /// Host character on the customer-facing screen: `ava` or `arjun`.
+  static const String _customerCharacterKey = 'customerDisplayCharacter';
+  static const String _customerCharacterDefault = 'ava';
+  static final ValueNotifier<String> customerCharacterNotifier =
+      ValueNotifier(_customerCharacterDefault);
+
   static const String _lowStockThresholdKey = 'lowStockThreshold';
   static const double _lowStockThresholdDefault = 5.0;
   static final ValueNotifier<double> lowStockThresholdNotifier =
@@ -155,6 +163,11 @@ class AppSettings {
     await _save();
   }
 
+  static Future<void> updateCustomerCharacter(String id) async {
+    customerCharacterNotifier.value = id;
+    await _save();
+  }
+
   static Future<void> updateRoundOffValue(String newValue) async {
     roundOffNotifier.value = newValue;
     await _save();
@@ -173,6 +186,7 @@ class AppSettings {
   static Future<void> resetToDefaults() async {
     settingsNotifier.value = Map.from(_defaultSettingValues);
     roundOffNotifier.value = _roundOffDefault;
+    customerCharacterNotifier.value = _customerCharacterDefault;
     refundWindowNotifier.value = _refundWindowDefault;
     lowStockThresholdNotifier.value = _lowStockThresholdDefault;
     maxSessionDurationHoursNotifier.value = _maxSessionDurationHoursDefault;
@@ -184,6 +198,7 @@ class AppSettings {
     final prefs = await SharedPreferences.getInstance();
     values.forEach((key, value) => prefs.setBool(key, value));
     await prefs.setString(_roundOffPrefKey, selectedRoundOffValue);
+    await prefs.setString(_customerCharacterKey, customerCharacter);
     await prefs.setInt(_refundWindowKey, refundWindowMinutes);
     await prefs.setDouble(_lowStockThresholdKey, lowStockThreshold);
     await prefs.setInt(_maxSessionDurationHoursKey, maxSessionDurationHours);
@@ -200,6 +215,8 @@ class AppSettings {
     settingsNotifier.value = loaded;
     roundOffNotifier.value =
         prefs.getString(_roundOffPrefKey) ?? _roundOffDefault;
+    customerCharacterNotifier.value =
+        prefs.getString(_customerCharacterKey) ?? _customerCharacterDefault;
     refundWindowNotifier.value =
         prefs.getInt(_refundWindowKey) ?? _refundWindowDefault;
     lowStockThresholdNotifier.value =
@@ -233,6 +250,9 @@ class AppSettings {
       values["Auto Serve Dine In On Payment"] ?? false;
   static bool get customerDisplayEnabled =>
       values["Customer Display"] ?? false;
+  static bool get customerDisplayPayments =>
+      values["Customer Display Payments"] ?? true;
+  static String get customerCharacter => customerCharacterNotifier.value;
   static bool get menuGridView => values["Menu Grid View"] ?? false;
   static bool get keepCategoriesOpen =>
       values["Keep Categories Open"] ?? false;

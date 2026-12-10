@@ -123,6 +123,7 @@ class _CustomerdetailsState extends State<Customerdetails> {
   @override
   void initState() {
     super.initState();
+    CustomerDisplayService.instance.posScreenOpened();
 
     _nameController = TextEditingController(
         text: widget.existingModel?.customerName ?? '');
@@ -205,6 +206,7 @@ class _CustomerdetailsState extends State<Customerdetails> {
 
   @override
   void dispose() {
+    CustomerDisplayService.instance.posScreenClosed();
     _mobileController.dispose();
     _nameController.dispose();
     _emailController.dispose();

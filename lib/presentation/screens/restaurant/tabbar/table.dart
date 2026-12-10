@@ -322,6 +322,9 @@ class _TableScreenState extends State<TableScreen> {
   @override
   Widget build(BuildContext context) {
     final isTablet = !AppResponsive.isMobile(context);
+    // Short desktop (Landi C20 Pro): Add Table in the app bar, a slim legend
+    // and a denser grid so far more tables fit on one screen.
+    final compact = AppResponsive.isCompactHeight(context);
 
     return Scaffold(
       backgroundColor: AppColors.surfaceLight,
@@ -339,6 +342,38 @@ class _TableScreenState extends State<TableScreen> {
                 icon: const Icon(Icons.arrow_back),
                 onPressed: () => Navigator.pop(context),
               ),
+              actions: compact
+                  ? [
+                      Padding(
+                        padding: EdgeInsets.only(
+                          right: AppResponsive.mediumSpacing(context),
+                        ),
+                        child: TextButton.icon(
+                          onPressed: _addTable,
+                          style: TextButton.styleFrom(
+                            backgroundColor: Colors.white.withValues(
+                              alpha: 0.14,
+                            ),
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                          icon: Icon(
+                            Icons.add,
+                            size: AppResponsive.smallIconSize(context),
+                          ),
+                          label: Text(
+                            'Add Table',
+                            style: GoogleFonts.poppins(
+                              fontSize: AppResponsive.bodyFontSize(context),
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ]
+                  : null,
             )
           : null,
       body: AppResponsive.constrainedContent(
@@ -349,7 +384,12 @@ class _TableScreenState extends State<TableScreen> {
           children: [
             // Header: Title + Add Table + Legend
             Container(
-              padding: AppResponsive.padding(context),
+              padding: compact
+                  ? EdgeInsets.symmetric(
+                      horizontal: AppResponsive.mediumSpacing(context),
+                      vertical: AppResponsive.smallSpacing(context),
+                    )
+                  : AppResponsive.padding(context),
               color: AppColors.white,
               child: Column(
                 children: [
@@ -473,8 +513,9 @@ class _TableScreenState extends State<TableScreen> {
                         ],
                       ),
                     ),
-                  // Full-width Add Table button when opened from cart (no title row)
-                  if (widget.isfromcart == true)
+                  // Full-width Add Table button when opened from cart (no title
+                  // row); in the app bar instead on a compact screen.
+                  if (widget.isfromcart == true && !compact)
                     Padding(
                       padding: EdgeInsets.only(
                         bottom: AppResponsive.getValue(
@@ -598,12 +639,14 @@ class _TableScreenState extends State<TableScreen> {
                   }
 
                   final allTables = tableStore.tables;
-                  final crossAxisCount = AppResponsive.gridColumns(
-                    context,
-                    mobile: 2,
-                    tablet: 4,
-                    desktop: 4,
-                  );
+                  final crossAxisCount = compact
+                      ? 6
+                      : AppResponsive.gridColumns(
+                          context,
+                          mobile: 2,
+                          tablet: 4,
+                          desktop: 4,
+                        );
 
                   return GridView.builder(
                     padding: AppResponsive.padding(context),
@@ -611,6 +654,9 @@ class _TableScreenState extends State<TableScreen> {
                       crossAxisCount: crossAxisCount,
                       crossAxisSpacing: AppResponsive.gridSpacing(context),
                       mainAxisSpacing: AppResponsive.gridSpacing(context),
+                      // Fixed height when compact: fits the occupied card's
+                      // amount, guest and time lines.
+                      mainAxisExtent: compact ? 140 : null,
                       childAspectRatio: AppResponsive.getValue(
                         context,
                         mobile: 1.0,

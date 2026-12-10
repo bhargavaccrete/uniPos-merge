@@ -11,6 +11,7 @@ import 'package:billberrylite/data/models/restaurant/db/cartmodel_308.dart';
 import 'package:billberrylite/domain/services/restaurant/cart_calculation_service.dart';
 import 'package:billberrylite/domain/services/restaurant/customer_display_snapshot.dart';
 import 'package:billberrylite/domain/services/retail/store_settings_service.dart';
+import 'package:billberrylite/stores/payment_method_store.dart';
 import 'package:billberrylite/presentation/widget/componets/common/money_scope.dart';
 import 'package:billberrylite/util/common/upi_qr_helper.dart';
 import 'package:billberrylite/util/restaurant/print_settings.dart';
@@ -35,6 +36,7 @@ class CustomerDisplayService {
   bool? _hasDisplay;
   bool _active = false;
   ReactionDisposer? _cartReaction;
+  ReactionDisposer? _paymentReaction;
   Timer? _debounce;
   Timer? _paidTimer;
 
@@ -48,6 +50,9 @@ class CustomerDisplayService {
   // Set on payment: closing checkout screens rebuild and would re-push the
   // paid order. Cleared by new cart activity or a cart screen opening.
   bool _orderPushBlocked = false;
+  // Open order-taking screens (Start Order, cart, settle). The cart is kept
+  // between visits, so with none open the customer sees the welcome screen.
+  int _posScreens = 0;
   String? _lastSignature;
 
   // UPI "scan to pay" at settle. Config mirrors the printed bill's UPI box.
@@ -92,6 +97,14 @@ class CustomerDisplayService {
       },
     );
 
+    // A payment method added, removed, renamed or toggled updates the idle
+    // screen's list.
+    _paymentReaction?.call();
+    _paymentReaction = reaction<String>(
+      (_) => _paymentNames.join('|'),
+      (_) => refresh(),
+    );
+
     if (_active) return _schedule();
     _active = true;
     await _loadBranding();
@@ -107,6 +120,8 @@ class CustomerDisplayService {
   Future<void> _stop() async {
     _cartReaction?.call();
     _cartReaction = null;
+    _paymentReaction?.call();
+    _paymentReaction = null;
     _debounce?.cancel();
     _paidTimer?.cancel();
     _paidTimer = null;
@@ -200,6 +215,16 @@ class CustomerDisplayService {
     }
   }
 
+  void posScreenOpened() {
+    _posScreens++;
+    _schedule();
+  }
+
+  void posScreenClosed() {
+    if (_posScreens > 0) _posScreens--;
+    _schedule();
+  }
+
   /// A cart screen opened for a new or reopened order.
   void beginOrder() {
     _orderPushBlocked = false;
@@ -233,6 +258,8 @@ class CustomerDisplayService {
       mode: CustomerDisplayMode.paid,
       storeName: _storeName,
       paidAmount: formatMoney(amount),
+      character: AppSettings.customerCharacter,
+      showPayments: AppSettings.customerDisplayPayments,
     ));
   }
 
@@ -254,12 +281,16 @@ class CustomerDisplayService {
 
   void _publish() {
     if (!_active || _paidTimer != null) return;
-    final List<CartItem> items = _orderItems ??
-        [..._baseItems, ...restaurantCartStore.cartItems];
+    final List<CartItem> items = _posScreens == 0
+        ? const []
+        : _orderItems ?? [..._baseItems, ...restaurantCartStore.cartItems];
     if (items.isEmpty) {
       _send(CustomerDisplaySnapshot(
         mode: CustomerDisplayMode.idle,
         storeName: _storeName,
+        character: AppSettings.customerCharacter,
+        showPayments: AppSettings.customerDisplayPayments,
+        paymentMethods: _paymentNames,
       ));
       return;
     }
@@ -277,7 +308,27 @@ class CustomerDisplayService {
       totals: _totals(calc),
       upiQr: _orderItems != null ? _upiQrPng : null,
       upiCaption: _orderItems != null && _upiQrPng != null ? _upiCaption : '',
+      character: AppSettings.customerCharacter,
+      showPayments: AppSettings.customerDisplayPayments,
     ));
+  }
+
+  /// Enabled payment methods, in their saved order. Reads observables, so a
+  /// MobX reaction on it re-runs when the list changes.
+  List<String> get _paymentNames {
+    try {
+      final enabled = [...locator<PaymentMethodStore>().enabledMethods]
+        ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+      return [for (final m in enabled) m.name];
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  /// A customer-screen setting (character, payment list) changed: republish.
+  void refresh() {
+    _lastSignature = null;
+    _schedule();
   }
 
   void _send(CustomerDisplaySnapshot snapshot) {

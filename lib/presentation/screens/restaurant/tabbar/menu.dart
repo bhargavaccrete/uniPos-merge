@@ -49,6 +49,17 @@ part 'widgets/category_section_card.dart';
 /// self-contained and does not import this file. Keep the two in step.
 const double kMenuItemCardHeightDesktop = 240.0;
 
+/// Card height on a short desktop screen (Landi C20 Pro, 1280 × ~650): the
+/// image shrinks, the name + price block keeps [kMenuCardDetailsHeightCompact].
+const double kMenuItemCardHeightCompact = 190.0;
+const double kMenuCardDetailsHeightCompact = 100.0;
+
+/// Desktop grid cell height for the current screen.
+double menuItemCardHeight(BuildContext context) =>
+    AppResponsive.isCompactHeight(context)
+        ? kMenuItemCardHeightCompact
+        : kMenuItemCardHeightDesktop;
+
 /// Desktop column count derived from the MEASURED grid pane, not the screen.
 ///
 /// The grid is an `Expanded` beside a fixed sidebar, so screen breakpoints
@@ -327,7 +338,7 @@ class _MenuScreenState extends State<MenuScreen>
                   mainAxisSpacing: 12,
                   // Absolute height on desktop — see kMenuItemCardHeightDesktop.
                   mainAxisExtent: AppResponsive.isDesktop(context)
-                      ? kMenuItemCardHeightDesktop
+                      ? menuItemCardHeight(context)
                       : null,
                   childAspectRatio: AppResponsive.getValue(
                     context,
@@ -699,18 +710,21 @@ class _MenuScreenState extends State<MenuScreen>
           },
         );
       } else {
-        final hInset =
-            ((AppResponsive.screenWidth(context) -
-                        AppResponsive.dialogWidth(context)) /
-                    2)
-                .clamp(40.0, 300.0);
+        final compact = AppResponsive.isCompactHeight(context);
+        // Short desktop (C20 Pro): wider and taller so options sit side by side.
+        final hInset = compact
+            ? ((AppResponsive.screenWidth(context) - 820) / 2).clamp(40.0, 300.0)
+            : ((AppResponsive.screenWidth(context) -
+                          AppResponsive.dialogWidth(context)) /
+                      2)
+                  .clamp(40.0, 300.0);
         result = await showDialog<CartItem>(
           context: context,
           builder: (_) => Dialog(
             backgroundColor: AppColors.white,
             insetPadding: EdgeInsets.symmetric(
               horizontal: hInset,
-              vertical: 40,
+              vertical: compact ? 16 : 40,
             ),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
@@ -1503,6 +1517,9 @@ class _MenuScreenState extends State<MenuScreen>
                             // true width the cells divide up.
                             child: LayoutBuilder(
                               builder: (context, constraints) {
+                                final compact =
+                                    AppResponsive.isCompactHeight(context);
+                                final gap = compact ? 12.0 : 16.0;
                                 final gridColumns = isDesktop
                                     ? menuGridColumnsForPane(
                                         constraints.maxWidth,
@@ -1514,16 +1531,16 @@ class _MenuScreenState extends State<MenuScreen>
                                         desktop: 4,
                                       );
                                 return GridView.builder(
-                                  padding: const EdgeInsets.all(16),
+                                  padding: EdgeInsets.all(gap),
                                   gridDelegate:
                                       SliverGridDelegateWithFixedCrossAxisCount(
                                         crossAxisCount: gridColumns,
-                                        crossAxisSpacing: 16,
-                                        mainAxisSpacing: 16,
+                                        crossAxisSpacing: gap,
+                                        mainAxisSpacing: gap,
                                         // Absolute height on desktop — see
                                         // kMenuItemCardHeightDesktop.
                                         mainAxisExtent: isDesktop
-                                            ? kMenuItemCardHeightDesktop
+                                            ? menuItemCardHeight(context)
                                             : null,
                                         childAspectRatio: aspectRatio,
                                       ),
@@ -1658,6 +1675,9 @@ class _MenuScreenState extends State<MenuScreen>
   /// it — which would hand a name like "Paneer Butter Masala" about 120px.
   Widget _buildCartPaneLine(BuildContext context, CartItem item) {
     final subtitle = _cartPaneLineSubtitle(item);
+    if (AppResponsive.isCompactHeight(context)) {
+      return _buildCartPaneLineCompact(context, item, subtitle);
+    }
 
     return Padding(
       padding: EdgeInsets.symmetric(
@@ -1729,6 +1749,78 @@ class _MenuScreenState extends State<MenuScreen>
               ),
             ],
           ),
+        ],
+      ),
+    );
+  }
+
+  /// Short desktop screens (C20 Pro): one row — stepper, name, price,
+  /// delete — with any options on a full-width line underneath (uncapped).
+  Widget _buildCartPaneLineCompact(
+    BuildContext context,
+    CartItem item,
+    String? subtitle,
+  ) {
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: AppResponsive.mediumSpacing(context),
+        vertical: AppResponsive.smallSpacing(context) / 2,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              _cartPaneStepper(context, item),
+              SizedBox(width: AppResponsive.smallSpacing(context)),
+              Expanded(
+                child: Text(
+                  item.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.poppins(
+                    fontSize: AppResponsive.bodyFontSize(context),
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ),
+              SizedBox(width: AppResponsive.smallSpacing(context) / 2),
+              Text(
+                '${CurrencyHelper.currentSymbol}${DecimalSettings.formatAmount(item.totalPrice)}',
+                maxLines: 1,
+                style: GoogleFonts.poppins(
+                  fontSize: AppResponsive.bodyFontSize(context),
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              IconButton(
+                onPressed: () => restaurantCartStore.removeFromCart(item.id),
+                icon: Icon(
+                  Icons.delete_outline_rounded,
+                  size: AppResponsive.smallIconSize(context),
+                  color: AppColors.danger,
+                ),
+                tooltip: 'Remove',
+                visualDensity: VisualDensity.compact,
+              ),
+            ],
+          ),
+          // Options use the full pane width under the row, so long toppings
+          // wrap across ~350px instead of a narrow column beside the price.
+          if (subtitle != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4), // sub-8: groups to its line
+              child: Text(
+                subtitle,
+                style: GoogleFonts.poppins(
+                  fontSize: AppResponsive.captionFontSize(context),
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -1841,6 +1933,9 @@ class _MenuScreenState extends State<MenuScreen>
   }
 
   Widget _buildCartPaneFooter(BuildContext context) {
+    if (AppResponsive.isCompactHeight(context)) {
+      return _buildCartPaneFooterCompact(context);
+    }
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surfaceLight,
@@ -1888,6 +1983,85 @@ class _MenuScreenState extends State<MenuScreen>
               onTap: _openCheckout,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    widget.isForAddingItem == true ? 'Done' : 'Checkout',
+                    style: GoogleFonts.poppins(
+                      fontSize: AppResponsive.buttonFontSize(context),
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                  ),
+                  SizedBox(width: AppResponsive.smallSpacing(context) / 2),
+                  Icon(
+                    Icons.arrow_forward_ios,
+                    size: AppResponsive.captionFontSize(context),
+                    color: Colors.white,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Short desktop screens: count + total on the left, Checkout on the right,
+  /// in one row instead of two.
+  Widget _buildCartPaneFooterCompact(BuildContext context) {
+    final qty = restaurantCartStore.totalQuantity;
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surfaceLight,
+        border: Border(top: BorderSide(color: AppColors.divider)),
+      ),
+      padding: EdgeInsets.symmetric(
+        horizontal: AppResponsive.mediumSpacing(context),
+        vertical: AppResponsive.smallSpacing(context),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  '$qty ${qty == 1 ? 'item' : 'items'}',
+                  style: GoogleFonts.poppins(
+                    fontSize: AppResponsive.captionFontSize(context),
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    '${CurrencyHelper.currentSymbol}${DecimalSettings.formatAmount(restaurantCartStore.cartTotal)}',
+                    maxLines: 1,
+                    style: GoogleFonts.poppins(
+                      fontSize: AppResponsive.subheadingFontSize(context),
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(width: AppResponsive.smallSpacing(context)),
+          SizedBox(
+            height: AppResponsive.buttonHeight(context) - 8,
+            child: CommonButton(
+              bordercircular: 10,
+              bgcolor: AppColors.primary,
+              height: AppResponsive.buttonHeight(context) - 8,
+              width: 150,
+              onTap: _openCheckout,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
                     widget.isForAddingItem == true ? 'Done' : 'Checkout',
@@ -2290,6 +2464,15 @@ class _MenuScreenState extends State<MenuScreen>
 /// reaction: grid item builders run lazily, outside any enclosing `Observer`,
 /// so the card has to track the cart itself — and doing it here rather than in
 /// a nested `Observer` keeps it to one element per card.
+Widget _cardDetailsSlot({
+  required bool fixedHeight,
+  required int flex,
+  required Widget child,
+}) =>
+    fixedHeight
+        ? SizedBox(height: kMenuCardDetailsHeightCompact, child: child)
+        : Expanded(flex: flex, child: child);
+
 class _GridItemCard extends StatelessObserverWidget {
   const _GridItemCard({
     required this.item,
@@ -2370,8 +2553,11 @@ class _GridItemCard extends StatelessObserverWidget {
                         ),
                       ),
 
-                    // Item Details
-                    Expanded(
+                    // Item Details (fixed height on a compact screen so the
+                    // shorter card takes the space from the image only)
+                    _cardDetailsSlot(
+                      fixedHeight:
+                          showImage && AppResponsive.isCompactHeight(context),
                       flex: showImage ? 2 : 1,
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),

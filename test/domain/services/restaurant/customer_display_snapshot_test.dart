@@ -22,6 +22,8 @@ void main() {
       ],
       upiQr: Uint8List.fromList([9, 8]),
       upiCaption: 'Scan to pay ₹42.00',
+      character: 'arjun',
+      showPayments: false,
     );
 
     // Same codec the method channels use between the two engines.
@@ -42,6 +44,14 @@ void main() {
     expect(copy.totals.last.value, '₹42.00');
     expect(copy.upiQr, [9, 8]);
     expect(copy.upiCaption, 'Scan to pay ₹42.00');
+    expect(copy.character, 'arjun');
+    expect(copy.showPayments, isFalse);
+  });
+
+  test('character and payment list default when absent', () {
+    final copy = CustomerDisplaySnapshot.fromMap({'mode': 'idle'});
+    expect(copy.character, 'ava');
+    expect(copy.showPayments, isTrue);
   });
 
   test('unknown mode falls back to idle', () {

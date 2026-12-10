@@ -365,18 +365,58 @@ class _CustomerDisplayTileState extends State<_CustomerDisplayTile> {
           listenable: AppSettings.settingsNotifier,
           builder: (context, _) {
             final on = AppSettings.customerDisplayEnabled;
-            return SettingsSwitchTile(
-              title: 'Customer Display',
-              subtitle: on
-                  ? 'Second screen shows the live order to the customer'
-                  : 'Show the live order on the customer-facing screen',
-              icon: Icons.connected_tv_rounded,
-              color: AppColors.primary,
-              value: on,
-              onChanged: (v) async {
-                await AppSettings.updateSetting('Customer Display', v);
-                await CustomerDisplayService.instance.sync();
-              },
+            return Column(
+              children: [
+                SettingsSwitchTile(
+                  title: 'Customer Display',
+                  subtitle: on
+                      ? 'Second screen shows the live order to the customer'
+                      : 'Show the live order on the customer-facing screen',
+                  icon: Icons.connected_tv_rounded,
+                  color: AppColors.primary,
+                  value: on,
+                  onChanged: (v) async {
+                    await AppSettings.updateSetting('Customer Display', v);
+                    await CustomerDisplayService.instance.sync();
+                  },
+                ),
+                if (on) ...[
+                  const SettingsTileDivider(),
+                  ValueListenableBuilder<String>(
+                    valueListenable: AppSettings.customerCharacterNotifier,
+                    builder: (context, character, _) =>
+                        SettingsExpandableTile(
+                      title: 'Host character',
+                      subtitle: character == 'arjun'
+                          ? 'Arjun greets your customers'
+                          : 'Ava greets your customers',
+                      icon: Icons.face_3_rounded,
+                      color: Colors.teal,
+                      expandedChild: SettingsChipGroup<String>(
+                        options: const [('ava', 'Ava'), ('arjun', 'Arjun')],
+                        selected: character,
+                        onSelected: (v) async {
+                          await AppSettings.updateCustomerCharacter(v);
+                          CustomerDisplayService.instance.refresh();
+                        },
+                      ),
+                    ),
+                  ),
+                  const SettingsTileDivider(),
+                  SettingsSwitchTile(
+                    title: 'Show accepted payments',
+                    subtitle: 'List UPI, Cards and Cash on the welcome screen',
+                    icon: Icons.payments_outlined,
+                    color: Colors.indigo,
+                    value: AppSettings.customerDisplayPayments,
+                    onChanged: (v) async {
+                      await AppSettings.updateSetting(
+                          'Customer Display Payments', v);
+                      CustomerDisplayService.instance.refresh();
+                    },
+                  ),
+                ],
+              ],
             );
           },
         );

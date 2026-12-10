@@ -1529,7 +1529,9 @@ class _TakeawayState extends State<Takeaway> {
 
   @override
   void dispose() {
-    CustomerDisplayService.instance.releaseOrder();
+    CustomerDisplayService.instance
+      ..releaseOrder()
+      ..posScreenClosed();
     nameController.dispose();
     mobileController.dispose();
     emailController.dispose();
@@ -1546,7 +1548,9 @@ class _TakeawayState extends State<Takeaway> {
   @override
   void initState() {
     super.initState();
-    CustomerDisplayService.instance.beginOrder();
+    CustomerDisplayService.instance
+      ..beginOrder()
+      ..posScreenOpened();
     _paymentMethodStore = locator<PaymentMethodStore>();
     if (_paymentMethodStore.paymentMethods.isEmpty) {
       _paymentMethodStore.init();
@@ -2008,11 +2012,10 @@ class _TakeawayState extends State<Takeaway> {
 
     final height = MediaQuery.of(context).size.height;
     final width = MediaQuery.of(context).size.width;
-    return Column(
-      children: [
-        // Cart items
-        Expanded(
-          child: Stack(
+    final compact = AppResponsive.isCompactHeight(context);
+
+    // Cart items
+    final Widget listArea = Stack(
             children: [
               widget.cartItems.isEmpty
                   ? Center(
@@ -2042,7 +2045,9 @@ class _TakeawayState extends State<Takeaway> {
                   : Column(
                       children: [
                         Padding(
-                          padding: EdgeInsets.fromLTRB(16, 10, 16, 6),
+                          padding: compact
+                              ? const EdgeInsets.fromLTRB(16, 6, 16, 2)
+                              : const EdgeInsets.fromLTRB(16, 10, 16, 6),
                           child: Center(
                             child: widget.isDineIn
                                 ? Container(
@@ -2137,13 +2142,10 @@ class _TakeawayState extends State<Takeaway> {
                   ),
                 ),
             ],
-          ),
-        ),
+          );
 
-        // Bottom: total + buttons
-        SafeArea(
-          top: false,
-          child: Container(
+    // Bottom: total + buttons
+    final Widget summary = Container(
             padding: EdgeInsets.fromLTRB(16, 14, 16, 16),
             decoration: BoxDecoration(
               color: AppColors.white,
@@ -2230,11 +2232,109 @@ class _TakeawayState extends State<Takeaway> {
                     : _neworderButtons(height, width, calculations),
               ],
             ),
+          );
+
+    // Short desktop screens (Landi C20 Pro): items on the left, bill and
+    // actions in a fixed panel on the right, so the list gets the full height.
+    if (compact) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(flex: 62, child: listArea),
+          Expanded(
+            flex: 38,
+            child: Container(
+              decoration: BoxDecoration(
+                color: AppColors.surfaceLight,
+                border: Border(left: BorderSide(color: AppColors.divider)),
+              ),
+              child: SafeArea(
+                top: false,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: _compactBreakdown(calculations)),
+                    summary,
+                  ],
+                ),
+              ),
+            ),
           ),
-        ), // SafeArea
+        ],
+      );
+    }
+
+    return Column(
+      children: [
+        Expanded(child: listArea),
+        SafeArea(top: false, child: summary),
       ],
     );
   }
+
+  /// Bill breakdown above the totals in the compact right panel.
+  Widget _compactBreakdown(CartCalculationService c) {
+    final rows = <(String, String)>[
+      ('Item Total', DecimalSettings.formatAmount(c.itemTotal)),
+      if (c.discountAmount > 0)
+        ('Discount', '- ${DecimalSettings.formatAmount(c.discountAmount)}'),
+      if (c.totalGST > 0)
+        (
+          (c.isTaxInclusive ?? AppSettings.isTaxInclusive)
+              ? 'Tax (incl.)'
+              : 'Tax',
+          DecimalSettings.formatAmount(c.totalGST),
+        ),
+      if (c.serviceChargeAmount > 0)
+        ('Service Charge', DecimalSettings.formatAmount(c.serviceChargeAmount)),
+      if (c.isDeliveryOrder && c.deliveryCharge > 0)
+        ('Delivery Charge', DecimalSettings.formatAmount(c.deliveryCharge)),
+      if (c.roundOffAmount.abs() >= 0.005)
+        ('Round Off', DecimalSettings.formatAmount(c.roundOffAmount)),
+    ];
+    return ListView(
+      padding: EdgeInsets.all(AppResponsive.mediumSpacing(context)),
+      children: [
+        Text(
+          'Bill Summary',
+          style: GoogleFonts.poppins(
+            fontSize: AppResponsive.bodyFontSize(context),
+            fontWeight: FontWeight.w600,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        SizedBox(height: AppResponsive.smallSpacing(context)),
+        for (final (label, value) in rows)
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              vertical: 4,
+            ), // sub-8 row rhythm
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    label,
+                    style: GoogleFonts.poppins(
+                      fontSize: AppResponsive.smallFontSize(context),
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ),
+                Text(
+                  '${CurrencyHelper.currentSymbol}$value',
+                  style: GoogleFonts.poppins(
+                    fontSize: AppResponsive.smallFontSize(context),
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
 
   Widget _existingButtons(
     double height,

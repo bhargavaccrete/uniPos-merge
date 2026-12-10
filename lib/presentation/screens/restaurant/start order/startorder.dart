@@ -1,3 +1,4 @@
+import 'package:billberrylite/domain/services/restaurant/customer_display_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -134,6 +135,7 @@ class _StartorderState extends State<Startorder>
   void initState() {
     super.initState();
     _open.add(this);
+    CustomerDisplayService.instance.posScreenOpened();
     tabController = TabController(length: _tabCount, vsync: this);
 
     // Initialize state based on what was passed to the widget
@@ -191,8 +193,47 @@ class _StartorderState extends State<Startorder>
   @override
   void dispose() {
     _open.remove(this);
+    CustomerDisplayService.instance.posScreenClosed();
     tabController.dispose();
     super.dispose();
+  }
+
+  /// Compact tab pill for the app bar (short desktop screens only).
+  Widget _buildAppBarTab(int index, IconData icon, String label) {
+    final isSelected = tabController.index == index;
+    final fg = isSelected ? AppColors.primary : Colors.white;
+    return Padding(
+      padding: EdgeInsets.only(left: AppResponsive.smallSpacing(context)),
+      child: Material(
+        color: isSelected ? Colors.white : Colors.white.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(10),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(10),
+          onTap: () => tabController.animateTo(index),
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: AppResponsive.mediumSpacing(context),
+              vertical: 8, // sub-8 rule: keeps the pill inside the toolbar
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: AppResponsive.smallIconSize(context), color: fg),
+                SizedBox(width: AppResponsive.smallSpacing(context)),
+                Text(
+                  label,
+                  style: GoogleFonts.poppins(
+                    fontSize: AppResponsive.bodyFontSize(context),
+                    fontWeight: FontWeight.w600,
+                    color: fg,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildTabButton(int index, IconData icon, String label) {
@@ -381,6 +422,7 @@ class _StartorderState extends State<Startorder>
   /// Builds the default TabBar view for starting new orders.
   Widget build(BuildContext context) {
     final isTablet = !AppResponsive.isMobile(context);
+    final compact = AppResponsive.isCompactHeight(context);
 
     return PopScope(
       canPop: false,
@@ -468,6 +510,18 @@ class _StartorderState extends State<Startorder>
               ],
             ],
           ),
+          // Short desktop (C20 Pro): tabs ride in the app bar instead of a
+          // second bar, giving the menu ~56px more height.
+          actions: compact
+              ? [
+                  _buildAppBarTab(0, Icons.restaurant_menu, 'Menu'),
+                  _buildAppBarTab(1, Icons.receipt_long, 'Orders'),
+                  if (OrderSettings.enableDineIn &&
+                      PlanEnforce.allows(EntKeys.billingTables))
+                    _buildAppBarTab(2, Icons.table_restaurant, 'Tables'),
+                  SizedBox(width: AppResponsive.smallSpacing(context)),
+                ]
+              : null,
         ),
         body: Column(
           children: [
@@ -485,8 +539,8 @@ class _StartorderState extends State<Startorder>
                   : const SizedBox.shrink(),
             ),
 
-            // Horizontal Tabs for Tablet
-            if (isTablet)
+            // Horizontal Tabs for Tablet (in the app bar when compact)
+            if (isTablet && !compact)
               Container(
                 color: AppColors.white,
                 padding: EdgeInsets.symmetric(
