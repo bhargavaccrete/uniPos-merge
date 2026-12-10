@@ -8,6 +8,7 @@ import 'package:billberrylite/util/color.dart';
 import 'package:billberrylite/util/common/app_responsive.dart';
 import 'package:billberrylite/util/common/currency_helper.dart';
 import 'package:billberrylite/util/common/decimal_settings.dart';
+import 'package:billberrylite/util/retail/variant_value_order.dart';
 
 
 
@@ -61,7 +62,32 @@ class _VariantPickerDialogState extends State<VariantPickerDialog> {
   void initState() {
     super.initState();
     _buildAttributeOptions();
-    _filteredVariants = widget.variants;
+    _sortedVariants = _sortVariants();
+    _filteredVariants = _sortedVariants;
+  }
+
+  /// [widget.variants] arrive in Hive key order — random, as the keys are
+  /// UUIDs. Sorted by each attribute group in turn (Size, then Color), using
+  /// the same order as the chips, then by SKU.
+  late List<VarianteModel> _sortedVariants;
+
+  List<VarianteModel> _sortVariants() {
+    final keys = _attributeOptions.keys.toList();
+    final descriptors = {
+      for (final v in widget.variants) v.varianteId: _descriptorsOf(v),
+    };
+    return [...widget.variants]..sort((a, b) {
+        for (final key in keys) {
+          final va = descriptors[a.varianteId]![key];
+          final vb = descriptors[b.varianteId]![key];
+          if (va == null && vb == null) continue;
+          if (va == null) return 1;
+          if (vb == null) return -1;
+          final c = compareVariantValues(va, vb);
+          if (c != 0) return c;
+        }
+        return naturalCompare(a.sku ?? '', b.sku ?? '');
+      });
   }
 
   // Groups are keyed by the normalised attribute name, so the same attribute
@@ -91,6 +117,10 @@ class _VariantPickerDialogState extends State<VariantPickerDialog> {
       });
     }
 
+    for (final options in _attributeOptions.values) {
+      options.sort((a, b) => compareVariantValues(a.value, b.value));
+    }
+
     for (final key in _attributeOptions.keys) {
       _selectedFilters[key] = null;
     }
@@ -114,7 +144,7 @@ class _VariantPickerDialogState extends State<VariantPickerDialog> {
   }
 
   void _applyFilters() {
-    _filteredVariants = widget.variants.where((variant) {
+    _filteredVariants = _sortedVariants.where((variant) {
       final descriptors = _descriptorsOf(variant);
       for (final entry in _selectedFilters.entries) {
         final selected = entry.value;
@@ -131,7 +161,7 @@ class _VariantPickerDialogState extends State<VariantPickerDialog> {
       for (final key in _selectedFilters.keys) {
         _selectedFilters[key] = null;
       }
-      _filteredVariants = widget.variants;
+      _filteredVariants = _sortedVariants;
     });
   }
 

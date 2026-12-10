@@ -297,9 +297,15 @@ mixin _$AttributeStore on _AttributeStoreBase, Store {
   );
 
   @override
-  Future<void> ensureBaseAttributes({List<String>? names}) {
+  Future<void> ensureBaseAttributes({
+    List<String>? names,
+    Map<String, List<String>> valueOverrides = const {},
+  }) {
     return _$ensureBaseAttributesAsyncAction.run(
-      () => super.ensureBaseAttributes(names: names),
+      () => super.ensureBaseAttributes(
+        names: names,
+        valueOverrides: valueOverrides,
+      ),
     );
   }
 

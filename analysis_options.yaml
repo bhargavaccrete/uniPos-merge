@@ -14,6 +14,12 @@ analyzer:
     # Build output — iOS/macOS Swift Package checkouts include plugin example
     # apps whose code doesn't analyze in this package (178 false errors).
     - build/**
+    - android/**
+    - ios/**
+    - web/**
+    - windows/**
+    - macos/**
+    - linux/**
 
 linter:
   # The lint rules applied to this project can be customized in the

@@ -169,6 +169,10 @@ class _RetailEODScreenState extends State<RetailEODScreen> {
       _expectedTotalCash -
       (openingBalance + expectedCash - cashExpenses - cashRefunds);
 
+  /// "1 bill" / "2 bills" — a split bill counts under each method it used, so
+  /// the method counts can add up to more than the total.
+  static String _bills(num n) => '$n ${n == 1 ? 'bill' : 'bills'}';
+
   void _calculateDifference() {
     if (_actualCashController.text.isNotEmpty) {
       final actual = double.tryParse(_actualCashController.text) ?? 0.0;
@@ -867,7 +871,7 @@ class _RetailEODScreenState extends State<RetailEODScreen> {
                             ),
                           ),
                           Text(
-                            '#${payment.transactionCount}',
+                            _bills(payment.transactionCount),
                             style: GoogleFonts.poppins(
                               fontWeight: FontWeight.w500,
                             ),
@@ -903,7 +907,7 @@ class _RetailEODScreenState extends State<RetailEODScreen> {
                         style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
                       ),
                       Text(
-                        '#${_currentReport?.totalOrderCount ?? 0}',
+                        _bills(_currentReport?.totalOrderCount ?? 0),
                         style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
                       ),
                       Text(

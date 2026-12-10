@@ -12,7 +12,6 @@ import 'package:billberrylite/presentation/screens/common/backup/backup_screen.d
 import 'package:billberrylite/presentation/screens/common/plan/usage_limit_screen.dart';
 import 'package:billberrylite/presentation/screens/common/plan/plan_details_screen.dart';
 import 'package:billberrylite/presentation/screens/restaurant/Settings/licensing_screen.dart';
-import 'package:billberrylite/presentation/screens/retail/attributes_screen.dart';
 import 'package:billberrylite/presentation/screens/retail/eod_screen.dart';
 import 'package:billberrylite/presentation/screens/retail/need_help_screen.dart';
 import 'package:billberrylite/presentation/screens/retail/payment_methods_screen.dart';
@@ -244,22 +243,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             'instead of this default.',
                       ),
                     ),
-                  // Attributes and field config change the catalogue, so they
-                  // ride catalogEdit rather than the generic settings key.
-                  if (_can('catalogEdit')) ...[
-                    SettingsNavTile(
-                      title: 'Product Attributes',
-                      subtitle:
-                          'Attributes, variants and simple product fields',
-                      icon: Icons.tune,
-                      color: const Color(0xFF9C27B0),
-                      onTap: () => _open(
-                        const AttributesScreen(),
-                        entKey: RetailEntKeys.catalog,
-                        featureName: 'Product Attributes',
-                      ),
-                    ),
-                  ],
+                  // Product Attributes moved to Products → Attributes tab.
                 ],
               ),
 

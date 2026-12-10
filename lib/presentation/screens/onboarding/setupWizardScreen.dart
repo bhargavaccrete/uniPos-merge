@@ -154,11 +154,21 @@ class _SetupWizardScreenState extends State<SetupWizardScreen>
     }
   }
 
+  /// True while the page is sliding to the next step. A double tap on a
+  /// step's Continue runs its save twice and calls onNext twice; the second
+  /// call must not advance again (it moved the counter but not the page, and
+  /// could skip Verify Email).
+  bool _advancing = false;
+
   void _nextStep() {
+    if (_advancing) return;
+
     // Dismiss keyboard before moving to next step
     FocusScope.of(context).unfocus();
 
     if (_safeStep < _totalSteps - 1) {
+      _advancing = true;
+      Future.delayed(const Duration(milliseconds: 600), () => _advancing = false);
       final next = _safeStep + 1;
       // setCurrentStep, not nextStep(): the guard above already bounded `next`
       // against the REAL step count, and the store must not apply a second,

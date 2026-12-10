@@ -547,6 +547,7 @@ class _SaleReturnScreenState extends State<SaleReturnScreen> {
 
   Widget _buildRefundMethodSelector() {
     return Container(
+      width: double.infinity,
       margin: AppResponsive.padding(context),
       padding: AppResponsive.padding(context),
       decoration: BoxDecoration(
@@ -569,33 +570,18 @@ class _SaleReturnScreenState extends State<SaleReturnScreen> {
           SizedBox(height: AppResponsive.mediumSpacing(context)),
           Wrap(
             spacing: 8,
+            runSpacing: 8,
             children: [
-              ChoiceChip(
-                label: const Text('💵 Cash'),
-                labelStyle: GoogleFonts.poppins(
-                  fontSize: AppResponsive.bodyFontSize(context),
+              for (final m in const [
+                ('cash', 'Cash'),
+                ('card', 'Card'),
+                ('upi', 'UPI'),
+              ])
+                _choiceChip(
+                  label: m.$2,
+                  selected: _refundMethod == m.$1,
+                  onTap: () => setState(() => _refundMethod = m.$1),
                 ),
-                selected: _refundMethod == 'cash',
-                onSelected: (selected) =>
-                    setState(() => _refundMethod = 'cash'),
-              ),
-              ChoiceChip(
-                label: const Text('💳 Card'),
-                labelStyle: GoogleFonts.poppins(
-                  fontSize: AppResponsive.bodyFontSize(context),
-                ),
-                selected: _refundMethod == 'card',
-                onSelected: (selected) =>
-                    setState(() => _refundMethod = 'card'),
-              ),
-              ChoiceChip(
-                label: const Text('📱 UPI'),
-                labelStyle: GoogleFonts.poppins(
-                  fontSize: AppResponsive.bodyFontSize(context),
-                ),
-                selected: _refundMethod == 'upi',
-                onSelected: (selected) => setState(() => _refundMethod = 'upi'),
-              ),
             ],
           ),
         ],
@@ -610,8 +596,35 @@ class _SaleReturnScreenState extends State<SaleReturnScreen> {
     return text.isEmpty ? null : text;
   }
 
+  /// One chip style for refund method and reason: app primary when picked,
+  /// neutral outline otherwise (the M3 default is a purple tint).
+  Widget _choiceChip({
+    required String label,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return ChoiceChip(
+      label: Text(label),
+      showCheckmark: false,
+      labelStyle: GoogleFonts.poppins(
+        fontSize: AppResponsive.bodyFontSize(context),
+        fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+        color: selected ? Colors.white : AppColors.textPrimary,
+      ),
+      selectedColor: AppColors.primary,
+      backgroundColor: Colors.white,
+      side: BorderSide(
+        color: selected ? AppColors.primary : AppColors.divider,
+      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      selected: selected,
+      onSelected: (_) => onTap(),
+    );
+  }
+
   Widget _buildReturnReasonSelector() {
     return Container(
+      width: double.infinity,
       margin: AppResponsive.padding(context),
       padding: AppResponsive.padding(context),
       decoration: BoxDecoration(
@@ -637,13 +650,10 @@ class _SaleReturnScreenState extends State<SaleReturnScreen> {
             runSpacing: 8,
             children: [
               for (final reason in SaleReturnReason.all)
-                ChoiceChip(
-                  label: Text(reason.label),
-                  labelStyle: GoogleFonts.poppins(
-                    fontSize: AppResponsive.bodyFontSize(context),
-                  ),
+                _choiceChip(
+                  label: reason.label,
                   selected: _returnReason?.code == reason.code,
-                  onSelected: (_) => setState(() => _returnReason = reason),
+                  onTap: () => setState(() => _returnReason = reason),
                 ),
             ],
           ),
@@ -899,6 +909,7 @@ class _SaleReturnScreenState extends State<SaleReturnScreen> {
     final returnAmount = split.refunded;
 
     return Container(
+      width: double.infinity,
       margin: AppResponsive.padding(context),
       padding: AppResponsive.padding(context),
       decoration: BoxDecoration(

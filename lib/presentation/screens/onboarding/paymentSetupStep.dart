@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:billberrylite/presentation/widget/componets/common/wizard_step_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -154,13 +155,14 @@ class _PaymentSetupStepState extends State<PaymentSetupStep> {
         // Shared by the last field's done key and the Update button so pressing
         // enter on the keyboard commits the edit exactly like tapping Update.
         Future<void> submit() async {
-          if (_methodNameController.text.isEmpty) return;
+          final name = _methodNameController.text.trim();
+          if (name.isEmpty) return;
           final updatedMethod = method.copyWith(
-            name: _methodNameController.text,
-            value: _methodNameController.text.toLowerCase().replaceAll(
-              ' ',
-              '_',
-            ),
+            name: name,
+            // Built-ins keep their bucket key; only custom methods re-derive it.
+            value: _isDefault(method.value)
+                ? method.value
+                : name.toLowerCase().replaceAll(' ', '_'),
           );
           await _store.updatePaymentMethod(updatedMethod);
           if (isUpi) {
@@ -753,69 +755,10 @@ class _PaymentSetupStepState extends State<PaymentSetupStep> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // ── Header ──
-                    Row(
-                      children: [
-                        Container(
-                          padding: EdgeInsets.all(
-                            AppResponsive.mediumSpacing(context),
-                          ),
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                AppColors.primary,
-                                AppColors.primary.withValues(alpha: 0.75),
-                              ],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            ),
-                            borderRadius: BorderRadius.circular(
-                              AppResponsive.borderRadius(context),
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.primary.withValues(alpha: 0.3),
-                                blurRadius: 10,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: Icon(
-                            Icons.payment_rounded,
-                            color: Colors.white,
-                            size: AppResponsive.largeIconSize(context),
-                          ),
-                        ),
-                        SizedBox(width: AppResponsive.largeSpacing(context)),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Payment Methods',
-                                style: GoogleFonts.poppins(
-                                  fontSize: AppResponsive.getValue(
-                                    context,
-                                    mobile: 22.0,
-                                    tablet: 26.0,
-                                    desktop: 30.0,
-                                  ),
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.textPrimary,
-                                ),
-                              ),
-                              Text(
-                                'Enable methods your customers can pay with',
-                                style: GoogleFonts.poppins(
-                                  fontSize: AppResponsive.smallFontSize(
-                                    context,
-                                  ),
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
+                    const WizardStepHeader(
+                      title: 'Payment Methods',
+                      subtitle: 'Enable methods your customers can pay with',
+                      icon: Icons.payment_rounded,
                     ),
                     SizedBox(height: AppResponsive.largeSpacing(context)),
 
@@ -934,10 +877,31 @@ class _PaymentSetupStepState extends State<PaymentSetupStep> {
                           return _buildEmptyState();
                         }
 
+                        final methods = _store.paymentMethods.toList();
                         return Column(
                           children: [
-                            ..._store.paymentMethods.map(
-                              (method) => _buildMethodCard(method),
+                            // One card, divided rows — not a card per method.
+                            Container(
+                              decoration: BoxDecoration(
+                                color: AppColors.white,
+                                borderRadius: BorderRadius.circular(
+                                  AppResponsive.borderRadius(context),
+                                ),
+                                border: Border.all(color: AppColors.divider),
+                              ),
+                              clipBehavior: Clip.antiAlias,
+                              child: Column(
+                                children: [
+                                  for (var i = 0; i < methods.length; i++) ...[
+                                    if (i > 0)
+                                      const Divider(
+                                        height: 1,
+                                        color: AppColors.divider,
+                                      ),
+                                    _buildMethodCard(methods[i]),
+                                  ],
+                                ],
+                              ),
                             ),
                             SizedBox(
                               height: AppResponsive.mediumSpacing(context),
@@ -1094,164 +1058,78 @@ class _PaymentSetupStepState extends State<PaymentSetupStep> {
 
   // ── Method card ─────────────────────────────────────────────────────────────
 
+  /// One compact row: icon, name, switch. The switch already shows on/off and
+  /// every built-in is a default, so neither gets its own label; tapping an
+  /// enabled row renames it. Custom methods get a tag and a delete button.
   Widget _buildMethodCard(method) {
     final isDefault = _isDefault(method.value as String);
     final enabled = method.isEnabled as bool;
 
-    return Container(
-      margin: EdgeInsets.only(bottom: AppResponsive.smallSpacing(context)),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(
-          AppResponsive.borderRadius(context),
-        ),
-        border: Border.all(
-          color: enabled
-              ? AppColors.primary.withValues(alpha: 0.3)
-              : AppColors.divider,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
+    return InkWell(
+      onTap: enabled ? () => _showEditDialog(method) : null,
       child: Padding(
         padding: EdgeInsets.symmetric(
-          horizontal: AppResponsive.largeSpacing(context),
-          vertical: AppResponsive.mediumSpacing(context),
+          horizontal: AppResponsive.mediumSpacing(context),
+          vertical: AppResponsive.smallSpacing(context),
         ),
         child: Row(
           children: [
-            // Icon badge
-            Container(
-              padding: EdgeInsets.all(AppResponsive.smallSpacing(context)),
-              decoration: BoxDecoration(
-                color: enabled
-                    ? AppColors.primary.withValues(alpha: 0.1)
-                    : AppColors.surfaceLight,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(
-                _getIcon(method.iconName as String),
-                color: enabled ? AppColors.primary : AppColors.textSecondary,
-                size: AppResponsive.iconSize(context),
-              ),
+            Icon(
+              _getIcon(method.iconName as String),
+              color: enabled ? AppColors.primary : AppColors.textSecondary,
+              size: AppResponsive.iconSize(context),
             ),
             SizedBox(width: AppResponsive.mediumSpacing(context)),
-
-            // Name + status
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              child: Row(
                 children: [
-                  Text(
-                    method.name as String,
-                    style: GoogleFonts.poppins(
-                      fontSize: AppResponsive.getValue(
-                        context,
-                        mobile: 15.0,
-                        tablet: 16.0,
-                        desktop: 18.0,
+                  Flexible(
+                    child: Text(
+                      method.name as String,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.poppins(
+                        fontSize: AppResponsive.bodyFontSize(context),
+                        fontWeight: FontWeight.w600,
+                        color: enabled
+                            ? AppColors.textPrimary
+                            : AppColors.textSecondary,
                       ),
-                      fontWeight: FontWeight.w600,
-                      color: enabled
-                          ? AppColors.textPrimary
-                          : AppColors.textSecondary,
                     ),
                   ),
-                  const SizedBox(height: 2),
-                  Row(
-                    children: [
-                      Container(
-                        width: 6,
-                        height: 6,
-                        decoration: BoxDecoration(
-                          color: enabled
-                              ? AppColors.success
-                              : AppColors.textSecondary.withValues(alpha: 0.4),
-                          shape: BoxShape.circle,
+                  if (enabled) ...[
+                    const SizedBox(width: 4),
+                    Icon(
+                      Icons.edit_outlined,
+                      size: AppResponsive.smallIconSize(context),
+                      color: AppColors.textSecondary,
+                    ),
+                  ],
+                  if (!isDefault) ...[
+                    SizedBox(width: AppResponsive.smallSpacing(context)),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 1,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.info.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        'Custom',
+                        style: GoogleFonts.poppins(
+                          fontSize: AppResponsive.captionFontSize(context),
+                          color: AppColors.info,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
-                      const SizedBox(width: 5),
-                      // Flexible: the trailing Switch + edit + delete cluster is
-                      // ~152px of fixed chrome, leaving this row under 40px on a
-                      // 320 screen.
-                      Flexible(
-                        child: Text(
-                          enabled ? 'Enabled' : 'Disabled',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.poppins(
-                            fontSize: AppResponsive.captionFontSize(context),
-                            color: enabled
-                                ? AppColors.success
-                                : AppColors.textSecondary,
-                          ),
-                        ),
-                      ),
-                      if (isDefault) ...[
-                        SizedBox(width: AppResponsive.smallSpacing(context)),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 1,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.info.withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Text(
-                            'Default',
-                            style: GoogleFonts.poppins(
-                              fontSize: AppResponsive.captionFontSize(context),
-                              color: AppColors.info,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
+                    ),
+                  ],
                 ],
               ),
             ),
-
-            Switch(
-              value: enabled,
-              onChanged: (_) => _store.togglePaymentMethod(method.id as String),
-              activeColor: AppColors.primary,
-              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            ),
-            if (enabled) ...[
-              SizedBox(width: AppResponsive.smallSpacing(context)),
-              Container(
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(
-                    AppResponsive.smallBorderRadius(context),
-                  ),
-                ),
-                child: IconButton(
-                  onPressed: () => _showEditDialog(method),
-                  icon: Icon(
-                    Icons.edit_rounded,
-                    color: AppColors.primary,
-                    size: AppResponsive.iconSize(context),
-                  ),
-                  tooltip: 'Edit Method',
-                  splashRadius: 20,
-                  constraints: const BoxConstraints(),
-                  padding: EdgeInsets.all(AppResponsive.smallSpacing(context)),
-                ),
-              ),
-            ],
-
-            // Delete (custom methods only)
-            if (!isDefault) ...[
-              const SizedBox(width: 4),
+            if (!isDefault)
               IconButton(
                 icon: Icon(
                   Icons.delete_outline,
@@ -1261,9 +1139,14 @@ class _PaymentSetupStepState extends State<PaymentSetupStep> {
                 onPressed: () =>
                     _deleteMethod(method.id as String, method.name as String),
                 tooltip: 'Delete',
-                splashRadius: 20,
+                visualDensity: VisualDensity.compact,
               ),
-            ],
+            Switch(
+              value: enabled,
+              onChanged: (_) => _store.togglePaymentMethod(method.id as String),
+              activeColor: AppColors.primary,
+              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
           ],
         ),
       ),

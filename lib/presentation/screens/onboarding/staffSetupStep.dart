@@ -1,4 +1,5 @@
 import 'package:billberrylite/util/common/staff_roles.dart';
+import 'package:billberrylite/presentation/widget/componets/common/wizard_step_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import 'package:flutter_mobx/flutter_mobx.dart';
@@ -309,69 +310,11 @@ class _StaffSetupStepState extends State<StaffSetupStep> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // ── Header ──
-                    Row(
-                      children: [
-                        Container(
-                          padding: EdgeInsets.all(
-                            AppResponsive.mediumSpacing(context),
-                          ),
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                AppColors.primary,
-                                AppColors.primary.withValues(alpha: 0.75),
-                              ],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            ),
-                            borderRadius: BorderRadius.circular(
-                              AppResponsive.borderRadius(context),
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.primary.withValues(alpha: 0.3),
-                                blurRadius: 10,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: Icon(
-                            Icons.badge_rounded,
-                            color: Colors.white,
-                            size: AppResponsive.largeIconSize(context),
-                          ),
-                        ),
-                        SizedBox(width: AppResponsive.largeSpacing(context)),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Staff Setup',
-                                style: GoogleFonts.poppins(
-                                  fontSize: AppResponsive.getValue(
-                                    context,
-                                    mobile: 22.0,
-                                    tablet: 26.0,
-                                    desktop: 30.0,
-                                  ),
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.textPrimary,
-                                ),
-                              ),
-                              Text(
-                                'Add staff who will use the ${isRetail ? "POS" : "restaurant"} system',
-                                style: GoogleFonts.poppins(
-                                  fontSize: AppResponsive.smallFontSize(
-                                    context,
-                                  ),
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
+                    WizardStepHeader(
+                      title: 'Staff Setup',
+                      subtitle:
+                          'Add staff who will use the ${isRetail ? "POS" : "restaurant"} system',
+                      icon: Icons.badge_rounded,
                     ),
                     SizedBox(height: AppResponsive.extraLargeSpacing(context)),
 

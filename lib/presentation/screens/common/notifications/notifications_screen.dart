@@ -85,7 +85,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           if (critical.isEmpty && warning.isEmpty && info.isEmpty) {
             return const AppEmptyState(
               icon: Icons.notifications_none_rounded,
-              title: 'All Caught Up! 🎉',
+              title: 'All caught up',
               message: 'You have no active alerts or notifications.',
             );
           }

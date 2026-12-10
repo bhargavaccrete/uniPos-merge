@@ -511,9 +511,9 @@ class RetailImportTemplateBuilder {
         name: 'Coca Cola 330ml',
         category: 'Grocery',
         description: 'Refreshing drink',
-        cost: 0.50,
-        price: 1.00,
-        mrp: 1.20,
+        cost: 32.00,
+        price: 40.00,
+        mrp: 40.00,
         stock: 100,
         minStock: 10,
         unit: 'piece',
@@ -527,9 +527,9 @@ class RetailImportTemplateBuilder {
         name: 'Bluetooth Earbuds',
         category: 'Electronics',
         description: 'Wireless earbuds with charging case',
-        cost: 15.00,
-        price: 25.00,
-        mrp: 30.00,
+        cost: 850.00,
+        price: 1299.00,
+        mrp: 1999.00,
         stock: 40,
         barcode: 'BT-EARBUDS-01',
         minStock: 5,
@@ -563,8 +563,8 @@ class RetailImportTemplateBuilder {
         name: 'Full Cream Milk 1L',
         category: 'Grocery',
         description: 'Keep refrigerated',
-        cost: 48.00,
-        price: 62.00,
+        cost: 60.00,
+        price: 68.00,
         stock: 24,
         minStock: 6,
         unit: 'piece',
@@ -574,9 +574,9 @@ class RetailImportTemplateBuilder {
 
     // 5. Single-option variant product (Size only).
     for (final variant in const [
-      ('S', 2.00, 6.00, 7.00, 30, 'SOCK-S'),
-      ('M', 2.00, 6.00, 7.00, 25, 'SOCK-M'),
-      ('L', 2.20, 6.50, 7.50, 20, 'SOCK-L'),
+      ('S', 60.00, 120.00, 149.00, 30, 'SOCK-S'),
+      ('M', 60.00, 120.00, 149.00, 25, 'SOCK-M'),
+      ('L', 65.00, 130.00, 159.00, 20, 'SOCK-L'),
     ]) {
       sample(
         _productRow(
@@ -603,10 +603,10 @@ class RetailImportTemplateBuilder {
     //    Color each time — more values for an option means more ROWS, never a
     //    new column. Columns are the option *types* (Size, Color).
     for (final variant in const [
-      ('S', 'Red', 5.00, 15.00, 18.00, 20, 'TS-RED-S'),
-      ('S', 'Blue', 5.00, 15.00, 18.00, 12, 'TS-BLU-S'),
-      ('M', 'Red', 5.00, 15.00, 18.00, 15, 'TS-RED-M'),
-      ('L', 'Blue', 6.00, 16.00, 19.00, 10, 'TS-BLU-L'),
+      ('S', 'Red', 180.00, 399.00, 499.00, 20, 'TS-RED-S'),
+      ('S', 'Blue', 180.00, 399.00, 499.00, 12, 'TS-BLU-S'),
+      ('M', 'Red', 180.00, 399.00, 499.00, 15, 'TS-RED-M'),
+      ('L', 'Blue', 200.00, 449.00, 549.00, 10, 'TS-BLU-L'),
     ]) {
       final isFirst = variant.$7 == 'TS-RED-S';
       sample(
@@ -636,8 +636,8 @@ class RetailImportTemplateBuilder {
     //    left unexplained. Option4/5 exist for the same reason and need no
     //    sample of their own — they behave identically.
     for (final variant in const [
-      ('M', 'Black', 'Leather', 45.00, 90.00, 8, 'BELT-M-BLK-L'),
-      ('L', 'Brown', 'Canvas', 30.00, 65.00, 6, 'BELT-L-BRN-C'),
+      ('M', 'Black', 'Leather', 250.00, 599.00, 8, 'BELT-M-BLK-L'),
+      ('L', 'Brown', 'Canvas', 120.00, 349.00, 6, 'BELT-L-BRN-C'),
     ]) {
       final isFirst = variant.$1 == 'M';
       sample(

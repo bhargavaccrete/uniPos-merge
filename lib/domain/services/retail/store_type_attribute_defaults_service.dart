@@ -71,8 +71,28 @@ class StoreTypeAttributeDefaultsService {
     if (prefs.getString(_seededForKey) == key) return;
 
     // `names` is proven non-null and non-empty here.
-    await attributeStore.ensureBaseAttributes(names: names);
+    await attributeStore.ensureBaseAttributes(
+      names: names,
+      valueOverrides: RetailStoreTypes.defaultAttributeValuesFor(key),
+    );
     await prefs.setString(_seededForKey, key!);
+  }
+
+  /// Explicit "create default attributes" (the setup wizard's empty-state
+  /// button): seeds this store type's attributes and values now, ignoring the
+  /// once-only marker. With no store type it falls back to the app-wide base
+  /// set, as that button always did. Existing attributes are never touched.
+  Future<void> seedNow() async {
+    final key = storeTypeKey();
+    final names = RetailStoreTypes.defaultAttributeNamesFor(key);
+    if (names == null || names.isEmpty) {
+      await attributeStore.ensureBaseAttributes();
+      return;
+    }
+    await attributeStore.ensureBaseAttributes(
+      names: names,
+      valueOverrides: RetailStoreTypes.defaultAttributeValuesFor(key),
+    );
   }
 
   /// Forget the marker so the next [ensureStoreTypeDefaults] seeds again.

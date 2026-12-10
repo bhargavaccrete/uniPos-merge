@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
 import 'package:billberrylite/core/di/service_locator.dart';
+import 'package:billberrylite/data/models/common/customer_model_125.dart';
 import 'package:billberrylite/data/models/retail/hive_model/sale_model_203.dart';
 import 'package:billberrylite/domain/services/restaurant/notification_service.dart';
 import 'package:billberrylite/domain/services/retail/return_service.dart';
@@ -63,6 +64,16 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
     super.dispose();
   }
 
+  /// customerId → customer, built once per load. A sale stores only the id,
+  /// so the card name and the search both read this map instead of looking
+  /// a customer up per row.
+  Map<String, Customer> _customersById = const {};
+
+  Customer? _customerOf(SaleModel sale) {
+    final id = sale.customerId;
+    return id == null ? null : _customersById[id];
+  }
+
   void _setFiltered(List<SaleModel> sales) {
     _filteredSales = sales;
     _visibleSales = sales.where((s) => !(s.isReturn ?? false)).toList();
@@ -86,10 +97,16 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
       final sales = await saleStore.getAllSales();
       sales.sort((a, b) => b.date.compareTo(a.date));
       final fullyReturned = _returnService.fullyReturnedSaleIds(sales);
+      // The store does not hydrate itself; load before reading.
+      await customerStore.loadCustomers();
+      final customersById = {
+        for (final c in customerStore.customers) c.customerId: c,
+      };
 
       if (!mounted) return;
       setState(() {
         _sales = sales;
+        _customersById = customersById;
         _fullyReturned = fullyReturned;
         _setFiltered(sales);
         _isLoading = false;
@@ -155,8 +172,14 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
     if (_searchQuery.isNotEmpty) {
       final query = _searchQuery.toLowerCase();
       result = result.where((sale) {
-        return sale.saleId.toLowerCase().contains(query) ||
-            sale.totalAmount.toStringAsFixed(2).contains(query);
+        // displayNumber is what the card shows (INV-00001); saleId is the
+        // internal key and kept only so an old UUID reference still matches.
+        final customer = _customerOf(sale);
+        return sale.displayNumber.toLowerCase().contains(query) ||
+            sale.saleId.toLowerCase().contains(query) ||
+            sale.totalAmount.toStringAsFixed(2).contains(query) ||
+            (customer?.name?.toLowerCase().contains(query) ?? false) ||
+            (customer?.phone?.contains(query) ?? false);
       }).toList();
     }
 
@@ -286,7 +309,7 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
                         children: [
                           AppTextField(
                             controller: _searchController,
-                            hint: 'Search by Sale ID or amount...',
+                            hint: 'Search invoice no., customer or amount...',
                             icon: Icons.search_rounded,
                             onChanged: _onSearchChanged,
                             suffixIcon: _searchQuery.isNotEmpty
@@ -710,7 +733,13 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              _formatDate(sale.date),
+                              [
+                                _formatDate(sale.date),
+                                if ((_customerOf(sale)?.name ?? '')
+                                    .trim()
+                                    .isNotEmpty)
+                                  _customerOf(sale)!.name!.trim(),
+                              ].join('  ·  '),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.poppins(
@@ -765,7 +794,7 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
                           children: [
                             _saleMeta(
                               Icons.shopping_bag_outlined,
-                              '${sale.totalItems} items',
+                              '${sale.totalItems} ${sale.totalItems == 1 ? 'item' : 'items'}',
                               AppColors.textSecondary,
                             ),
                             if (sale.discountAmount > 0)

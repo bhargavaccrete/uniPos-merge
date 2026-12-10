@@ -25,14 +25,26 @@ import '../../../domain/store/retail/attribute_store.dart';
 /// One shared list, read by two very different consumers: **Variable** products
 /// use it to generate variants, and **Simple** products show the attributes
 /// switched on here (in the order set here) as text boxes on their form.
+///
+/// Also hosted as the Attributes tab of `ProductManagementScreen` — see
+/// [embedded].
 class AttributesScreen extends StatefulWidget {
-  const AttributesScreen({super.key});
+  /// True when hosted as a tab of ProductManagementScreen — the host owns the
+  /// AppBar and the "+" (which opens [showAddAttributeDialog]), so this screen
+  /// drops its own and moves Reset into the explainer row.
+  final bool embedded;
+
+  const AttributesScreen({super.key, this.embedded = false});
 
   @override
   State<AttributesScreen> createState() => _AttributesScreenState();
 }
 
-class _AttributesScreenState extends State<AttributesScreen> {
+class _AttributesScreenState extends State<AttributesScreen>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
   final AttributeStore _attributeStore = attributeStore;
   final SimpleProductFieldsService _fieldsService =
       SimpleProductFieldsService();
@@ -109,20 +121,23 @@ class _AttributesScreenState extends State<AttributesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     return Scaffold(
       backgroundColor: AppColors.surfaceLight,
-      appBar: buildPrimaryAppBar(
-        title: 'Product Attributes',
-        titleFontSize: AppResponsive.subheadingFontSize(context),
-        actions: [
-          if (CatalogPermission.canEdit)
-            IconButton(
-              icon: const Icon(Icons.restart_alt_rounded),
-              tooltip: 'Reset simple product fields',
-              onPressed: _resetSimpleFields,
+      appBar: widget.embedded
+          ? null
+          : buildPrimaryAppBar(
+              title: 'Product Attributes',
+              titleFontSize: AppResponsive.subheadingFontSize(context),
+              actions: [
+                if (CatalogPermission.canEdit)
+                  IconButton(
+                    icon: const Icon(Icons.restart_alt_rounded),
+                    tooltip: 'Reset simple product fields',
+                    onPressed: _resetSimpleFields,
+                  ),
+              ],
             ),
-        ],
-      ),
       body: SafeArea(
         child: AppResponsive.constrainedContent(
           context: context,
@@ -176,7 +191,7 @@ class _AttributesScreenState extends State<AttributesScreen> {
           ),
         ),
       ),
-      floatingActionButton: CatalogPermission.canEdit
+      floatingActionButton: CatalogPermission.canEdit && !widget.embedded
           ? FloatingActionButton(
               onPressed: () => showAddAttributeDialog(context),
               backgroundColor: AppColors.primary,
@@ -217,6 +232,20 @@ class _AttributesScreenState extends State<AttributesScreen> {
               ),
             ),
           ),
+          // Embedded: no own AppBar, so Reset lives here instead.
+          if (widget.embedded && CatalogPermission.canEdit)
+            IconButton(
+              icon: Icon(
+                Icons.restart_alt_rounded,
+                size: AppResponsive.iconSize(context),
+                color: AppColors.primary,
+              ),
+              tooltip: 'Reset simple product fields',
+              onPressed: _resetSimpleFields,
+              visualDensity: VisualDensity.compact,
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(),
+            ),
         ],
       ),
     );

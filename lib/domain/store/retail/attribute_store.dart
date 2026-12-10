@@ -600,8 +600,14 @@ abstract class _AttributeStoreBase with Store {
   /// declares them (Size before Pattern) instead of the arbitrary order a
   /// shared `sortOrder: 0` produces, and so a later seed appends rather than
   /// interleaving with what is already there.
+  /// [valueOverrides] replaces the shared starter values for the names it
+  /// lists (a store type's own meaning of "Size"); swatches are only applied to
+  /// the shared values they are index-aligned with.
   @action
-  Future<void> ensureBaseAttributes({List<String>? names}) async {
+  Future<void> ensureBaseAttributes({
+    List<String>? names,
+    Map<String, List<String>> valueOverrides = const {},
+  }) async {
     // Read the box, not the `attributes` observable: callers seed BEFORE
     // loadAttributes(), so on a cold start the observable is still empty while
     // the box already holds the shop's attributes.
@@ -618,13 +624,14 @@ abstract class _AttributeStoreBase with Store {
       final attribute = getAttributeByName(name);
       if (attribute == null) continue;
 
-      final values = kSeedAttributeValues[name];
+      final override = valueOverrides[name];
+      final values = override ?? kSeedAttributeValues[name];
       if (values == null || values.isEmpty) continue; // created, values are the user's to add
 
       await addMultipleValues(
         attribute.attributeId,
         values,
-        colorCodes: kSeedAttributeColorCodes[name],
+        colorCodes: override == null ? kSeedAttributeColorCodes[name] : null,
       );
     }
   }

@@ -136,6 +136,26 @@ void main() {
             reason: attribute.name);
       }
     });
+
+    test('footwear gets shoe sizes and materials, not garment values',
+        () async {
+      await setStoreType('footwear');
+      await service.ensureStoreTypeDefaults();
+      await attributeStore.loadAttributes();
+
+      List<String> valuesOf(String name) => attributeStore
+          .getValues(attributeStore.getAttributeByName(name)!.attributeId)
+          .map((v) => v.value)
+          .toList();
+
+      final own = RetailStoreTypes.footwear.defaultAttributeValues;
+      expect(valuesOf('Size'), equals(own['Size']));
+      expect(valuesOf('Size'), isNot(contains('Medium')));
+      expect(valuesOf('Material'), equals(own['Material']));
+      // Not overridden: falls back to the shared starter values.
+      expect(valuesOf('Color'), equals(kSeedAttributeValues['Color']));
+      expect(valuesOf('Sole Type'), equals(kSeedAttributeValues['Sole Type']));
+    });
   });
 
   // ── the two "seed nothing" cases, which must stay distinct ─────────────────

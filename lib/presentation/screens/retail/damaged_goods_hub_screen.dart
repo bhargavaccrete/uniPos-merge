@@ -64,7 +64,7 @@ class _DamagedGoodsHubScreenState extends State<DamagedGoodsHubScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.surfaceLight,
-      appBar: buildPrimaryAppBar(title: 'Returns & Claims'),
+      appBar: buildPrimaryAppBar(title: 'Supplier Returns'),
       body: Column(
         children: [
           _buildTabBar(context),

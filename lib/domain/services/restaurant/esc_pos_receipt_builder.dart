@@ -464,11 +464,41 @@ class EscPosReceiptBuilder {
           );
     if (receiptData.taxEnabled && PrintSettings.showTax && taxLines.isNotEmpty) {
       final totalGst = sale.totalGstAmount ?? 0; // authoritative — matches order
-      // Restaurant in India prints each rate as CGST + SGST rows.
-      final components =
-          AppConfig.isRestaurant ? TaxLabelRule.components : null;
+      // India prints each rate as CGST + SGST rows (both modes).
+      final components = TaxLabelRule.components;
       bytes.addAll(_divider(cols));
-      if (components != null) {
+      // Retail with HSN codes: per HSN + rate, its taxable and tax, then the
+      // CGST/SGST halves beneath. Same totals as the rate rows (splitByHsn
+      // re-cuts them). Restaurant lines carry no HSN, so it never takes this.
+      final hsnRows = components != null &&
+              AppConfig.isRetail &&
+              receiptData.items
+                  .any((it) => (it.hsnCode ?? '').trim().isNotEmpty)
+          ? TaxBreakdown.splitByHsn(taxLines, [
+              for (final it in receiptData.items)
+                (
+                  hsn: it.hsnCode ?? '',
+                  ratePercent: it.gstRate ?? 0,
+                  net: receiptLineGross(it) - receiptLineDiscount(it),
+                ),
+            ])
+          : null;
+      if (components != null && hsnRows != null) {
+        bytes.addAll(_text(_formatRow3('HSN / Tax', 'Taxable', 'Amount', cols)));
+        for (final h in hsnRows) {
+          final half = TaxBreakdown.formatRatePercent(h.ratePercent / 2);
+          bytes.addAll(_text(_formatRow3(
+              '${h.hsn.isEmpty ? '-' : h.hsn} '
+                  '@${TaxBreakdown.formatRatePercent(h.ratePercent)}%',
+              _fmt(h.taxable),
+              _fmt(h.gst),
+              cols)));
+          bytes.addAll(_text(
+              _formatRow3('  ${components.first} $half%', '', _fmt(h.cgst), cols)));
+          bytes.addAll(_text(
+              _formatRow3('  ${components.second} $half%', '', _fmt(h.sgst), cols)));
+        }
+      } else if (components != null) {
         bytes.addAll(_text(_formatRow3('Tax', 'Taxable', 'Amount', cols)));
         for (final c
             in TaxBreakdown.splitComponents(taxLines, names: components)) {
@@ -558,9 +588,11 @@ class EscPosReceiptBuilder {
       }
     }
     // "Powered by Bill Berry Lite" + company line. Forced when the admin keeps
-    // `billing.invoice.print` on; otherwise the shop's "Powered By" toggle decides.
+    // `billing.invoice.print` on; otherwise restaurant's "Powered By" toggle
+    // decides. Retail has no such toggle, so there only the plan flag counts
+    // (same rule as the PDF receipts).
     if (PlanEnforce.allows(ModeKeys.billingInvoicePrint) ||
-        PrintSettings.showPoweredBy) {
+        (AppConfig.isRestaurant && PrintSettings.showPoweredBy)) {
       bytes.addAll(_text('Powered by Bill Berry Lite'));
       bytes.addAll(_text('Accrete Infosolution Technologies Private Limited'));
       bytes.addAll(_text('Ph: 7041046049'));

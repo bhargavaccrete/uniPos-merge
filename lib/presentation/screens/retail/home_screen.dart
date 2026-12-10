@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:billberrylite/presentation/widget/componets/common/notification_bell.dart';
-import 'package:billberrylite/presentation/screens/retail/expiry_alerts_screen.dart';
 import 'package:billberrylite/domain/services/retail/expiry_alert_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:billberrylite/core/di/service_locator.dart';
+import 'package:billberrylite/presentation/screens/retail/eod_screen.dart';
 import 'package:billberrylite/presentation/screens/retail/ex/posscreen.dart';
 import 'package:billberrylite/util/color.dart';
 import 'package:billberrylite/util/common/app_responsive.dart';
@@ -17,7 +17,6 @@ import 'package:billberrylite/presentation/screens/retail/product_management_scr
 import 'package:billberrylite/presentation/screens/retail/inventory_hub_screen.dart';
 import 'package:billberrylite/presentation/screens/retail/customer_list_screen.dart';
 import 'package:billberrylite/presentation/screens/retail/reports_screen.dart';
-import 'package:billberrylite/presentation/screens/retail/stock_alerts_screen.dart';
 import 'package:billberrylite/presentation/screens/retail/supplier_list_screen.dart';
 import 'package:billberrylite/presentation/screens/retail/login_screen.dart';
 import 'package:billberrylite/presentation/widget/componets/common/app_dialog.dart';
@@ -748,113 +747,6 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
         ),
-      // One card for the whole catalog — products, their categories and the
-      // attributes that build variants all live behind the Products hub.
-      if (RestaurantSession.canAccess('catalog'))
-        DashboardMenuCard(
-          icon: Icons.inventory_2_rounded,
-          title: 'Products',
-          color: Colors.amber,
-          onTap: _gated(
-            context,
-            RetailEntKeys.catalog,
-            'Products',
-            () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const ProductManagementScreen(),
-              ),
-            ),
-          ),
-        ),
-      // Stock tasks (takes, kits, bundles, alerts) in one place — they used to
-      // be app-bar icons on the Products tab only.
-      if (RestaurantSession.canAccess('inventory'))
-        DashboardMenuCard(
-          icon: Icons.warehouse_rounded,
-          title: 'Inventory',
-          color: Colors.lightGreen.shade700,
-          onTap: _gated(
-            context,
-            RetailEntKeys.inventory,
-            'Inventory',
-            () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const InventoryHubScreen(),
-              ),
-            ),
-          ),
-        ),
-      if (RestaurantSession.canAccess('customers'))
-        DashboardMenuCard(
-          icon: Icons.people_rounded,
-          title: 'Customers',
-          color: Colors.indigo,
-          onTap: _gated(
-            context,
-            RetailEntKeys.customers,
-            'Customers',
-            () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const CustomerListScreen(),
-              ),
-            ),
-          ),
-        ),
-      if (RestaurantSession.canAccess('suppliers'))
-        DashboardMenuCard(
-          icon: Icons.storefront_rounded,
-          title: 'Suppliers',
-          color: Colors.brown,
-          onTap: _gated(
-            context,
-            RetailEntKeys.suppliers,
-            'Suppliers',
-            () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const SupplierListScreen(),
-              ),
-            ),
-          ),
-        ),
-      if (RestaurantSession.canAccess('purchase'))
-        DashboardMenuCard(
-          icon: Icons.assignment_rounded,
-          title: 'Purchase Orders',
-          color: Colors.cyan,
-          onTap: _gated(
-            context,
-            RetailEntKeys.purchase,
-            'Purchase Orders',
-            () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const PurchaseOrderListScreen(),
-              ),
-            ),
-          ),
-        ),
-      // Returns, claims and write-offs raised from damaged goods on a GRN.
-      if (RestaurantSession.canAccess('purchase'))
-        DashboardMenuCard(
-          icon: Icons.assignment_return_rounded,
-          title: 'Returns & Claims',
-          color: Colors.deepPurple,
-          onTap: _gated(
-            context,
-            RetailEntKeys.purchaseDamaged,
-            'Returns & Claims',
-            () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const DamagedGoodsHubScreen(),
-              ),
-            ),
-          ),
-        ),
       if (RestaurantSession.canAccess('billing'))
         DashboardMenuCard(
           icon: Icons.receipt_long_rounded,
@@ -887,6 +779,58 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
         ),
+      // Same role rule as Settings → Day Management, and no plan gate: closing
+      // the day is an exit, and a lapsed plan must never block it.
+      if (RestaurantSession.canAccess('endDay'))
+        DashboardMenuCard(
+          icon: Icons.nightlight_round,
+          title: 'End of Day',
+          color: const Color(0xFF5E35B1),
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const RetailEODScreen()),
+          ),
+        ),
+      if (RestaurantSession.canAccess('customers'))
+        DashboardMenuCard(
+          icon: Icons.people_rounded,
+          title: 'Customers',
+          color: Colors.indigo,
+          onTap: _gated(
+            context,
+            RetailEntKeys.customers,
+            'Customers',
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const CustomerListScreen(),
+              ),
+            ),
+          ),
+        ),
+      // One card for the whole catalog — products, their categories and the
+      // attributes that build variants all live behind the Products hub.
+      if (RestaurantSession.canAccess('catalog'))
+        DashboardMenuCard(
+          icon: Icons.inventory_2_rounded,
+          title: 'Products',
+          color: Colors.amber,
+          onTap: _gated(
+            context,
+            RetailEntKeys.catalog,
+            'Products',
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const ProductManagementScreen(),
+              ),
+            ),
+          ),
+        ),
+      // Stock tasks (takes, kits, bundles, alerts) in one place — they used to
+      // be app-bar icons on the Products tab only.
+      if (RestaurantSession.canAccess('inventory'))
+        _buildInventoryCard(context),
       if (RestaurantSession.canAccess('reports'))
         DashboardMenuCard(
           icon: Icons.bar_chart_rounded,
@@ -902,10 +846,58 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
         ),
-      if (RestaurantSession.canAccess('inventory'))
-        _buildStockAlertCard(context),
-      if (RestaurantSession.canAccess('inventory'))
-        _buildExpiryAlertCard(context),
+      if (RestaurantSession.canAccess('purchase'))
+        DashboardMenuCard(
+          icon: Icons.assignment_rounded,
+          title: 'Purchase Orders',
+          color: Colors.cyan,
+          onTap: _gated(
+            context,
+            RetailEntKeys.purchase,
+            'Purchase Orders',
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const PurchaseOrderListScreen(),
+              ),
+            ),
+          ),
+        ),
+      if (RestaurantSession.canAccess('suppliers'))
+        DashboardMenuCard(
+          icon: Icons.storefront_rounded,
+          title: 'Suppliers',
+          color: Colors.brown,
+          onTap: _gated(
+            context,
+            RetailEntKeys.suppliers,
+            'Suppliers',
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const SupplierListScreen(),
+              ),
+            ),
+          ),
+        ),
+      // Returns, claims and write-offs raised from damaged goods on a GRN.
+      if (RestaurantSession.canAccess('purchase'))
+        DashboardMenuCard(
+          icon: Icons.assignment_return_rounded,
+          title: 'Supplier Returns',
+          color: Colors.deepPurple,
+          onTap: _gated(
+            context,
+            RetailEntKeys.purchaseDamaged,
+            'Supplier Returns',
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const DamagedGoodsHubScreen(),
+              ),
+            ),
+          ),
+        ),
       if (RestaurantSession.canAccess('manageStaff'))
         DashboardMenuCard(
           icon: Icons.people_rounded,
@@ -977,77 +969,43 @@ class _HomeScreenState extends State<HomeScreen> {
     ];
   }
 
-  /// Expiry counterpart to the stock-alert card.
+  /// Inventory tile carrying the stock + expiry alert count. The alerts used
+  /// to be two tiles of their own here as well as inside the hub; the badge
+  /// keeps them visible at a glance and the hub lists them first.
   ///
-  /// The count is DERIVED from live variant data inside the Observer rather
-  /// than held in a store — there is no expiry alert state to keep in sync, so
-  /// re-opening the app can never inflate the badge.
-  Widget _buildExpiryAlertCard(BuildContext context) {
+  /// Expiry is DERIVED from live variant data inside the Observer, so the
+  /// catalogue lists are touched to make MobX re-run on change.
+  Widget _buildInventoryCard(BuildContext context) {
     return Observer(
       builder: (_) {
-        // Touch the observables so MobX re-runs this when the catalogue changes.
         productStore.products.length;
         productStore.variants.length;
 
         final summary = ExpiryAlertService.getExpirySummary();
-        final alertCount = summary['totalAlerts'] as int;
-        final hasExpired = (summary['expiredCount'] as int) > 0;
+        final alertCount =
+            stockAlertStore.totalAlerts + (summary['totalAlerts'] as int);
+        final urgent =
+            stockAlertStore.hasCriticalAlerts ||
+            (summary['expiredCount'] as int) > 0;
 
         return DashboardMenuCard(
-          icon: Icons.event_busy_rounded,
-          title: 'Expiry Alerts',
-          color: hasExpired ? AppColors.danger : Colors.deepOrange,
+          icon: Icons.warehouse_rounded,
+          title: 'Inventory',
+          color: Colors.lightGreen.shade700,
           badge: alertCount > 0
               ? DashboardCardBadge(
                   count: alertCount,
-                  color: hasExpired
-                      ? AppColors.danger
-                      : const Color(0xFFFF9800),
+                  color: urgent ? AppColors.danger : const Color(0xFFFF9800),
                 )
               : null,
           onTap: _gated(
             context,
             RetailEntKeys.inventory,
-            'Expiry Alerts',
+            'Inventory',
             () => Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => const ExpiryAlertsScreen(),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  /// The whole card sits inside the Observer — the accent colour is reactive
-  /// too, not just the badge count.
-  Widget _buildStockAlertCard(BuildContext context) {
-    return Observer(
-      builder: (_) {
-        final alertCount = stockAlertStore.totalAlerts;
-        final hasCritical = stockAlertStore.hasCriticalAlerts;
-        return DashboardMenuCard(
-          icon: Icons.notifications_active_rounded,
-          title: 'Stock Alerts',
-          color: hasCritical ? AppColors.danger : Colors.deepOrange,
-          badge: alertCount > 0
-              ? DashboardCardBadge(
-                  count: alertCount,
-                  color: hasCritical
-                      ? AppColors.danger
-                      : const Color(0xFFFF9800),
-                )
-              : null,
-          onTap: _gated(
-            context,
-            RetailEntKeys.inventory,
-            'Stock Alerts',
-            () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const StockAlertsScreen(),
+                builder: (context) => const InventoryHubScreen(),
               ),
             ),
           ),

@@ -607,14 +607,14 @@ abstract class _SetupWizardStore with Store {
       final storeSettings = StoreSettingsService();
       await storeSettings.saveAllSettings(
         storeName: storeName,
-        ownerName: ownerName.isNotEmpty ? ownerName : null,
-        address: address.isNotEmpty ? address : null,
-        city: city.isNotEmpty ? city : null,
-        state: state.isNotEmpty ? state : null,
-        pincode: pincode.isNotEmpty ? pincode : null,
-        phone: phone.isNotEmpty ? phone : null,
-        email: email.isNotEmpty ? email : null,
-        gstNumber: gstin.isNotEmpty ? gstin : null,
+        ownerName: ownerName,
+        address: address,
+        city: city,
+        state: state,
+        pincode: pincode,
+        phone: phone,
+        email: email,
+        gstNumber: gstin,
       );
       return true;
     } catch (e) {
@@ -726,14 +726,14 @@ abstract class _SetupWizardStore with Store {
       final storeSettings = StoreSettingsService();
       await storeSettings.saveAllSettings(
         storeName: storeName,
-        ownerName: ownerName.isNotEmpty ? ownerName : null,
-        address: address.isNotEmpty ? address : null,
-        city: city.isNotEmpty ? city : null,
-        state: state.isNotEmpty ? state : null,
-        pincode: pincode.isNotEmpty ? pincode : null,
-        phone: phone.isNotEmpty ? phone : null,
-        email: email.isNotEmpty ? email : null,
-        gstNumber: gstin.isNotEmpty ? gstin : null,
+        ownerName: ownerName,
+        address: address,
+        city: city,
+        state: state,
+        pincode: pincode,
+        phone: phone,
+        email: email,
+        gstNumber: gstin,
       );
 
       // 8. Generate and cache device ID on first registration

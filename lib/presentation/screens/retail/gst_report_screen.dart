@@ -11,6 +11,7 @@ import 'package:billberrylite/domain/services/retail/gst_service.dart';
 import 'package:billberrylite/domain/services/retail/report_service.dart';
 import 'package:billberrylite/presentation/widget/componets/common/report_notice.dart';
 import 'package:billberrylite/util/common/quantity_format.dart';
+import 'package:billberrylite/domain/services/common/report_export_service.dart';
 import 'package:billberrylite/presentation/widget/componets/common/money_scope.dart';
 
 class GstReportScreen extends StatefulWidget {
@@ -60,7 +61,7 @@ class _GstReportScreenState extends State<GstReportScreen>
   double _totalSgstAmount = 0;
   Map<double, _GstRateSummary> _gstByRate = {};
   Map<String, _ProductGstSummary> _gstByProduct = {};
-  Map<double, _CategoryGstSummary> _gstByCategory = {};
+  List<_HsnGstSummary> _gstByHsn = [];
 
   @override
   void initState() {
@@ -114,13 +115,11 @@ class _GstReportScreenState extends State<GstReportScreen>
             in (data['byProduct'] as List).cast<Map<String, dynamic>>())
           row['productId'] as String: _ProductGstSummary.fromMap(row),
       };
-      // Keyed on the RATE. Keyed on `categoryName`, two bands whose names
-      // format alike would collide here and one would be silently dropped.
-      _gstByCategory = {
-        for (final row
-            in (data['byCategory'] as List).cast<Map<String, dynamic>>())
-          (row['gstRate'] as num).toDouble(): _CategoryGstSummary.fromMap(row),
-      };
+      // Ordered by the service: HSN ascending, then rate, blank HSN last.
+      _gstByHsn = [
+        for (final row in (data['byHsn'] as List).cast<Map<String, dynamic>>())
+          _HsnGstSummary.fromMap(row),
+      ];
     } catch (e) {
       debugPrint('Error loading GST report: $e');
     }
@@ -158,6 +157,13 @@ class _GstReportScreenState extends State<GstReportScreen>
       backgroundColor: AppColors.surfaceLight,
       appBar: buildPrimaryAppBar(
         title: TaxLabelRule.reportTitle,
+        actions: [
+          IconButton(
+            tooltip: 'Export',
+            icon: const Icon(Icons.file_download_outlined),
+            onPressed: _isLoading ? null : () => _export(context),
+          ),
+        ],
         // Tabs read on the primary fill, matching every other AppBar.
         bottom: TabBar(
           controller: _tabController,
@@ -168,7 +174,7 @@ class _GstReportScreenState extends State<GstReportScreen>
             Tab(text: 'Summary'),
             Tab(text: 'By Rate'),
             Tab(text: 'By Product'),
-            Tab(text: 'By Category'),
+            Tab(text: 'By HSN'),
           ],
         ),
       ),
@@ -284,7 +290,7 @@ class _GstReportScreenState extends State<GstReportScreen>
                           _buildSummaryTab(),
                           _buildByRateTab(),
                           _buildByProductTab(),
-                          _buildByCategoryTab(),
+                          _buildByHsnTab(),
                         ],
                       ),
               ),
@@ -342,81 +348,6 @@ class _GstReportScreenState extends State<GstReportScreen>
                   fontSize: AppResponsive.subheadingFontSize(context),
                 ),
               ],
-            ),
-          ),
-          SizedBox(height: AppResponsive.extraLargeSpacing(context)),
-
-          // GST Rate Distribution
-          Text(
-            '$_taxName Distribution by Rate',
-            style: GoogleFonts.poppins(
-              fontSize: AppResponsive.subheadingFontSize(context),
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          SizedBox(height: AppResponsive.mediumSpacing(context)),
-          Container(
-            padding: AppResponsive.cardPadding(context),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(
-                AppResponsive.smallBorderRadius(context),
-              ),
-              border: Border.all(color: AppColors.divider),
-            ),
-            child: Column(
-              children: _gstByRate.entries.map((entry) {
-                final summary = entry.value;
-                return Padding(
-                  padding: EdgeInsets.only(
-                    bottom: AppResponsive.mediumSpacing(context),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 48,
-                        padding: EdgeInsets.symmetric(vertical: 4),
-                        decoration: BoxDecoration(
-                          color: AppColors.success.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Text(
-                          GstService.formatGstRate(entry.key),
-                          textAlign: TextAlign.center,
-                          style: GoogleFonts.poppins(
-                            fontSize: AppResponsive.smallFontSize(context),
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.success,
-                          ),
-                        ),
-                      ),
-                      SizedBox(width: AppResponsive.mediumSpacing(context)),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              formatMoney(summary.totalGst),
-                              style: GoogleFonts.poppins(
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                            Text(
-                              '${summary.itemCount} lines',
-                              style: GoogleFonts.poppins(
-                                fontSize: AppResponsive.captionFontSize(
-                                  context,
-                                ),
-                                color: Colors.grey[600],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              }).toList(),
             ),
           ),
         ],
@@ -598,15 +529,35 @@ class _GstReportScreenState extends State<GstReportScreen>
     );
   }
 
-  Widget _buildByCategoryTab() {
-    // Ordered by the service: most tax first, rate as the tie-break.
-    final sortedCategories = _gstByCategory.values.toList();
+  /// HSN-wise summary — the table a GST return asks for (GSTR-1 table 12).
+  Widget _buildByHsnTab() {
+    if (_gstByHsn.isEmpty) {
+      return Center(
+        child: Text(
+          'No sales in this period',
+          style: GoogleFonts.poppins(color: AppColors.textSecondary),
+        ),
+      );
+    }
+    final missing = _gstByHsn.where((r) => r.hsnCode.isEmpty).length;
 
     return ListView.builder(
       padding: AppResponsive.cardPadding(context),
-      itemCount: sortedCategories.length,
+      itemCount: _gstByHsn.length + (missing > 0 ? 1 : 0),
       itemBuilder: (context, index) {
-        final summary = sortedCategories[index];
+        if (missing > 0 && index == 0) {
+          return Padding(
+            padding: EdgeInsets.only(
+              bottom: AppResponsive.mediumSpacing(context),
+            ),
+            child: const ReportNotice(
+              message:
+                  'Some items were sold without an HSN code. Add HSN '
+                  'codes to those products so they report correctly.',
+            ),
+          );
+        }
+        final row = _gstByHsn[index - (missing > 0 ? 1 : 0)];
         return Container(
           margin: EdgeInsets.only(bottom: AppResponsive.mediumSpacing(context)),
           padding: AppResponsive.cardPadding(context),
@@ -623,12 +574,30 @@ class _GstReportScreenState extends State<GstReportScreen>
               Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      summary.categoryName,
-                      style: GoogleFonts.poppins(
-                        fontSize: AppResponsive.bodyFontSize(context),
-                        fontWeight: FontWeight.w600,
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          row.hsnCode.isEmpty ? 'No HSN' : 'HSN ${row.hsnCode}',
+                          style: GoogleFonts.poppins(
+                            fontSize: AppResponsive.bodyFontSize(context),
+                            fontWeight: FontWeight.w600,
+                            color: row.hsnCode.isEmpty
+                                ? AppColors.danger
+                                : AppColors.textPrimary,
+                          ),
+                        ),
+                        if (row.description.isNotEmpty)
+                          Text(
+                            row.description,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.poppins(
+                              fontSize: AppResponsive.captionFontSize(context),
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                   Container(
@@ -637,11 +606,11 @@ class _GstReportScreenState extends State<GstReportScreen>
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.success.withOpacity(0.1),
+                      color: AppColors.success.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Text(
-                      GstService.formatGstRate(summary.gstRate),
+                      GstService.formatGstRate(row.rate),
                       style: GoogleFonts.poppins(
                         fontSize: AppResponsive.captionFontSize(context),
                         fontWeight: FontWeight.w600,
@@ -652,33 +621,83 @@ class _GstReportScreenState extends State<GstReportScreen>
                 ],
               ),
               const Divider(height: 20),
-              _buildDetailRow('Sale Lines', '${summary.itemCount}'),
+              _buildDetailRow('Quantity', formatQty(row.quantity)),
               SizedBox(height: AppResponsive.smallSpacing(context)),
-              _buildDetailRow(
-                'Taxable Amount',
-                formatMoney(summary.taxableAmount),
-              ),
+              _buildDetailRow('Taxable Amount', formatMoney(row.taxableAmount)),
               if (_splitsTax && _taxComponents != null) ...[
                 SizedBox(height: AppResponsive.smallSpacing(context)),
-                _buildDetailRow(
-                  _taxComponents.first,
-                  formatMoney(summary.cgst),
-                ),
+                _buildDetailRow(_taxComponents.first, formatMoney(row.cgst)),
                 SizedBox(height: AppResponsive.smallSpacing(context)),
-                _buildDetailRow(
-                  _taxComponents.second,
-                  formatMoney(summary.sgst),
-                ),
+                _buildDetailRow(_taxComponents.second, formatMoney(row.sgst)),
               ],
               const Divider(height: 16),
               _buildDetailRow(
                 'Total $_taxName',
-                formatMoney(summary.totalGst),
+                formatMoney(row.totalGst),
                 isBold: true,
               ),
             ],
           ),
         );
+      },
+    );
+  }
+
+  /// Excel/PDF for the accountant: HSN-wise rows, totals and the rate-wise
+  /// split in the summary block.
+  Future<void> _export(BuildContext context) async {
+    final split = _splitsTax && _taxComponents != null;
+    final period =
+        '${DateFormat('dd MMM yyyy').format(_dateRange.start)} - '
+        '${DateFormat('dd MMM yyyy').format(_dateRange.end)}';
+    await ReportExportService.showExportDialog(
+      context: context,
+      fileName:
+          'gst_report_${DateFormat('yyyyMMdd').format(_dateRange.start)}_${DateFormat('yyyyMMdd').format(_dateRange.end)}',
+      reportTitle: TaxLabelRule.reportTitle,
+      headers: [
+        'HSN',
+        'Description',
+        'Rate %',
+        'Qty',
+        'Taxable',
+        if (split) _taxComponents.first,
+        if (split) _taxComponents.second,
+        'Total $_taxName',
+      ],
+      data: [
+        for (final r in _gstByHsn)
+          [
+            r.hsnCode.isEmpty ? '-' : r.hsnCode,
+            r.description,
+            r.rate,
+            exportQty(r.quantity),
+            ExportMoney(r.taxableAmount),
+            if (split) ExportMoney(r.cgst),
+            if (split) ExportMoney(r.sgst),
+            ExportMoney(r.totalGst),
+          ],
+      ],
+      summary: {
+        'Report Period': period,
+        'Sales': _saleCount,
+        'Taxable Amount': ReportExportService.formatCurrency(
+          _totalTaxableAmount,
+        ),
+        if (split)
+          'Total ${_taxComponents.first}': ReportExportService.formatCurrency(
+            _totalCgstAmount,
+          ),
+        if (split)
+          'Total ${_taxComponents.second}': ReportExportService.formatCurrency(
+            _totalSgstAmount,
+          ),
+        'Total $_taxName': ReportExportService.formatCurrency(_totalGstAmount),
+        for (final r in _gstByRate.values)
+          '$_taxName ${GstService.formatGstRate(r.rate)} (taxable / tax)':
+              '${ReportExportService.formatCurrency(r.taxableAmount)} / '
+              '${ReportExportService.formatCurrency(r.totalGst)}',
+        'Generated': ReportExportService.formatDateTime(DateTime.now()),
       },
     );
   }
@@ -799,33 +818,35 @@ class _ProductGstSummary {
       );
 }
 
-class _CategoryGstSummary {
-  final String categoryName;
-  final double gstRate;
-  final int itemCount;
+class _HsnGstSummary {
+  final String hsnCode;
+  final String description;
+  final double rate;
+  final double quantity;
   final double taxableAmount;
   final double cgst;
   final double sgst;
   final double totalGst;
 
-  const _CategoryGstSummary({
-    required this.categoryName,
-    required this.gstRate,
-    required this.itemCount,
+  const _HsnGstSummary({
+    required this.hsnCode,
+    required this.description,
+    required this.rate,
+    required this.quantity,
     required this.taxableAmount,
     required this.cgst,
     required this.sgst,
     required this.totalGst,
   });
 
-  factory _CategoryGstSummary.fromMap(Map<String, dynamic> map) =>
-      _CategoryGstSummary(
-        categoryName: map['categoryName'] as String,
-        gstRate: (map['gstRate'] as num).toDouble(),
-        itemCount: (map['itemCount'] as num).toInt(),
-        taxableAmount: (map['taxableAmount'] as num).toDouble(),
-        cgst: (map['cgst'] as num).toDouble(),
-        sgst: (map['sgst'] as num).toDouble(),
-        totalGst: (map['totalGst'] as num).toDouble(),
-      );
+  factory _HsnGstSummary.fromMap(Map<String, dynamic> map) => _HsnGstSummary(
+    hsnCode: map['hsnCode'] as String,
+    description: map['description'] as String,
+    rate: (map['rate'] as num).toDouble(),
+    quantity: (map['quantity'] as num).toDouble(),
+    taxableAmount: (map['taxableAmount'] as num).toDouble(),
+    cgst: (map['cgst'] as num).toDouble(),
+    sgst: (map['sgst'] as num).toDouble(),
+    totalGst: (map['totalGst'] as num).toDouble(),
+  );
 }

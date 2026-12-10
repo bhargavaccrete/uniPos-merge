@@ -3,6 +3,7 @@ import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'package:billberrylite/presentation/screens/retail/add_product_screen.dart';
+import 'package:billberrylite/presentation/screens/retail/attributes_screen.dart';
 import 'package:billberrylite/presentation/screens/retail/category_management_screen.dart';
 import 'package:billberrylite/presentation/screens/retail/import_product/bulk_import_screen.dart';
 import 'package:billberrylite/presentation/screens/retail/inventory_screen.dart';
@@ -13,16 +14,15 @@ import 'package:billberrylite/util/common/app_responsive.dart';
 
 import '../../../core/di/service_locator.dart';
 
-/// The retail product catalog in one place — products and the categories that
-/// group them.
+/// The retail product catalog in one place — products, the categories that
+/// group them, and the attributes (Size, Color…) their variants are built from.
 ///
 /// Mirrors the restaurant's Menu Management hub: the tabs are the existing
 /// screens hosted with `embedded: true`, so each still works standalone (routes,
 /// Add Product → Manage Categories) while the hub owns the single AppBar and
-/// its one contextual "+". Attributes stay in Settings — they configure how
-/// products are built rather than being catalog entries themselves.
+/// its one contextual "+". Attributes are also still reachable from Settings.
 class ProductManagementScreen extends StatefulWidget {
-  /// Tab to open on: 0 Products, 1 Categories.
+  /// Tab to open on: 0 Products, 1 Categories, 2 Attributes.
   final int initialTab;
 
   const ProductManagementScreen({super.key, this.initialTab = 0});
@@ -42,15 +42,15 @@ class _ProductManagementScreenState extends State<ProductManagementScreen>
   final ValueNotifier<int> _searchResetSignal = ValueNotifier(0);
   int _lastTabIndex = 0;
 
-  static const _titles = ['Products', 'Categories'];
+  static const _titles = ['Products', 'Categories', 'Attributes'];
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(
-      length: 2,
+      length: _titles.length,
       vsync: this,
-      initialIndex: widget.initialTab.clamp(0, 1),
+      initialIndex: widget.initialTab.clamp(0, _titles.length - 1),
     );
     _lastTabIndex = _tabController.index;
     // Fires repeatedly while a tab animates, so compare the index rather than
@@ -62,9 +62,10 @@ class _ProductManagementScreenState extends State<ProductManagementScreen>
     });
 
     // The pill counts must be right before the user visits a tab, so the hub
-    // warms both stores rather than waiting for each tab's initState.
+    // warms every store rather than waiting for each tab's initState.
     productStore.loadProducts();
     categoryStore.loadCategories();
+    attributeStore.loadAttributes();
   }
 
   @override
@@ -77,14 +78,18 @@ class _ProductManagementScreenState extends State<ProductManagementScreen>
   /// Live item count behind each pill — read inside an Observer.
   int _countFor(int index) => switch (index) {
     0 => productStore.products.length,
-    _ => categoryStore.categories.length,
+    1 => categoryStore.categories.length,
+    _ => attributeStore.attributes.length,
   };
 
   void _addForCurrentTab() {
-    if (_tabController.index == 0) {
-      openAddProductScreen(context);
-    } else {
-      showAddCategoryDialog(context);
+    switch (_tabController.index) {
+      case 0:
+        openAddProductScreen(context);
+      case 1:
+        showAddCategoryDialog(context);
+      default:
+        showAddAttributeDialog(context);
     }
   }
 
@@ -168,6 +173,7 @@ class _ProductManagementScreenState extends State<ProductManagementScreen>
           embedded: true,
           clearSearchSignal: _searchResetSignal,
         ),
+        const AttributesScreen(embedded: true),
       ],
     );
   }
@@ -193,7 +199,7 @@ class _ProductManagementScreenState extends State<ProductManagementScreen>
         animation: _tabController.animation!,
         builder: (_, child) => Observer(
           builder: (_) {
-            // Two tabs split the width evenly — nothing to scroll or centre.
+            // The tabs split the width evenly — nothing to scroll or centre.
             final row = Row(
               children: [
                 for (var i = 0; i < _titles.length; i++) ...[

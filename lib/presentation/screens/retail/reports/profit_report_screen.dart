@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:billberrylite/util/common/short_ref.dart';
+import 'package:billberrylite/core/di/service_locator.dart';
 import 'package:billberrylite/presentation/widget/componets/common/primary_app_bar.dart';
 import 'package:billberrylite/util/color.dart';
 import 'package:billberrylite/util/common/app_responsive.dart';
@@ -24,6 +25,7 @@ class _ProfitReportScreenState extends State<ProfitReportScreen>
   final ReportService _reportService = ReportService();
   Map<String, dynamic>? _overallReport;
   List<Map<String, dynamic>> _profitPerDay = [];
+  Map<String, String> _invoiceNumbers = const {};
   List<Map<String, dynamic>> _profitPerItem = [];
   List<Map<String, dynamic>> _profitPerSale = [];
   List<Map<String, dynamic>> _bundleMargin = [];
@@ -92,6 +94,10 @@ class _ProfitReportScreenState extends State<ProfitReportScreen>
 
     final reports = await reportsFuture;
     final bundleMarginData = await bundleMarginFuture;
+    // Report rows carry only the internal saleId; the card shows what the
+    // bill says (INV-00001).
+    final sales = await saleStore.getAllSales();
+    final numbers = {for (final s in sales) s.saleId: s.displayNumber};
 
     if (!mounted || token != _loadToken) return;
     setState(() {
@@ -99,6 +105,7 @@ class _ProfitReportScreenState extends State<ProfitReportScreen>
       _profitPerDay = reports.perDay;
       _profitPerItem = reports.perItem;
       _profitPerSale = reports.perSale;
+      _invoiceNumbers = numbers;
       _bundleMargin = bundleMarginData;
       _isLoading = false;
     });
@@ -274,41 +281,43 @@ class _ProfitReportScreenState extends State<ProfitReportScreen>
     return ListView(
       padding: AppResponsive.cardPadding(context),
       children: [
-        if (_startDate != null && _endDate != null)
-          Container(
-            margin: EdgeInsets.only(
-              bottom: AppResponsive.largeSpacing(context),
+        // Always shown: with no range picked the report covers all time, and
+        // the owner could not tell which period the figures belong to.
+        Container(
+          margin: EdgeInsets.only(bottom: AppResponsive.largeSpacing(context)),
+          padding: EdgeInsets.all(AppResponsive.mediumSpacing(context)),
+          decoration: BoxDecoration(
+            color: Colors.blue.shade50,
+            borderRadius: BorderRadius.circular(
+              AppResponsive.smallBorderRadius(context),
             ),
-            padding: EdgeInsets.all(AppResponsive.mediumSpacing(context)),
-            decoration: BoxDecoration(
-              color: Colors.blue.shade50,
-              borderRadius: BorderRadius.circular(
-                AppResponsive.smallBorderRadius(context),
-              ),
-              border: Border.all(color: Colors.blue.shade200),
-            ),
-            child: Row(
-              children: [
-                Icon(Icons.date_range, color: Colors.blue.shade700, size: 20),
-                SizedBox(width: AppResponsive.smallSpacing(context)),
-                Expanded(
-                  child: Text(
-                    '${DateFormat('MMM dd, yyyy').format(_startDate!)} - ${DateFormat('MMM dd, yyyy').format(_endDate!)}',
-                    style: GoogleFonts.poppins(
-                      color: Colors.blue.shade700,
-                      fontWeight: FontWeight.w500,
-                    ),
+            border: Border.all(color: Colors.blue.shade200),
+          ),
+          child: Row(
+            children: [
+              Icon(Icons.date_range, color: Colors.blue.shade700, size: 20),
+              SizedBox(width: AppResponsive.smallSpacing(context)),
+              Expanded(
+                child: Text(
+                  _startDate != null && _endDate != null
+                      ? '${DateFormat('MMM dd, yyyy').format(_startDate!)} - ${DateFormat('MMM dd, yyyy').format(_endDate!)}'
+                      : 'All time · tap the calendar to pick dates',
+                  style: GoogleFonts.poppins(
+                    color: Colors.blue.shade700,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
+        ),
         Container(
           padding: AppResponsive.padding(context),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [AppColors.success, AppColors.success],
-            ),
+            // Red on a loss, so a negative figure never sits on "good" green.
+            color: (_overallReport!['grossProfit'] as double) < 0
+                ? AppColors.danger
+                : AppColors.success,
             borderRadius: BorderRadius.circular(
               AppResponsive.borderRadius(context),
             ),
@@ -348,7 +357,8 @@ class _ProfitReportScreenState extends State<ProfitReportScreen>
           (_overallReport!['unknownCostRevenue'] as num?)?.toDouble() ?? 0.0,
         ),
         _buildCard(
-          'Total Revenue',
+          // Net of discount, excluding tax — why it is lower than Daily Sales.
+          'Revenue (excl. tax)',
           formatMoney((_overallReport!['totalRevenue'] as double)),
           Icons.trending_up,
           Colors.blue,
@@ -361,8 +371,7 @@ class _ProfitReportScreenState extends State<ProfitReportScreen>
         ),
         _buildCard(
           'Items Sold',
-          formatQty(
-              (_overallReport!['unitsSold'] as num?)?.toDouble() ?? 0),
+          formatQty((_overallReport!['unitsSold'] as num?)?.toDouble() ?? 0),
           Icons.inventory,
           Colors.purple,
         ),
@@ -435,14 +444,27 @@ class _ProfitReportScreenState extends State<ProfitReportScreen>
   }
 
   Widget _buildProfitChart() {
-    final spots = <FlSpot>[];
-    for (int i = 0; i < _profitPerDay.length && i < 30; i++) {
-      final profit = _profitPerDay[i]['totalProfit'] as double;
-      spots.add(FlSpot(i.toDouble(), profit));
-    }
+    // Days arrive oldest first; chart the LATEST 30, not the earliest.
+    final first = _profitPerDay.length > 30 ? _profitPerDay.length - 30 : 0;
+    final days = _profitPerDay.sublist(first);
+    final spots = <FlSpot>[
+      for (int i = 0; i < days.length; i++)
+        FlSpot(i.toDouble(), days[i]['totalProfit'] as double),
+    ];
+    // Pad the Y range: with one day (or a flat run) min == max and the chart
+    // collapsed to a single label with nothing drawn.
+    final values = spots.map((p) => p.y);
+    final hi = values.reduce((a, b) => a > b ? a : b);
+    final lo = values.reduce((a, b) => a < b ? a : b);
+    final maxY = hi <= 0 ? 0.0 : hi * 1.2;
+    final minY = lo >= 0 ? 0.0 : lo * 1.2;
 
     return LineChart(
       LineChartData(
+        minY: minY,
+        maxY: maxY == minY ? minY + 1 : maxY,
+        minX: days.length == 1 ? -0.5 : 0,
+        maxX: days.length == 1 ? 0.5 : (days.length - 1).toDouble(),
         gridData: FlGridData(show: true, drawVerticalLine: false),
         titlesData: FlTitlesData(
           leftTitles: AxisTitles(
@@ -464,11 +486,9 @@ class _ProfitReportScreenState extends State<ProfitReportScreen>
             sideTitles: SideTitles(
               showTitles: true,
               getTitlesWidget: (value, meta) {
-                if (value.toInt() >= 0 &&
-                    value.toInt() < _profitPerDay.length) {
-                  final date = DateTime.parse(
-                    _profitPerDay[value.toInt()]['date'],
-                  );
+                if (value != value.roundToDouble()) return const Text('');
+                if (value.toInt() >= 0 && value.toInt() < days.length) {
+                  final date = DateTime.parse(days[value.toInt()]['date']);
                   return Padding(
                     padding: const EdgeInsets.only(top: 8),
                     child: Text(
@@ -495,10 +515,12 @@ class _ProfitReportScreenState extends State<ProfitReportScreen>
         lineBarsData: [
           LineChartBarData(
             spots: spots,
-            isCurved: true,
+            isCurved: days.length > 2,
+            preventCurveOverShooting: true,
             color: AppColors.success,
             barWidth: 3,
-            dotData: const FlDotData(show: false),
+            // Dots on short runs — a single day is only a dot.
+            dotData: FlDotData(show: days.length <= 14),
             belowBarData: BarAreaData(
               show: true,
               color: AppColors.success.withValues(alpha: 0.1),
@@ -773,7 +795,8 @@ class _ProfitReportScreenState extends State<ProfitReportScreen>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    saleRef(sale['saleId']?.toString(), ellipsis: true),
+                    _invoiceNumbers[sale['saleId']] ??
+                        saleRef(sale['saleId']?.toString(), ellipsis: true),
                     style: GoogleFonts.poppins(
                       fontWeight: FontWeight.w600,
                       fontSize: AppResponsive.bodyFontSize(context),
@@ -947,7 +970,9 @@ class _ProfitReportScreenState extends State<ProfitReportScreen>
                 decoration: BoxDecoration(
                   color: costIncomplete
                       ? Colors.orange.shade50
-                      : (margin >= 0 ? Colors.green.shade50 : Colors.red.shade50),
+                      : (margin >= 0
+                            ? Colors.green.shade50
+                            : Colors.red.shade50),
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(
@@ -958,8 +983,8 @@ class _ProfitReportScreenState extends State<ProfitReportScreen>
                     color: costIncomplete
                         ? Colors.orange.shade700
                         : (margin >= 0
-                            ? Colors.green.shade700
-                            : Colors.red.shade700),
+                              ? Colors.green.shade700
+                              : Colors.red.shade700),
                     fontSize: AppResponsive.captionFontSize(context),
                     fontWeight: FontWeight.w600,
                   ),

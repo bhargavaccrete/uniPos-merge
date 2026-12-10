@@ -29,6 +29,32 @@ enum RetailStockStatus { outOfStock, critical, low, inStock }
 const String kActiveVariantStatus = 'active';
 const String kInactiveVariantStatus = 'inactive';
 
+/// Inventory-hub totals. Counted per sellable variant (SKU) of products that
+/// hold their own stock — a bundle's stock is its components', so counting it
+/// too would value the same goods twice.
+class StockSummary {
+  /// Active variants of stock-holding products.
+  final int items;
+
+  /// Σ stock × cost over variants with stock on hand. A variant's own cost
+  /// wins; the product's default cost is the fallback.
+  final double valueAtCost;
+
+  /// Active variants at or below zero.
+  final int outOfStock;
+
+  /// In-stock variants with no cost at all — valued at ₹0, so the screen can
+  /// say the total is understated instead of presenting it as complete.
+  final int missingCost;
+
+  const StockSummary({
+    required this.items,
+    required this.valueAtCost,
+    required this.outOfStock,
+    required this.missingCost,
+  });
+}
+
 class ProductStore = _ProductStore with _$ProductStore;
 
 abstract class _ProductStore with Store {
@@ -364,6 +390,43 @@ abstract class _ProductStore with Store {
 
   double costPriceFor(String productId) =>
       primaryVariantFor(productId)?.costPrice ?? 0.0;
+
+  /// True once any product is a bundle or repack — the inventory hub shows
+  /// its Bundles & Kits tools in full only then.
+  bool get usesBundlesOrKits =>
+      products.any((p) => p.needsBundleComponents);
+
+  /// Plain getter, not @computed: it is O(V), read by one screen, and reading
+  /// `products`/`variants` inside an Observer is what makes it reactive.
+  StockSummary get stockSummary {
+    final byId = {for (final p in products) p.productId: p};
+    var items = 0, outOfStock = 0, missingCost = 0;
+    var value = 0.0;
+    for (final v in variants) {
+      final product = byId[v.productId];
+      if (product == null || product.isBundle) continue;
+      if (!isSellable(v)) continue;
+      items++;
+      if (v.stockQty <= 0) {
+        outOfStock++;
+        continue;
+      }
+      final cost = (v.costPrice ?? 0) > 0
+          ? v.costPrice!
+          : (product.defaultCostPrice ?? 0);
+      if (cost <= 0) {
+        missingCost++;
+        continue;
+      }
+      value += v.stockQty * cost;
+    }
+    return StockSummary(
+      items: items,
+      valueAtCost: value,
+      outOfStock: outOfStock,
+      missingCost: missingCost,
+    );
+  }
 
   // ==================== STOCK CLASSIFICATION ====================
 

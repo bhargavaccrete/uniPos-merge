@@ -862,4 +862,42 @@ void main() {
       expect(TaxBreakdown.formatRatePercent(20), '20');
     });
   });
+
+  group('splitByHsn', () {
+    test('one code per rate keeps the rate row as is', () {
+      const rate = TaxRateLine(ratePercent: 12, taxable: 3600, gst: 432);
+      final rows = TaxBreakdown.splitByHsn([rate], [
+        (hsn: '6403', ratePercent: 12, net: 2000),
+        (hsn: '6403', ratePercent: 12, net: 2000),
+      ]);
+      expect(rows.single.hsn, '6403');
+      expect(rows.single.taxable, 3600);
+      expect(rows.single.gst, 432);
+      expect(rows.single.cgst + rows.single.sgst, closeTo(432, 0.001));
+    });
+
+    test('two codes share a rate by net and still sum exactly', () {
+      const rate = TaxRateLine(ratePercent: 5, taxable: 100, gst: 5.01);
+      final rows = TaxBreakdown.splitByHsn([rate], [
+        (hsn: '6109', ratePercent: 5, net: 1),
+        (hsn: '6205', ratePercent: 5, net: 2),
+      ]);
+      expect(rows.map((r) => r.hsn), ['6109', '6205']);
+      expect(rows.fold<double>(0, (a, r) => a + r.taxable), closeTo(100, 0.001));
+      expect(rows.fold<double>(0, (a, r) => a + r.gst), closeTo(5.01, 0.001));
+    });
+
+    test('blank HSN goes last, other rates stay apart', () {
+      final rows = TaxBreakdown.splitByHsn(const [
+        TaxRateLine(ratePercent: 5, taxable: 50, gst: 2.5),
+        TaxRateLine(ratePercent: 12, taxable: 100, gst: 12),
+      ], [
+        (hsn: '', ratePercent: 5, net: 20),
+        (hsn: '6109', ratePercent: 5, net: 30),
+        (hsn: '6403', ratePercent: 12, net: 100),
+      ]);
+      expect(rows.map((r) => '${r.hsn}@${r.ratePercent}'),
+          ['6109@5.0', '@5.0', '6403@12.0']);
+    });
+  });
 }

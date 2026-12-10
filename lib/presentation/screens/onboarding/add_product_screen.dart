@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show kIsWeb, Uint8List;
+import 'package:billberrylite/domain/services/retail/store_type_attribute_defaults_service.dart';
 import 'package:flutter/material.dart';
 import 'package:billberrylite/domain/services/retail/simple_product_fields_service.dart';
 import 'package:billberrylite/domain/services/retail/variant_attribute_mapper.dart';
@@ -373,6 +375,34 @@ class _AddProductScreenState extends State<AddProductScreen>
     try {
       final productStore = locator<ProductStore>();
 
+      // Same checks as Add: name, category, prices (incl. every variant).
+      if (!_formStore.isValid) {
+        _formStore.errorMessage = _formStore.validationMessage;
+        return false;
+      }
+
+      // Barcodes are checked before ANY write, excluding each row's own saved
+      // variant so re-saving an unchanged barcode is not a conflict.
+      final storedVariants = productStore.variantsFor(_editingProductId!);
+      final simpleVariantId = (storedVariants
+                  .where((v) => v.isDefault)
+                  .firstOrNull ??
+              storedVariants.firstOrNull)
+          ?.varianteId;
+      final conflict = _formStore.barcodeConflict(
+        productStore,
+        _formStore.isVariableProduct
+            ? [
+                for (final v in _formStore.retailVariants)
+                  (id: v.id, barcode: v.barcode),
+              ]
+            : [(id: simpleVariantId ?? '', barcode: _formStore.barcode)],
+      );
+      if (conflict != null) {
+        _formStore.errorMessage = conflict;
+        return false;
+      }
+
       // Built ON the stored product, so what this form doesn't show survives:
       // `fromProduct` rebuilt it from scratch, dropping stockMode (a Bundle or
       // Kit silently became Standard) and resetting createdAt.
@@ -392,9 +422,10 @@ class _AddProductScreenState extends State<AddProductScreen>
             hasVariants: _formStore.isVariableProduct,
             productType: _formStore.productType,
             defaultPrice: _formStore.isSimpleProduct ? _formStore.price : null,
-            defaultMrp: _formStore.isSimpleProduct ? _formStore.mrp : null,
-            defaultCostPrice:
-                _formStore.isSimpleProduct ? _formStore.costPrice : null,
+            defaultMrp: _formStore.isSimpleProduct ? blankAsNull(_formStore.mrp) : null,
+            defaultCostPrice: _formStore.isSimpleProduct
+                ? blankAsNull(_formStore.costPrice)
+                : null,
             gstRate: taxRate,
             taxId: _formStore.selectedTaxId,
             clearTax: _formStore.selectedTaxId == null && taxRate == null,
@@ -417,9 +448,9 @@ class _AddProductScreenState extends State<AddProductScreen>
         hasVariants: _formStore.isVariableProduct,
         productType: _formStore.productType,
         defaultPrice: _formStore.isSimpleProduct ? _formStore.price : null,
-        defaultMrp: _formStore.isSimpleProduct ? _formStore.mrp : null,
+        defaultMrp: _formStore.isSimpleProduct ? blankAsNull(_formStore.mrp) : null,
         defaultCostPrice: _formStore.isSimpleProduct
-            ? _formStore.costPrice
+            ? blankAsNull(_formStore.costPrice)
             : null,
         gstRate: _formStore.taxRate > 0 ? _formStore.taxRate : null,
         taxId: _formStore.selectedTaxId,
@@ -449,11 +480,14 @@ class _AddProductScreenState extends State<AddProductScreen>
                   barcode: variantData.barcode,
                   customAttributes: variantData.attributes,
                   attributeValueIds: variantData.attributeValueIds,
-                  mrp: variantData.mrp,
-                  costPrice: variantData.costPrice,
+                  mrp: blankAsNull(variantData.mrp),
+                  costPrice: blankAsNull(variantData.costPrice),
                   sellingPrice: variantData.price,
                   stockQty: variantData.stockQuantity,
-                  minStock: _formStore.minStock,
+                  // Each variant keeps its own reorder level; the form's one
+                  // value only fills a variant that has none.
+                  minStock: existingVariant.minStock ??
+                      blankAsNull(_formStore.minStock),
                   taxRate: _formStore.taxRate > 0 ? _formStore.taxRate : null,
                   taxId: _formStore.selectedTaxId,
                   isDecimalQuantity: _formStore.isDecimalQuantity,
@@ -468,11 +502,11 @@ class _AddProductScreenState extends State<AddProductScreen>
                   barcode: variantData.barcode,
                   customAttributes: variantData.attributes,
                   attributeValueIds: variantData.attributeValueIds,
-                  mrp: variantData.mrp,
-                  costPrice: variantData.costPrice,
+                  mrp: blankAsNull(variantData.mrp),
+                  costPrice: blankAsNull(variantData.costPrice),
                   sellingPrice: variantData.price,
                   stockQty: variantData.stockQuantity,
-                  minStock: _formStore.minStock,
+                  minStock: blankAsNull(_formStore.minStock),
                   taxRate: _formStore.taxRate > 0 ? _formStore.taxRate : null,
                   taxId: _formStore.selectedTaxId,
                   isDecimalQuantity: _formStore.isDecimalQuantity,
@@ -492,6 +526,19 @@ class _AddProductScreenState extends State<AddProductScreen>
             return false;
           }
         }
+
+        // Variants removed from the form (deleted row, or a combination
+        // unticked on regenerate) must leave the catalogue too, or they keep
+        // selling at the POS and counting in stock.
+        final keep = {for (final v in _formStore.retailVariants) v.id};
+        final removed = productStore
+            .variantsFor(_editingProductId!)
+            .where((v) => !keep.contains(v.varianteId))
+            .map((v) => v.varianteId)
+            .toList();
+        for (final id in removed) {
+          await productStore.deleteVariant(id);
+        }
       } else {
         // For simple products, update the default variant
         final variants = await productStore.getVariantsForProduct(
@@ -509,11 +556,11 @@ class _AddProductScreenState extends State<AddProductScreen>
             ),
             sku: await _skuOrGenerated(_formStore.sku),
             barcode: _formStore.barcode,
-            mrp: _formStore.mrp,
-            costPrice: _formStore.costPrice,
+            mrp: blankAsNull(_formStore.mrp),
+            costPrice: blankAsNull(_formStore.costPrice),
             sellingPrice: _formStore.price,
             stockQty: _formStore.stockQuantity,
-            minStock: _formStore.minStock,
+            minStock: blankAsNull(_formStore.minStock),
             taxRate: _formStore.taxRate > 0 ? _formStore.taxRate : null,
             taxId: _formStore.selectedTaxId,
             isDecimalQuantity: _formStore.isDecimalQuantity,
@@ -618,7 +665,55 @@ class _AddProductScreenState extends State<AddProductScreen>
     );
   }
 
+  /// Inside the wizard its own header already names the step, so retail shows
+  /// only the tabs. Restaurant keeps the bar: it carries Download/Upload.
+  bool get _compactWizardHeader =>
+      AppConfig.isRetail &&
+      widget.onNext != null &&
+      widget.onPrevious != null;
+
+  PreferredSizeWidget _buildTabBar() {
+    Widget countTab(String label, int Function() count) => Tab(
+      child: Observer(
+        builder: (_) {
+          final n = count();
+          return Text(n > 0 ? '$label ($n)' : label);
+        },
+      ),
+    );
+    return TabBar(
+      controller: _tabController,
+      labelColor: AppColors.primary,
+      unselectedLabelColor: Colors.grey,
+      indicatorColor: AppColors.primary,
+      labelStyle: GoogleFonts.poppins(
+        fontSize: AppResponsive.bodyFontSize(context),
+        fontWeight: FontWeight.w600,
+      ),
+      unselectedLabelStyle: GoogleFonts.poppins(
+        fontSize: AppResponsive.bodyFontSize(context),
+      ),
+      tabs: [
+        Tab(text: AppConfig.isRetail ? 'Add Product' : 'Add Item'),
+        AppConfig.isRetail
+            ? countTab(
+                'Product List',
+                () => locator<ProductStore>().products.length,
+              )
+            : countTab('Item List', () => itemStore.items.length),
+      ],
+    );
+  }
+
   PreferredSizeWidget _buildAppBar() {
+    if (_compactWizardHeader) {
+      final tabs = _buildTabBar();
+      return PreferredSize(
+        preferredSize: tabs.preferredSize,
+        child: Material(color: Colors.white, child: tabs),
+      );
+    }
+
     final title = AppConfig.isRetail ? 'Product Management' : 'Menu Management';
 
     return AppBar(
@@ -653,22 +748,7 @@ class _AddProductScreenState extends State<AddProductScreen>
           ),
         ],
       ],
-      bottom: TabBar(
-        controller: _tabController,
-        labelColor: AppColors.primary,
-        unselectedLabelColor: Colors.grey,
-        indicatorColor: AppColors.primary,
-        tabs: [
-          Tab(
-            text: AppConfig.isRetail ? 'Add Product' : 'Add Item',
-            icon: const Icon(Icons.add_box),
-          ),
-          Tab(
-            text: AppConfig.isRetail ? 'Product List' : 'Item List',
-            icon: const Icon(Icons.inventory),
-          ),
-        ],
-      ),
+      bottom: _buildTabBar(),
     );
   }
 
@@ -727,15 +807,6 @@ class _AddProductScreenState extends State<AddProductScreen>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Header
-                      _buildSectionHeader(
-                        icon: Icons.edit,
-                        title: AppConfig.isRetail
-                            ? 'Add Product Manually'
-                            : 'Add Menu Item',
-                      ),
-                      const Divider(height: 30),
-
                       // Section 1: Basic Information
                       _buildBasicInfoSection(isMobile),
                       SizedBox(
@@ -792,23 +863,6 @@ class _AddProductScreenState extends State<AddProductScreen>
     );
   }
 
-  Widget _buildSectionHeader({required IconData icon, required String title}) {
-    return Row(
-      children: [
-        Icon(icon, color: AppColors.primary, size: 24),
-        SizedBox(width: AppResponsive.smallSpacing(context)),
-        Text(
-          title,
-          style: GoogleFonts.poppins(
-            fontSize: AppResponsive.headingFontSize(context),
-            color: AppColors.darkNeutral,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      ],
-    );
-  }
-
   Widget _buildSubSectionTitle(String title) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
@@ -831,19 +885,11 @@ class _AddProductScreenState extends State<AddProductScreen>
       children: [
         _buildSubSectionTitle('Basic Information'),
 
-        // Image Picker
-        _buildImagePicker(),
-        SizedBox(height: AppResponsive.largeSpacing(context)),
-
         // Name & Price Row
         if (isMobile)
           Column(
             children: [
-              _buildTextField(
-                controller: _nameController,
-                label: AppConfig.isRetail ? 'Product Name*' : 'Item Name*',
-                icon: Icons.inventory,
-              ),
+              _nameWithImage(),
               SizedBox(height: AppResponsive.largeSpacing(context)),
               // Show price field only for Restaurant mode (for Retail, it's in Pricing & Tax section)
               if (AppConfig.isRestaurant && !_formStore.hasPortionSizes)
@@ -859,14 +905,7 @@ class _AddProductScreenState extends State<AddProductScreen>
         else
           Row(
             children: [
-              Expanded(
-                flex: 2,
-                child: _buildTextField(
-                  controller: _nameController,
-                  label: AppConfig.isRetail ? 'Product Name*' : 'Item Name*',
-                  icon: Icons.inventory,
-                ),
-              ),
+              Expanded(flex: 2, child: _nameWithImage()),
               SizedBox(width: AppResponsive.largeSpacing(context)),
               // Show price field only for Restaurant mode (for Retail, it's in Pricing & Tax section)
               Expanded(
@@ -975,19 +1014,39 @@ class _AddProductScreenState extends State<AddProductScreen>
     );
   }
 
+  /// Optional photo as a small square beside the name, not a full-width box.
+  Widget _nameWithImage() {
+    return Row(
+      children: [
+        _buildImagePicker(),
+        SizedBox(width: AppResponsive.mediumSpacing(context)),
+        Expanded(
+          child: _buildTextField(
+            controller: _nameController,
+            label: AppConfig.isRetail ? 'Product Name*' : 'Item Name*',
+            icon: Icons.inventory,
+          ),
+        ),
+      ],
+    );
+  }
+
+  static const double _imageSquare = 72;
+
   Widget _buildImagePicker() {
     return Observer(
       builder: (_) {
         final hasBytes = _formStore.imageBytes != null;
-        final hasPath = _formStore.imagePath != null;
+        // Image.file asserts on web; there the picked bytes are used.
+        final hasPath = !kIsWeb && _formStore.imagePath != null;
         return InkWell(
           onTap: _pickImage,
           borderRadius: BorderRadius.circular(
             AppResponsive.borderRadius(context),
           ),
           child: Container(
-            height: 120,
-            width: double.infinity,
+            height: _imageSquare,
+            width: _imageSquare,
             decoration: BoxDecoration(
               color: AppColors.surfaceLight,
               borderRadius: BorderRadius.circular(
@@ -1013,23 +1072,13 @@ class _AddProductScreenState extends State<AddProductScreen>
                 : Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Container(
-                        padding: EdgeInsets.all(
-                          AppResponsive.mediumSpacing(context),
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.primary.withValues(alpha: 0.08),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          Icons.add_photo_alternate_rounded,
-                          size: AppResponsive.largeIconSize(context),
-                          color: AppColors.primary,
-                        ),
+                      Icon(
+                        Icons.add_photo_alternate_rounded,
+                        size: AppResponsive.iconSize(context),
+                        color: AppColors.primary,
                       ),
-                      SizedBox(height: AppResponsive.smallSpacing(context)),
                       Text(
-                        'Tap to add image',
+                        'Photo',
                         style: GoogleFonts.poppins(
                           fontSize: AppResponsive.smallFontSize(context),
                           color: AppColors.textSecondary,
@@ -2362,7 +2411,7 @@ class _AddProductScreenState extends State<AddProductScreen>
       });
 
       NotificationService.instance.showSuccess(
-        '✓ Applied to $selectedCount variant(s). Ready for next group.',
+        'Applied to $selectedCount variant(s). Ready for next group.',
       );
     } catch (e) {
       NotificationService.instance.showError('Error applying bulk pricing: $e');
@@ -3416,64 +3465,59 @@ class _AddProductScreenState extends State<AddProductScreen>
     );
   }
 
+  /// One thin row instead of a card: the manual form is the main path here.
   Widget _buildExcelImportCard() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: BoxDecoration(
-        color: AppColors.primary.withValues(alpha: 0.1),
+    return Material(
+      color: AppColors.primary.withValues(alpha: 0.06),
+      borderRadius: BorderRadius.circular(10),
+      child: InkWell(
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.35)),
-      ),
-      child: Row(
-        children: [
-          Icon(
-            size: AppResponsive.largeIconSize(context),
-            color: AppColors.primary,
-            Icons.table_chart,
-          ),
-          SizedBox(width: AppResponsive.mediumSpacing(context)),
-          Expanded(
-            child: Text(
-              'Bulk Import via Excel',
-              style: GoogleFonts.poppins(
-                fontSize: AppResponsive.subheadingFontSize(context),
-                color: AppColors.darkNeutral,
-                fontWeight: FontWeight.bold,
-              ),
-              overflow: TextOverflow.ellipsis,
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => AppConfig.isRestaurant
+                  ? const RestaurantBulkImportScreen()
+                  : const BulkImportScreen(),
             ),
-          ),
-          SizedBox(width: AppResponsive.mediumSpacing(context)),
-          ElevatedButton.icon(
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => AppConfig.isRestaurant
-                      ? const RestaurantBulkImportScreen()
-                      : const BulkImportScreen(),
+          );
+        },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          child: Row(
+            children: [
+              Icon(
+                Icons.table_chart_outlined,
+                size: AppResponsive.smallIconSize(context),
+                color: AppColors.primary,
+              ),
+              SizedBox(width: AppResponsive.smallSpacing(context)),
+              Expanded(
+                child: Text(
+                  'Have many products?',
+                  style: GoogleFonts.poppins(
+                    fontSize: AppResponsive.smallFontSize(context),
+                    color: AppColors.textSecondary,
+                  ),
+                  overflow: TextOverflow.ellipsis,
                 ),
-              );
-            },
-            icon: Icon(
-              Icons.upload_file,
-              size: AppResponsive.smallIconSize(context),
-            ),
-            label: Text(
-              'Import',
-              style: GoogleFonts.poppins(
-                fontSize: AppResponsive.buttonFontSize(context),
-                fontWeight: FontWeight.w600,
               ),
-            ),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: Colors.white,
-              elevation: 0,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            ),
+              Text(
+                'Import from Excel',
+                style: GoogleFonts.poppins(
+                  fontSize: AppResponsive.smallFontSize(context),
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              Icon(
+                Icons.chevron_right,
+                size: AppResponsive.smallIconSize(context),
+                color: AppColors.primary,
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -3578,8 +3622,8 @@ class _AddProductScreenState extends State<AddProductScreen>
                         builder: (context) => AlertDialog(
                           title: Text(
                             result.success
-                                ? '✅ Import Successful'
-                                : '⚠️ Import Completed with Issues',
+                                ? 'Import Successful'
+                                : 'Import Completed with Issues',
                           ),
                           content: SingleChildScrollView(
                             child: Text(result.getSummary()),
@@ -3611,7 +3655,7 @@ class _AddProductScreenState extends State<AddProductScreen>
                           Future.delayed(const Duration(milliseconds: 500), () {
                             if (mounted) {
                               NotificationService.instance.showSuccess(
-                                '✅ Import successful! Go to "Manage Menu" to view all imported items.',
+                                'Import successful. Go to "Manage Menu" to view all imported items.',
                               );
                             }
                           });
@@ -3627,7 +3671,7 @@ class _AddProductScreenState extends State<AddProductScreen>
                       showDialog(
                         context: context,
                         builder: (context) => AlertDialog(
-                          title: const Text('❌ Import Failed'),
+                          title: const Text('Import Failed'),
                           content: Text('Error during import: $e'),
                           actions: [
                             TextButton(
@@ -3998,10 +4042,10 @@ class _AddProductScreenState extends State<AddProductScreen>
     }
   }
 
-  /// Product thumbnail. Falls back to the placeholder icon when the image file
-  /// is missing/unreadable (e.g. moved or cleared by the OS) instead of
-  /// letting Image.file throw and break the whole row.
-  Widget _buildProductThumb(String? imagePath) {
+  /// Product thumbnail. Uses the stored bytes (works everywhere); a file path
+  /// is only a fallback off-web, since Image.file asserts on Flutter Web.
+  /// Missing/unreadable images fall back to the placeholder icon.
+  Widget _buildProductThumb(Uint8List? imageBytes, String? imagePath) {
     const placeholder = Icon(Icons.inventory, color: AppColors.primary);
     return Container(
       width: 50,
@@ -4011,7 +4055,19 @@ class _AddProductScreenState extends State<AddProductScreen>
           AppResponsive.smallBorderRadius(context),
         ),
       ),
-      child: imagePath == null
+      child: imageBytes != null
+          ? ClipRRect(
+              borderRadius: BorderRadius.circular(
+                AppResponsive.smallBorderRadius(context),
+              ),
+              child: Image.memory(
+                imageBytes,
+                fit: BoxFit.cover,
+                cacheWidth: ImageDecodeSizes.thumbnail,
+                errorBuilder: (_, _, _) => placeholder,
+              ),
+            )
+          : (imagePath == null || kIsWeb)
           ? placeholder
           : ClipRRect(
               borderRadius: BorderRadius.circular(
@@ -4051,7 +4107,7 @@ class _AddProductScreenState extends State<AddProductScreen>
       padding: EdgeInsets.all(
         AppResponsive.getValue(
           context,
-          mobile: 20.0,
+          mobile: 12.0,
           tablet: 24.0,
           desktop: 28.0,
         ),
@@ -4089,20 +4145,18 @@ class _AddProductScreenState extends State<AddProductScreen>
                   return filteredProducts.isEmpty
                       ? _buildEmptyState('products')
                       : ListView.separated(
-                          padding: EdgeInsets.all(
-                            AppResponsive.getValue(
-                              context,
-                              mobile: 20.0,
-                              tablet: 24.0,
-                              desktop: 28.0,
-                            ),
+                          padding: EdgeInsets.symmetric(
+                            vertical: AppResponsive.smallSpacing(context),
                           ),
                           itemCount: filteredProducts.length,
                           separatorBuilder: (_, __) => const Divider(),
                           itemBuilder: (context, index) {
                             final product = filteredProducts[index];
                             return ListTile(
-                              leading: _buildProductThumb(product.imagePath),
+                              leading: _buildProductThumb(
+                                product.imageBytes,
+                                product.imagePath,
+                              ),
                               title: Text(
                                 product.productName,
                                 style: GoogleFonts.poppins(
@@ -4303,7 +4357,7 @@ class _AddProductScreenState extends State<AddProductScreen>
       padding: EdgeInsets.all(
         AppResponsive.getValue(
           context,
-          mobile: 20.0,
+          mobile: 12.0,
           tablet: 24.0,
           desktop: 28.0,
         ),
@@ -4317,138 +4371,106 @@ class _AddProductScreenState extends State<AddProductScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header row with title and buttons
+          // Search + filter on one line; the tab label already carries
+          // the name and count.
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                '$type List',
-                style: GoogleFonts.poppins(
-                  fontSize: AppResponsive.headingFontSize(context),
-                  color: AppColors.darkNeutral,
-                  fontWeight: FontWeight.bold,
+              Expanded(
+                child: TextField(
+                  controller: _searchController,
+                  decoration: InputDecoration(
+                    hintText: AppConfig.isRetail
+                        ? 'Search by name, category, brand, SKU, or barcode...'
+                        : 'Search by name or category...',
+                    prefixIcon: const Icon(
+                      Icons.search,
+                      color: AppColors.primary,
+                    ),
+                    suffixIcon: _searchQuery.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(Icons.clear),
+                            onPressed: () {
+                              setState(() {
+                                _searchController.clear();
+                                _searchQuery = '';
+                              });
+                            },
+                          )
+                        : null,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: BorderSide(color: Colors.grey.shade300),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: BorderSide(color: Colors.grey.shade300),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: const BorderSide(
+                        color: AppColors.primary,
+                        width: 2,
+                      ),
+                    ),
+                    filled: true,
+                    fillColor: Colors.white,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                  ),
+                  onChanged: (value) {
+                    setState(() {
+                      _searchQuery = value;
+                    });
+                  },
                 ),
               ),
-              Row(
+              // Filter button with badge
+              Stack(
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      '$count items',
-                      style: GoogleFonts.poppins(
-                        color: Colors.white,
-                        fontSize: AppResponsive.bodyFontSize(context),
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                  IconButton(
+                    icon: const Icon(Icons.filter_list),
+                    onPressed: () async {
+                      if (AppConfig.isRetail) {
+                        await _showRetailFilterDialog();
+                      } else {
+                        // For restaurant, get items from store
+                        await itemStore.ensureLoaded();
+                        final items = itemStore.items.toList();
+                        await _showRestaurantFilterDialog(items);
+                      }
+                    },
+                    tooltip: 'Filter',
                   ),
-                  SizedBox(width: AppResponsive.mediumSpacing(context)),
-                  // Filter button with badge
-                  Stack(
-                    children: [
-                      IconButton(
-                        icon: const Icon(Icons.filter_list),
-                        onPressed: () async {
-                          if (AppConfig.isRetail) {
-                            await _showRetailFilterDialog();
-                          } else {
-                            // For restaurant, get items from store
-                            await itemStore.ensureLoaded();
-                            final items = itemStore.items.toList();
-                            await _showRestaurantFilterDialog(items);
-                          }
-                        },
-                        tooltip: 'Filter',
-                      ),
-                      if (activeFilters > 0)
-                        Positioned(
-                          right: 8,
-                          top: 8,
-                          child: Container(
-                            padding: const EdgeInsets.all(4),
-                            decoration: const BoxDecoration(
-                              color: AppColors.danger,
-                              shape: BoxShape.circle,
-                            ),
-                            constraints: const BoxConstraints(
-                              minWidth: 16,
-                              minHeight: 16,
-                            ),
-                            child: Text(
-                              '$activeFilters',
-                              style: GoogleFonts.poppins(
-                                color: Colors.white,
-                                fontSize: AppResponsive.captionFontSize(
-                                  context,
-                                ),
-                                fontWeight: FontWeight.bold,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
+                  if (activeFilters > 0)
+                    Positioned(
+                      right: 8,
+                      top: 8,
+                      child: Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: const BoxDecoration(
+                          color: AppColors.danger,
+                          shape: BoxShape.circle,
                         ),
-                    ],
-                  ),
+                        constraints: const BoxConstraints(
+                          minWidth: 16,
+                          minHeight: 16,
+                        ),
+                        child: Text(
+                          '$activeFilters',
+                          style: GoogleFonts.poppins(
+                            color: Colors.white,
+                            fontSize: AppResponsive.captionFontSize(context),
+                            fontWeight: FontWeight.bold,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ],
-          ),
-
-          SizedBox(height: AppResponsive.mediumSpacing(context)),
-
-          // Search bar
-          TextField(
-            controller: _searchController,
-            decoration: InputDecoration(
-              hintText: AppConfig.isRetail
-                  ? 'Search by name, category, brand, SKU, or barcode...'
-                  : 'Search by name or category...',
-              prefixIcon: const Icon(Icons.search, color: AppColors.primary),
-              suffixIcon: _searchQuery.isNotEmpty
-                  ? IconButton(
-                      icon: const Icon(Icons.clear),
-                      onPressed: () {
-                        setState(() {
-                          _searchController.clear();
-                          _searchQuery = '';
-                        });
-                      },
-                    )
-                  : null,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: BorderSide(color: Colors.grey.shade300),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: BorderSide(color: Colors.grey.shade300),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: AppColors.primary,
-                  width: 2,
-                ),
-              ),
-              filled: true,
-              fillColor: Colors.white,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 12,
-              ),
-            ),
-            onChanged: (value) {
-              setState(() {
-                _searchQuery = value;
-              });
-            },
           ),
 
           // Active filter badges
@@ -4652,45 +4674,9 @@ class _AddProductScreenState extends State<AddProductScreen>
 
   Future<void> _createDefaultAttributes(AttributeStore attributeStore) async {
     try {
-      // Create Size attribute with values
-      final sizeCreated = await attributeStore.addAttribute('Size');
-      if (sizeCreated) {
-        final sizeAttr = attributeStore.attributes.firstWhere(
-          (a) => a.name == 'Size',
-        );
-        await attributeStore.addMultipleValues(sizeAttr.attributeId, [
-          'Small',
-          'Medium',
-          'Large',
-          'Extra Large',
-        ]);
-      }
-
-      // Create Color attribute with values
-      final colorCreated = await attributeStore.addAttribute('Color');
-      if (colorCreated) {
-        final colorAttr = attributeStore.attributes.firstWhere(
-          (a) => a.name == 'Color',
-        );
-        await attributeStore.addMultipleValues(
-          colorAttr.attributeId,
-          ['Red', 'Blue', 'Green', 'Black', 'White'],
-          colorCodes: ['#FF0000', '#0000FF', '#00FF00', '#000000', '#FFFFFF'],
-        );
-      }
-
-      // Create Weight attribute with values
-      final weightCreated = await attributeStore.addAttribute('Weight');
-      if (weightCreated) {
-        final weightAttr = attributeStore.attributes.firstWhere(
-          (a) => a.name == 'Weight',
-        );
-        await attributeStore.addMultipleValues(weightAttr.attributeId, [
-          '250g',
-          '500g',
-          '1kg',
-        ]);
-      }
+      // The store type's own attributes and values (footwear gets shoe sizes,
+      // not Small/Medium); the old Size/Color/Weight set only without a type.
+      await StoreTypeAttributeDefaultsService().seedNow();
 
       // Force UI update by triggering a rebuild
       if (mounted) {
@@ -4712,7 +4698,20 @@ class _AddProductScreenState extends State<AddProductScreen>
     }
   }
 
+  /// A dialog hands focus back to whatever had it when it closes. The last
+  /// focused field here is usually Brand, so closing an attribute dialog used
+  /// to jump there and pop the keyboard. Drop focus before opening instead.
+  void _releaseFieldFocus() => FocusManager.instance.primaryFocus?.unfocus();
+
+  /// "7,8,9" or "7, 8, 9" → three values; blanks and repeats in the input are
+  /// dropped (the store also skips values the attribute already has).
+  List<String> _splitValues(String input) => {
+        for (final v in input.split(','))
+          if (v.trim().isNotEmpty) v.trim(),
+      }.toList();
+
   void _showAddAttributeDialog(AttributeStore attributeStore) {
+    _releaseFieldFocus();
     final nameController = TextEditingController();
 
     showDialog(
@@ -4790,6 +4789,7 @@ class _AddProductScreenState extends State<AddProductScreen>
     AttributeStore attributeStore,
     AttributeModel attribute,
   ) {
+    _releaseFieldFocus();
     final valueController = TextEditingController();
 
     showDialog(
@@ -4811,10 +4811,11 @@ class _AddProductScreenState extends State<AddProductScreen>
                 icon: Icons.label_outline,
                 autofocus: true,
                 onFieldSubmitted: (value) async {
-                  if (value.trim().isNotEmpty) {
-                    await attributeStore.addValue(
+                  final values = _splitValues(value);
+                  if (values.isNotEmpty) {
+                    await attributeStore.addMultipleValues(
                       attribute.attributeId,
-                      value.trim(),
+                      values,
                     );
                     valueController.clear();
                   }
@@ -4822,7 +4823,8 @@ class _AddProductScreenState extends State<AddProductScreen>
               ),
               SizedBox(height: AppResponsive.largeSpacing(context)),
               Text(
-                'Press Enter to add each value. Click Done when finished.',
+                'Separate several values with commas (e.g. 7, 8, 9). '
+                'Tap Done when finished.',
                 style: GoogleFonts.poppins(
                   fontSize: AppResponsive.smallFontSize(context),
                   color: AppColors.textSecondary,
@@ -4836,9 +4838,12 @@ class _AddProductScreenState extends State<AddProductScreen>
             appDialogPrimaryButton(
               label: 'Add Value',
               onPressed: () async {
-                final value = valueController.text.trim();
-                if (value.isNotEmpty) {
-                  await attributeStore.addValue(attribute.attributeId, value);
+                final values = _splitValues(valueController.text);
+                if (values.isNotEmpty) {
+                  await attributeStore.addMultipleValues(
+                    attribute.attributeId,
+                    values,
+                  );
                   valueController.clear();
                 }
               },
@@ -4855,6 +4860,7 @@ class _AddProductScreenState extends State<AddProductScreen>
     AttributeValueModel value,
   ) {
     _dismissLongPressTip();
+    _releaseFieldFocus();
 
     showModalBottomSheet(
       context: context,
@@ -4901,6 +4907,7 @@ class _AddProductScreenState extends State<AddProductScreen>
     AttributeStore attributeStore,
     AttributeModel attribute,
   ) {
+    _releaseFieldFocus();
     final valueController = TextEditingController();
     final colorController = TextEditingController();
     final isColor =
@@ -4958,11 +4965,7 @@ class _AddProductScreenState extends State<AddProductScreen>
                   return;
                 }
 
-                final values = input
-                    .split(',')
-                    .map((v) => v.trim())
-                    .where((v) => v.isNotEmpty)
-                    .toList();
+                final values = _splitValues(input);
 
                 bool success;
                 if (values.length > 1) {
@@ -5005,6 +5008,7 @@ class _AddProductScreenState extends State<AddProductScreen>
     AttributeModel attribute,
     AttributeValueModel value,
   ) {
+    _releaseFieldFocus();
     final valueController = TextEditingController(text: value.value);
     final colorController = TextEditingController(text: value.colorCode ?? '');
     final isColor =
@@ -5148,228 +5152,198 @@ class _AddProductScreenState extends State<AddProductScreen>
     showDialog(
       context: context,
       builder: (context) => StatefulBuilder(
-        builder: (context, setState) => AppDialogShell(
-          title: 'Select Variants to Generate',
-          icon: Icons.auto_awesome,
-          accent: AppColors.secondary,
-          body: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Info message
-              Container(
-                padding: EdgeInsets.all(AppResponsive.mediumSpacing(context)),
-                decoration: BoxDecoration(
-                  color: AppColors.info.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(
-                    AppResponsive.borderRadius(context),
-                  ),
-                  border: Border.all(
-                    color: AppColors.info.withValues(alpha: 0.3),
-                  ),
-                ),
-                child: Row(
+        builder: (context, setState) {
+          final selected = selectedCombinations.where((s) => s).length;
+          final allSelected = selected == combinations.length;
+          return AppDialogShell(
+            title: 'Generate Variants',
+            icon: Icons.auto_awesome,
+            accent: AppColors.primary,
+            body: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // One line: what is selected + a single toggle, instead of an
+                // info box, a repeated title and two separate buttons.
+                Row(
                   children: [
-                    Icon(
-                      Icons.info_outline,
-                      color: AppColors.info,
-                      size: AppResponsive.iconSize(context),
-                    ),
-                    SizedBox(width: AppResponsive.smallSpacing(context)),
                     Expanded(
                       child: Text(
-                        'Select which variants you want to create. You can set prices and stock after generation using the bulk edit tool.',
+                        '$selected of ${combinations.length} selected',
                         style: GoogleFonts.poppins(
-                          color: AppColors.textPrimary,
+                          fontWeight: FontWeight.w600,
                           fontSize: AppResponsive.bodyFontSize(context),
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () => setState(() {
+                        selectedCombinations.fillRange(
+                          0,
+                          selectedCombinations.length,
+                          !allSelected,
+                        );
+                      }),
+                      child: Text(
+                        allSelected ? 'Clear all' : 'Select all',
+                        style: GoogleFonts.poppins(
+                          fontWeight: FontWeight.w600,
+                          fontSize: AppResponsive.smallFontSize(context),
+                          color: AppColors.primary,
                         ),
                       ),
                     ),
                   ],
                 ),
-              ),
-              SizedBox(height: AppResponsive.largeSpacing(context)),
-
-              // Variant Selection Section
-              Text(
-                'Select Variants to Generate (${combinations.length} total)',
-                style: GoogleFonts.poppins(
-                  fontWeight: FontWeight.w700,
-                  fontSize: AppResponsive.bodyFontSize(context),
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TextButton(
-                    onPressed: () {
-                      setState(() {
-                        for (int i = 0; i < selectedCombinations.length; i++) {
-                          selectedCombinations[i] = true;
-                        }
-                      });
-                    },
-                    child: Text(
-                      'Select All',
-                      style: GoogleFonts.poppins(
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                  ),
-                  TextButton(
-                    onPressed: () {
-                      setState(() {
-                        for (int i = 0; i < selectedCombinations.length; i++) {
-                          selectedCombinations[i] = false;
-                        }
-                      });
-                    },
-                    child: Text(
-                      'Deselect All',
-                      style: GoogleFonts.poppins(
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.danger,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              Container(
-                constraints: const BoxConstraints(maxHeight: 300),
-                decoration: BoxDecoration(
-                  border: Border.all(color: AppColors.divider),
-                  borderRadius: BorderRadius.circular(
-                    AppResponsive.borderRadius(context),
+                Text(
+                  'Set price and stock for each after generating.',
+                  style: GoogleFonts.poppins(
+                    fontSize: AppResponsive.smallFontSize(context),
+                    color: AppColors.textSecondary,
                   ),
                 ),
-                clipBehavior: Clip.antiAlias,
-                child: ListView.builder(
-                  shrinkWrap: true,
-                  itemCount: combinations.length,
-                  itemBuilder: (context, index) {
-                    final combo = combinations[index];
-                    final variantName = combo.values
-                        .map((v) => v.value)
-                        .join(' - ');
+                SizedBox(height: AppResponsive.mediumSpacing(context)),
+                Container(
+                  constraints: const BoxConstraints(maxHeight: 300),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: AppColors.divider),
+                    borderRadius: BorderRadius.circular(
+                      AppResponsive.borderRadius(context),
+                    ),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: ListView.separated(
+                    shrinkWrap: true,
+                    itemCount: combinations.length,
+                    separatorBuilder: (_, _) =>
+                        const Divider(height: 1, color: AppColors.divider),
+                    itemBuilder: (context, index) {
+                      final combo = combinations[index];
+                      final variantName = combo.values
+                          .map((v) => v.value)
+                          .join(' - ');
 
-                    return CheckboxListTile(
-                      dense: true,
-                      title: Text(
-                        variantName,
-                        style: GoogleFonts.poppins(
-                          fontSize: AppResponsive.bodyFontSize(context),
-                          color: AppColors.textPrimary,
+                      return CheckboxListTile(
+                        dense: true,
+                        visualDensity: VisualDensity.compact,
+                        controlAffinity: ListTileControlAffinity.leading,
+                        title: Text(
+                          variantName,
+                          style: GoogleFonts.poppins(
+                            fontSize: AppResponsive.bodyFontSize(context),
+                            color: AppColors.textPrimary,
+                          ),
                         ),
-                      ),
-                      value: selectedCombinations[index],
-                      activeColor: AppColors.secondary,
-                      onChanged: (bool? value) {
-                        setState(() {
-                          selectedCombinations[index] = value ?? false;
-                        });
-                      },
-                    );
-                  },
+                        value: selectedCombinations[index],
+                        activeColor: AppColors.primary,
+                        onChanged: (bool? value) {
+                          setState(() {
+                            selectedCombinations[index] = value ?? false;
+                          });
+                        },
+                      );
+                    },
+                  ),
                 ),
+              ],
+            ),
+            actions: [
+              appDialogCancelButton(context),
+              SizedBox(width: AppResponsive.mediumSpacing(context)),
+              appDialogPrimaryButton(
+                label: selected > 0 ? 'Generate ($selected)' : 'Generate',
+                onPressed: () {
+                  // Count selected variants
+                  final selectedCount = selectedCombinations
+                      .where((s) => s)
+                      .length;
+
+                  if (selectedCount == 0) {
+                    NotificationService.instance.showError(
+                      'Please select at least one variant',
+                    );
+                    return;
+                  }
+
+                  // A combination already in the list keeps its row — same id,
+                  // prices and stock. Regenerating used to mint a fresh UUID for
+                  // every combination, and since saving never deletes the old
+                  // variants, an edit left each surviving combination TWICE.
+                  String keyOf(Map<String, String>? ids) {
+                    final entries =
+                        (ids ?? const <String, String>{}).entries
+                            .map((e) => '${e.key}=${e.value}')
+                            .toList()
+                          ..sort();
+                    return entries.join('|');
+                  }
+
+                  final previousByKey = {
+                    for (final row in _formStore.retailVariants)
+                      if (row.attributeValueIds.isNotEmpty)
+                        keyOf(row.attributeValueIds): row,
+                  };
+
+                  // Generate only selected variants with default values (0)
+                  // User will set prices using bulk edit bar after generation
+                  _disposeAllVariantControllers();
+                  _formStore.retailVariants.clear();
+                  for (int i = 0; i < combinations.length; i++) {
+                    if (selectedCombinations[i]) {
+                      final combo = combinations[i];
+                      final variantName = combo.values
+                          .map((v) => v.value)
+                          .join(' - ');
+
+                      final previous =
+                          previousByKey[keyOf({
+                            for (final e in combo.entries)
+                              e.value.attributeId: e.value.valueId,
+                          })];
+                      if (previous != null) {
+                        _formStore.retailVariants.add(previous);
+                        continue;
+                      }
+
+                      _formStore.retailVariants.add(
+                        VariantFormData(
+                          id: const Uuid().v4(),
+                          name: variantName,
+                          attributes: Map.fromEntries(
+                            combo.entries.map(
+                              (e) => MapEntry(e.key, e.value.value),
+                            ),
+                          ),
+                          // Keyed by attributeId, not name — see the same note in
+                          // AddProductFormStore._generateRetailVariants.
+                          attributeValueIds: Map.fromEntries(
+                            combo.entries.map(
+                              (e) => MapEntry(
+                                e.value.attributeId,
+                                e.value.valueId,
+                              ),
+                            ),
+                          ),
+                          price: 0, // Will be set using bulk edit
+                          costPrice: 0, // Will be set using bulk edit
+                          mrp: 0,
+                          stockQuantity: 0, // Will be set using bulk edit
+                        ),
+                      );
+                    }
+                  }
+
+                  Navigator.pop(context);
+
+                  NotificationService.instance.showSuccess(
+                    'Generated $selectedCount variant(s). Now set prices using bulk edit below.',
+                  );
+                },
               ),
             ],
-          ),
-          actions: [
-            appDialogCancelButton(context),
-            SizedBox(width: AppResponsive.mediumSpacing(context)),
-            appDialogPrimaryButton(
-              color: AppColors.secondary,
-              label: 'Generate Selected Variants',
-              onPressed: () {
-                // Count selected variants
-                final selectedCount = selectedCombinations
-                    .where((s) => s)
-                    .length;
-
-                if (selectedCount == 0) {
-                  NotificationService.instance.showError(
-                    'Please select at least one variant',
-                  );
-                  return;
-                }
-
-                // A combination already in the list keeps its row — same id,
-                // prices and stock. Regenerating used to mint a fresh UUID for
-                // every combination, and since saving never deletes the old
-                // variants, an edit left each surviving combination TWICE.
-                String keyOf(Map<String, String>? ids) {
-                  final entries = (ids ?? const <String, String>{})
-                      .entries
-                      .map((e) => '${e.key}=${e.value}')
-                      .toList()
-                    ..sort();
-                  return entries.join('|');
-                }
-
-                final previousByKey = {
-                  for (final row in _formStore.retailVariants)
-                    if (row.attributeValueIds.isNotEmpty)
-                      keyOf(row.attributeValueIds): row,
-                };
-
-                // Generate only selected variants with default values (0)
-                // User will set prices using bulk edit bar after generation
-                _disposeAllVariantControllers();
-                _formStore.retailVariants.clear();
-                for (int i = 0; i < combinations.length; i++) {
-                  if (selectedCombinations[i]) {
-                    final combo = combinations[i];
-                    final variantName = combo.values
-                        .map((v) => v.value)
-                        .join(' - ');
-
-                    final previous = previousByKey[keyOf({
-                      for (final e in combo.entries)
-                        e.value.attributeId: e.value.valueId,
-                    })];
-                    if (previous != null) {
-                      _formStore.retailVariants.add(previous);
-                      continue;
-                    }
-
-                    _formStore.retailVariants.add(
-                      VariantFormData(
-                        id: const Uuid().v4(),
-                        name: variantName,
-                        attributes: Map.fromEntries(
-                          combo.entries.map(
-                            (e) => MapEntry(e.key, e.value.value),
-                          ),
-                        ),
-                        // Keyed by attributeId, not name — see the same note in
-                        // AddProductFormStore._generateRetailVariants.
-                        attributeValueIds: Map.fromEntries(
-                          combo.entries.map(
-                            (e) =>
-                                MapEntry(e.value.attributeId, e.value.valueId),
-                          ),
-                        ),
-                        price: 0, // Will be set using bulk edit
-                        costPrice: 0, // Will be set using bulk edit
-                        mrp: 0,
-                        stockQuantity: 0, // Will be set using bulk edit
-                      ),
-                    );
-                  }
-                }
-
-                Navigator.pop(context);
-
-                NotificationService.instance.showSuccess(
-                  '✓ Generated $selectedCount variant(s). Now set prices using bulk edit below.',
-                );
-              },
-            ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }
@@ -5573,11 +5547,14 @@ class _AddProductScreenState extends State<AddProductScreen>
       selectedColor: color,
       backgroundColor: AppColors.white,
       showCheckmark: false,
-      side: BorderSide(),
+      side: BorderSide(color: selected ? color : AppColors.divider),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      // Explicit colour: the theme's default label colour stays dark on a
+      // filled (selected) chip, which made "All" / "Name (A-Z)" unreadable.
       labelStyle: GoogleFonts.poppins(
         fontSize: AppResponsive.bodyFontSize(context),
         fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+        color: selected ? AppColors.white : AppColors.textPrimary,
       ),
     );
   }
@@ -5594,11 +5571,12 @@ class _AddProductScreenState extends State<AddProductScreen>
     selectedColor: AppColors.primary,
     backgroundColor: AppColors.white,
     showCheckmark: false,
-    side: BorderSide(),
+    side: BorderSide(color: selected ? AppColors.primary : AppColors.divider),
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
     labelStyle: GoogleFonts.poppins(
       fontSize: AppResponsive.bodyFontSize(context),
       fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+      color: selected ? AppColors.white : AppColors.textPrimary,
     ),
   );
 

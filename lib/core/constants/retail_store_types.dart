@@ -27,6 +27,12 @@ class RetailStoreType {
   /// starter values; an unlisted name is still created, just empty.
   final List<String> defaultAttributeNames;
 
+  /// Starter VALUES for an attribute when this store type means something
+  /// different by it than the shared `kSeedAttributeValues` does — a footwear
+  /// "Size" is a shoe size, not Small/Medium. Names not listed here fall back
+  /// to `kSeedAttributeValues`.
+  final Map<String, List<String>> defaultAttributeValues;
+
   /// Whether this kind of store plausibly sells food (packaged snacks,
   /// chocolates…), so the food-business licence field (FSSAI in India) is
   /// offered. Read only through `FoodLicenseRule.appliesFor`.
@@ -38,6 +44,7 @@ class RetailStoreType {
     required this.description,
     required this.iconName,
     this.defaultAttributeNames = const [],
+    this.defaultAttributeValues = const {},
     this.mayNeedFoodLicense = false,
   });
 }
@@ -64,6 +71,10 @@ class RetailStoreTypes {
     description: 'Shoes, sandals and slippers',
     iconName: 'footwear',
     defaultAttributeNames: ['Size', 'Color', 'Material', 'Sole Type'],
+    defaultAttributeValues: {
+      'Size': ['UK 5', 'UK 6', 'UK 7', 'UK 8', 'UK 9', 'UK 10', 'UK 11'],
+      'Material': ['Leather', 'Synthetic', 'Canvas', 'Mesh', 'Suede'],
+    },
   );
 
   static const RetailStoreType sports = RetailStoreType(
@@ -156,4 +167,9 @@ class RetailStoreTypes {
   /// apply — leave the legacy fallback alone".
   static List<String>? defaultAttributeNamesFor(String? key) =>
       byKey(key)?.defaultAttributeNames;
+
+  /// Store-type-specific starter values (see
+  /// [RetailStoreType.defaultAttributeValues]); empty when none.
+  static Map<String, List<String>> defaultAttributeValuesFor(String? key) =>
+      byKey(key)?.defaultAttributeValues ?? const {};
 }

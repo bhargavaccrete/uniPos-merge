@@ -1466,7 +1466,7 @@ class UnifiedBackupService {
             .values
             .map((e) => _deepCleanMap(e.toMap()) as Map<String, dynamic>)
             .toList();
-        debugPrint("📦 Attendance exported: ${exportMap["restaurantAttendance"]!.length}");
+        debugPrint("Attendance exported: ${exportMap["restaurantAttendance"]!.length}");
       } catch (e) {
         debugPrint("⚠️ Attendance box error: $e");
         exportMap["restaurantAttendance"] = [];
@@ -2048,7 +2048,7 @@ class UnifiedBackupService {
                 .map((e) => _deepCleanMap(e.toMap()) as Map<String, dynamic>)
                 .toList();
         debugPrint(
-            "📦 Attendance exported: ${exportMap["restaurantAttendance"]!.length}");
+            "Attendance exported: ${exportMap["restaurantAttendance"]!.length}");
       } catch (e) {
         debugPrint("⚠️ Attendance box error: $e");
         exportMap["restaurantAttendance"] = [];
@@ -3349,8 +3349,8 @@ class UnifiedBackupService {
       }
       final same = _sameBackedUpData(now, snapshot.data);
       debugPrint(same
-          ? "✅ Rollback verified: previous data is back"
-          : "❌ Rollback did not reproduce the previous data");
+          ? "Rollback verified: previous data is back"
+          : "Rollback did not reproduce the previous data");
       return same;
     } on SimulatedProcessKill {
       rethrow; // test only: the process died during the rollback
@@ -3665,7 +3665,7 @@ class UnifiedBackupService {
         }
         return;
       }
-      debugPrint("📦 Restoring $key...");
+      debugPrint("Restoring $key...");
       await r.write(key, box, () async {
         final models = [
           for (var item in raw) fromMap(Map<String, dynamic>.from(item)),
@@ -3930,8 +3930,8 @@ class UnifiedBackupService {
       {bool validateOnly = false, _RestoreRun? run}) async {
     final r = run ?? _RestoreRun(validateOnly: validateOnly);
     debugPrint(validateOnly
-        ? "📦 Validating restaurant data..."
-        : "📦 Restoring restaurant data...");
+        ? "Validating restaurant data..."
+        : "Restoring restaurant data...");
 
     // Helper function to restore a box
     // ⚠️ WARNING: without [idOf] this uses box.add() (auto-increment keys).
@@ -3962,7 +3962,7 @@ class UnifiedBackupService {
         debugPrint("⚠️ $keyName could not be read — left unchanged");
         return;
       }
-      debugPrint("📦 Restoring $keyName...");
+      debugPrint("Restoring $keyName...");
       await r.write(keyName, box, () async {
         final items = data[keyName] as List;
         final models = items
@@ -4004,7 +4004,7 @@ class UnifiedBackupService {
         debugPrint("⚠️ $keyName could not be read — left unchanged");
         return;
       }
-      debugPrint("📦 Restoring $keyName (with ID keys)...");
+      debugPrint("Restoring $keyName (with ID keys)...");
       await r.write(keyName, box, () async {
         final items = data[keyName] as List;
         // putAll = single batch write, far faster than N individual put() calls
@@ -4402,8 +4402,8 @@ class UnifiedBackupService {
       {bool validateOnly = false, _RestoreRun? run}) async {
     final r = run ?? _RestoreRun(validateOnly: validateOnly);
     debugPrint(validateOnly
-        ? "📦 Validating retail data..."
-        : "📦 Restoring retail data...");
+        ? "Validating retail data..."
+        : "Restoring retail data...");
 
     // Helper function to restore typed boxes (converts Maps to model objects)
     // ⚠️ WARNING: without [idOf] this uses box.add() (auto-increment keys).
@@ -4435,7 +4435,7 @@ class UnifiedBackupService {
         return;
       }
 
-      debugPrint("📦 Restoring $keyName...");
+      debugPrint("Restoring $keyName...");
       await r.write(keyName, box, () async {
         final items = data[keyName] as List;
         final models = [
@@ -4482,7 +4482,7 @@ class UnifiedBackupService {
         return;
       }
 
-      debugPrint("📦 Restoring $keyName (with ID keys)...");
+      debugPrint("Restoring $keyName (with ID keys)...");
       await r.write(keyName, box, () async {
         final items = data[keyName] as List;
         final byId = <String, T>{};
@@ -4573,7 +4573,7 @@ class UnifiedBackupService {
           ];
         });
         if (!validateOnly && !r.isTolerated(catBox.name)) {
-          debugPrint("📦 Restoring retail categories...");
+          debugPrint("Restoring retail categories...");
           await r.write("categories", catBox, () async {
             await catBox.clear();
             for (final name in names) {

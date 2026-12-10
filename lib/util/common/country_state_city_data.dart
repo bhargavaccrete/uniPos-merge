@@ -5,8 +5,8 @@ import 'package:flutter/services.dart' show rootBundle;
 List<dynamic> _decodeCountries(String jsonStr) =>
     jsonDecode(jsonStr) as List<dynamic>;
 
-/// Loads the bundled country → state → city dataset (shipped by the
-/// `country_state_city_picker` package as an asset) and exposes clean,
+/// Loads the bundled country → state → city dataset (`assets/data/country.json`)
+/// and exposes clean,
 /// alphabetically-sorted name lists for cascading dropdowns.
 ///
 /// The JSON is decoded once and cached. Names are returned WITHOUT the emoji
@@ -16,10 +16,11 @@ class CountryStateCityData {
   CountryStateCityData._();
   static final CountryStateCityData instance = CountryStateCityData._();
 
-  // Same asset the country_state_city_picker widget reads. Bundled because the
-  // package is a dependency (declares this asset in its own pubspec).
-  static const _assetPath =
-      'packages/country_state_city_picker/lib/assets/country.json';
+  // Our own copy of the dataset from country_state_city_picker 1.2.8. That
+  // package was dropped as "unused", which silently removed this asset and
+  // left every country/state/city dropdown empty — so the file now ships with
+  // the app and no longer depends on that package.
+  static const _assetPath = 'assets/data/country.json';
 
   List<dynamic>? _raw;
   Future<void>? _loading;

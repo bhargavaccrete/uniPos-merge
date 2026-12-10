@@ -28,6 +28,11 @@ part 'add_product_form_store.g.dart';
 
 class AddProductFormStore = _AddProductFormStore with _$AddProductFormStore;
 
+/// A blank numeric field parses to 0, but 0 is not "unknown": the profit
+/// report treats a 0 cost as free (100% margin) and low-stock alerts skip a 0
+/// min stock instead of using the store threshold. Save blank as null.
+double? blankAsNull(double v) => v > 0 ? v : null;
+
 /// Unified form store for adding products/items
 /// Adapts fields based on AppConfig.businessMode
 abstract class _AddProductFormStore with Store {
@@ -198,6 +203,7 @@ abstract class _AddProductFormStore with Store {
       // Retail validation
       if (isSimpleProduct && price <= 0) return false;
       if (isVariableProduct && retailVariants.isEmpty) return false;
+      if (isVariableProduct && _unpricedVariantNames.isNotEmpty) return false;
     } else {
       // Restaurant validation
       if (!hasPortionSizes && price <= 0) return false;
@@ -217,6 +223,12 @@ abstract class _AddProductFormStore with Store {
       if (isVariableProduct && retailVariants.isEmpty) {
         return 'Please add at least one variant';
       }
+      if (isVariableProduct) {
+        final unpriced = _unpricedVariantNames;
+        if (unpriced.isNotEmpty) {
+          return 'Enter a selling price for: ${unpriced.join(', ')}';
+        }
+      }
     } else {
       if (!hasPortionSizes && price <= 0) return 'Price must be greater than 0';
       if (hasPortionSizes && portionSizes.isEmpty) {
@@ -225,6 +237,32 @@ abstract class _AddProductFormStore with Store {
     }
 
     return '';
+  }
+
+  /// Generated rows start at price 0 and a 0 price bills at ₹0 (it does not
+  /// fall back to MRP), so every variant must be priced before saving.
+  List<String> get _unpricedVariantNames => [
+        for (final v in retailVariants)
+          if (v.price <= 0) v.name.trim().isEmpty ? 'Variant' : v.name,
+      ];
+
+  /// Barcodes typed in this form that are already held by another variant in
+  /// the catalogue, or repeated within the form. Checked BEFORE any write: the
+  /// repository refuses them too, but only after the product row exists.
+  String? barcodeConflict(
+    ProductStore productStore,
+    Iterable<({String id, String barcode})> rows,
+  ) {
+    final seen = <String>{};
+    for (final row in rows) {
+      final code = row.barcode.trim();
+      if (code.isEmpty) continue;
+      if (productStore.isBarcodeTaken(code, exceptVariantId: row.id) ||
+          !seen.add(code)) {
+        return 'Barcode "$code" is already used by another variant';
+      }
+    }
+    return null;
   }
 
   @computed
@@ -580,7 +618,7 @@ abstract class _AddProductFormStore with Store {
       isSubmitted = true;
       return true;
     } catch (e) {
-      errorMessage = 'Failed to save: $e';
+      errorMessage = e is StateError ? e.message : 'Failed to save: $e';
       return false;
     } finally {
       isLoading = false;
@@ -617,6 +655,15 @@ abstract class _AddProductFormStore with Store {
       );
     }
 
+    // New rows have no saved id yet, so nothing is excluded from the check.
+    final conflict = barcodeConflict(
+      productStore,
+      isVariableProduct
+          ? [for (final v in retailVariants) (id: '', barcode: v.barcode)]
+          : [(id: '', barcode: barcode)],
+    );
+    if (conflict != null) throw StateError(conflict);
+
     final productId = _uuid.v4();
 
     // Create product
@@ -632,8 +679,8 @@ abstract class _AddProductFormStore with Store {
       hasVariants: isVariableProduct,
       productType: productType,
       defaultPrice: isSimpleProduct ? price : null,
-      defaultMrp: isSimpleProduct ? mrp : null,
-      defaultCostPrice: isSimpleProduct ? costPrice : null,
+      defaultMrp: isSimpleProduct ? blankAsNull(mrp) : null,
+      defaultCostPrice: isSimpleProduct ? blankAsNull(costPrice) : null,
       gstRate: taxRate > 0 ? taxRate : null,
       taxId: selectedTaxId,
       hsnCode: hsnCode,
@@ -642,6 +689,20 @@ abstract class _AddProductFormStore with Store {
 
     await productStore.addProduct(product);
 
+    try {
+      await _addRetailVariants(productStore, productId);
+    } catch (_) {
+      // Undo the product row (cascades any variants already written), so a
+      // refused save leaves nothing half-saved and a retry starts clean.
+      await productStore.deleteProduct(productId);
+      rethrow;
+    }
+  }
+
+  Future<void> _addRetailVariants(
+    ProductStore productStore,
+    String productId,
+  ) async {
     // Create variants — every variant gets its own SKU (auto-generated only
     // when left blank; each call advances the shared global sequence).
     if (isVariableProduct) {
@@ -653,20 +714,19 @@ abstract class _AddProductFormStore with Store {
           barcode: variantData.barcode,
           customAttributes: mergeVariantAttributes(variantData.attributes),
           attributeValueIds: variantData.attributeValueIds,
-          mrp: variantData.mrp,
-          costPrice: variantData.costPrice,
+          mrp: blankAsNull(variantData.mrp),
+          costPrice: blankAsNull(variantData.costPrice),
           sellingPrice: variantData.price,
           stockQty: variantData.stockQuantity,
-          minStock: minStock,
+          minStock: blankAsNull(minStock),
           taxRate: taxRate > 0 ? taxRate : null,
           taxId: selectedTaxId,
           isDecimalQuantity: isDecimalQuantity,
           unit: unit,
           expiryDate: expiryDate?.toIso8601String(),
         );
-        // A refused variant must not pass silently — the product is already
-        // written, so ignoring this would leave it with no variant at all.
-        // `submit()` catches and reports via errorMessage.
+        // A refused variant must not pass silently: the caller rolls the
+        // product back and `submit()` reports it via errorMessage.
         final result = await productStore.addVariant(variant);
         if (!result.success) {
           throw StateError(result.errorMessage ?? 'Could not save variant.');
@@ -679,11 +739,11 @@ abstract class _AddProductFormStore with Store {
         productId: productId,
         sku: await _skuOrGenerated(sku),
         barcode: barcode,
-        mrp: mrp,
-        costPrice: costPrice,
+        mrp: blankAsNull(mrp),
+        costPrice: blankAsNull(costPrice),
         sellingPrice: price,
         stockQty: stockQuantity,
-        minStock: minStock,
+        minStock: blankAsNull(minStock),
         isDefault: true,
         taxRate: taxRate > 0 ? taxRate : null,
         taxId: selectedTaxId,

@@ -1,3 +1,4 @@
+import 'package:billberrylite/presentation/widget/componets/common/wizard_step_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -37,6 +38,7 @@ class _TaxSetupStepState extends State<TaxSetupStep> {
   final _uuid = const Uuid();
 
   List<TaxItem> _taxes = [];
+  bool _saving = false;
 
   // Country-adaptive quick-add preset rates. India gets its official GST slabs;
   // every other country gets none (VAT/Sales-Tax rates vary too much per country
@@ -89,15 +91,24 @@ class _TaxSetupStepState extends State<TaxSetupStep> {
     try {
       // Shared TaxStore — both modes may have pre-existing rates (e.g. a
       // re-run of onboarding after a backup restore).
-      final existingTaxes = await taxStore.taxes.toList();
-      if (existingTaxes.isNotEmpty && _taxes.isEmpty) {
+      // Nothing loads the shared TaxStore at startup, so after a restart its
+      // list is empty until asked — and the save diff below would then re-add
+      // every rate as a duplicate.
+      await taxStore.loadTaxes();
+      if (!mounted) return;
+      final existingTaxes = taxStore.taxes.toList();
+      // The saved rates win over the single default rebuilt from TaxDetails
+      // after a restart; only a list built in THIS session (taxRates) is newer.
+      final builtThisSession = widget.store.taxRates?.isNotEmpty ?? false;
+      if (existingTaxes.isNotEmpty && !builtThisSession) {
         setState(() {
           _taxes = existingTaxes.map((tax) {
             return TaxItem(tax.taxname, tax.taxperecentage ?? 0, false);
           }).toList();
-          if (_taxes.isNotEmpty) {
-            _taxes[0] = TaxItem(_taxes[0].name, _taxes[0].rate, true);
-          }
+          var d = _taxes.indexWhere((t) =>
+              t.name == widget.store.taxName && t.rate == widget.store.taxRate);
+          if (d < 0) d = 0;
+          _taxes[d] = TaxItem(_taxes[d].name, _taxes[d].rate, true);
         });
         _syncToStore();
       }
@@ -293,60 +304,10 @@ class _TaxSetupStepState extends State<TaxSetupStep> {
   // ── Header ──────────────────────────────────────────────────────────────────
 
   Widget _buildHeader() {
-    return Row(
-      children: [
-        Container(
-          padding: EdgeInsets.all(
-            AppResponsive.getValue(
-              context,
-              mobile: 14.0,
-              tablet: 16.0,
-              desktop: 18.0,
-            ),
-          ),
-          decoration: BoxDecoration(
-            color: AppColors.primary.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(
-              AppResponsive.largeBorderRadius(context),
-            ),
-          ),
-          child: Icon(
-            Icons.receipt_long_rounded,
-            color: AppColors.primary,
-            size: AppResponsive.largeIconSize(context),
-          ),
-        ),
-        SizedBox(width: AppResponsive.mediumSpacing(context)),
-        // Expanded: without it the intrinsic width of the subtitle pushed this
-        // Row ~13px past a 320px screen.
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Tax Configuration',
-                style: GoogleFonts.poppins(
-                  fontSize: AppResponsive.getValue(
-                    context,
-                    mobile: 22.0,
-                    tablet: 26.0,
-                    desktop: 30.0,
-                  ),
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              Text(
-                'Set up tax rates for your business',
-                style: GoogleFonts.poppins(
-                  fontSize: AppResponsive.smallFontSize(context),
-                  color: AppColors.textSecondary,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
+    return const WizardStepHeader(
+      title: 'Tax Configuration',
+      subtitle: 'Set up tax rates for your business',
+      icon: Icons.receipt_long_rounded,
     );
   }
 
@@ -947,35 +908,43 @@ class _TaxSetupStepState extends State<TaxSetupStep> {
               onPressed: widget.store.isLoading
                   ? null
                   : () async {
-                      if (!await widget.store.saveTaxDetails()) {
-                        NotificationService.instance.showError(
-                          widget.store.errorMessage ??
-                              'Failed to save tax details',
-                        );
-                        return;
-                      }
-                      if (AppConfig.isRetail) {
-                        // Through the store so its in-memory copy matches the
-                        // preference — see CartStore.setTaxMode.
-                        await retailCartStore.setTaxMode(
-                          widget.store.taxInclusive,
-                        );
-                        if (_taxes.isNotEmpty) {
-                          final defaultTax = _taxes.firstWhere(
-                            (t) => t.isDefault,
-                            orElse: () => _taxes.first,
+                      // isLoading drops before the rate writes below finish,
+                      // so a second tap would add every new rate twice.
+                      if (_saving) return;
+                      _saving = true;
+                      try {
+                        if (!await widget.store.saveTaxDetails()) {
+                          NotificationService.instance.showError(
+                            widget.store.errorMessage ??
+                                'Failed to save tax details',
                           );
-                          await gstService.setDefaultGstRate(defaultTax.rate);
+                          return;
                         }
-                      } else if (AppConfig.isRestaurant) {
-                        await AppSettings.updateSetting(
-                          'Tax Is Inclusive',
-                          widget.store.taxInclusiveRestaurant,
-                        );
+                        if (AppConfig.isRetail) {
+                          // Through the store so its in-memory copy matches the
+                          // preference — see CartStore.setTaxMode.
+                          await retailCartStore.setTaxMode(
+                            widget.store.taxInclusive,
+                          );
+                          if (_taxes.isNotEmpty) {
+                            final defaultTax = _taxes.firstWhere(
+                              (t) => t.isDefault,
+                              orElse: () => _taxes.first,
+                            );
+                            await gstService.setDefaultGstRate(defaultTax.rate);
+                          }
+                        } else if (AppConfig.isRestaurant) {
+                          await AppSettings.updateSetting(
+                            'Tax Is Inclusive',
+                            widget.store.taxInclusiveRestaurant,
+                          );
+                        }
+                        if (!await _saveTaxesToDatabase()) return;
+                        if (!mounted) return;
+                        widget.onNext();
+                      } finally {
+                        _saving = false;
                       }
-                      if (!await _saveTaxesToDatabase()) return;
-                      if (!mounted) return;
-                      widget.onNext();
                     },
               icon: widget.store.isLoading
                   ? const SizedBox(

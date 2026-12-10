@@ -1,3 +1,4 @@
+import 'package:billberrylite/presentation/widget/componets/common/wizard_step_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
@@ -49,6 +50,10 @@ class _StoreDetailsStepState extends State<StoreDetailsStep> {
   late TextEditingController _gstController;
   late TextEditingController _panController;
   late TextEditingController _foodLicenseController;
+  bool _foodLicenseExpanded = false;
+
+  String get _storeNameHint =>
+      AppConfig.isRetail ? 'e.g. Green Apple Store' : 'e.g. Green Apple Cafe';
 
   // Focus nodes — chained so the keyboard "next" jumps to the following field.
   final _storeNameFocus = FocusNode();
@@ -224,7 +229,7 @@ class _StoreDetailsStepState extends State<StoreDetailsStep> {
     widget.store.setStoreName(_storeNameController.text);
     widget.store.setOwnerName(_ownerNameController.text);
     widget.store.setPhone(_phoneController.text);
-    widget.store.setEmail(_emailController.text);
+    widget.store.setEmail(_emailController.text.trim());
     widget.store.setAddress(_addressController.text);
     widget.store.setCity(_cityController.text);
     widget.store.setState(_stateController.text);
@@ -332,95 +337,10 @@ class _StoreDetailsStepState extends State<StoreDetailsStep> {
   // ── Header ────────────────────────────────────────────────────────────────────
 
   Widget _buildHeader(BuildContext context, {required bool isTablet}) {
-    if (isTablet) {
-      return Row(
-        children: [
-          Container(
-            padding: EdgeInsets.all(AppResponsive.mediumSpacing(context)),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  AppColors.primary,
-                  AppColors.primary.withValues(alpha: 0.75),
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(
-                AppResponsive.largeBorderRadius(context),
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.primary.withValues(alpha: 0.3),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: Icon(
-              Icons.store_rounded,
-              color: Colors.white,
-              size: AppResponsive.largeIconSize(context),
-            ),
-          ),
-          SizedBox(width: AppResponsive.mediumSpacing(context)),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Store Information',
-                  style: GoogleFonts.poppins(
-                    fontSize: AppResponsive.getValue<double>(
-                      context,
-                      mobile: 22,
-                      tablet: 26,
-                      desktop: 30,
-                    ),
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                Text(
-                  'Tell us about your store so we can personalize your experience',
-                  style: GoogleFonts.poppins(
-                    fontSize: AppResponsive.smallFontSize(context),
-                    color: AppColors.textSecondary,
-                    height: 1.4,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      );
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Store Information',
-          style: GoogleFonts.poppins(
-            fontSize: AppResponsive.getValue<double>(
-              context,
-              mobile: 20,
-              tablet: 24,
-              desktop: 28,
-            ),
-            fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        SizedBox(height: AppResponsive.smallSpacing(context) - 2),
-        Text(
-          'Basic details about your store',
-          style: GoogleFonts.poppins(
-            fontSize: AppResponsive.smallFontSize(context),
-            color: AppColors.textSecondary,
-          ),
-        ),
-      ],
+    return const WizardStepHeader(
+      title: 'Store Information',
+      subtitle: 'Basic details about your store',
+      icon: Icons.store_rounded,
     );
   }
 
@@ -575,7 +495,7 @@ class _StoreDetailsStepState extends State<StoreDetailsStep> {
                         textInputAction: TextInputAction.next,
                         onFieldSubmitted: (_) => _ownerNameFocus.requestFocus(),
                         label: 'Store Name',
-                        hint: 'e.g. Green Apple Cafe',
+                        hint: _storeNameHint,
                         icon: Icons.store_rounded,
                         required: true,
                         maxLength: 50,
@@ -614,7 +534,7 @@ class _StoreDetailsStepState extends State<StoreDetailsStep> {
               textInputAction: TextInputAction.next,
               onFieldSubmitted: (_) => _ownerNameFocus.requestFocus(),
               label: 'Store Name',
-              hint: 'e.g. Green Apple Cafe',
+              hint: _storeNameHint,
               icon: Icons.store_rounded,
               required: true,
               maxLength: 50,
@@ -799,9 +719,14 @@ class _StoreDetailsStepState extends State<StoreDetailsStep> {
   String? _validatePhone(String? v) =>
       PhoneRule.validateFor(_countryController.text, v);
 
+  /// Shape only (no spaces, one @, a dotted domain): a strict pattern refused
+  /// real addresses ('+' tags, .online/.store endings), and a trailing space
+  /// from keyboard autocomplete blocked Continue invisibly. The licence OTP
+  /// step is what proves the address actually works.
   String? _validateEmail(String? v) {
-    if (v == null || v.isEmpty) return 'Email is required';
-    if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(v)) {
+    final email = (v ?? '').trim();
+    if (email.isEmpty) return 'Email is required';
+    if (!RegExp(r'^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$').hasMatch(email)) {
       return 'Enter a valid email address';
     }
     return null;
@@ -916,7 +841,7 @@ class _StoreDetailsStepState extends State<StoreDetailsStep> {
               required: true,
               maxLength: 60,
               keyboardType: TextInputType.emailAddress,
-              onChanged: (v) => widget.store.setEmail(v),
+              onChanged: (v) => widget.store.setEmail(v.trim()),
               validator: _validateEmail,
             ),
           ),
@@ -998,8 +923,12 @@ class _StoreDetailsStepState extends State<StoreDetailsStep> {
                 child: AppTextField(
                   controller: _pincodeController,
                   focusNode: _pincodeFocus,
-                  textInputAction: TextInputAction.next,
-                  onFieldSubmitted: (_) => _foodLicenseFocus.requestFocus(),
+                  textInputAction: AppConfig.isRetail
+                      ? TextInputAction.done
+                      : TextInputAction.next,
+                  onFieldSubmitted: AppConfig.isRetail
+                      ? null
+                      : (_) => _foodLicenseFocus.requestFocus(),
                   // Label, cap, alphabet and even whether it is required all
                   // follow the Country dropdown — a UK postcode contains
                   // letters, and a few countries have none at all.
@@ -1124,6 +1053,21 @@ class _StoreDetailsStepState extends State<StoreDetailsStep> {
           number: number,
         )) {
           return const SizedBox.shrink();
+        }
+        if (AppConfig.isRetail &&
+            !_foodLicenseExpanded &&
+            number.trim().isEmpty) {
+          return Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              onPressed: () {
+                setState(() => _foodLicenseExpanded = true);
+                _foodLicenseFocus.requestFocus();
+              },
+              icon: const Icon(Icons.add),
+              label: const Text('Add food licence number'),
+            ),
+          );
         }
         return Padding(
           padding: EdgeInsets.only(

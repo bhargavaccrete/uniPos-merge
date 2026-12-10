@@ -26,7 +26,6 @@ import 'package:billberrylite/core/config/tax_id_rule.dart';
 import 'package:billberrylite/util/common/short_ref.dart';
 import 'package:billberrylite/util/common/currency_helper.dart';
 import 'package:billberrylite/util/common/decimal_settings.dart';
-import 'package:billberrylite/util/common/loyalty_points.dart';
 import 'retail_printer_settings_service.dart';
 
 /// What one receipt line contributes to Sub Total — the single definition every
@@ -336,6 +335,13 @@ class ReceiptPdfService {
   }
 
   /// Build thermal receipt content (80mm width)
+  /// The "Powered by Bill Berry Lite" footer. Forced in both modes when the
+  /// plan keeps `billing.invoice.print` on; otherwise only restaurant's shop
+  /// toggle can turn it on (retail's settings have no such toggle).
+  static bool get _showPoweredBy =>
+      PlanEnforce.allows(ModeKeys.billingInvoicePrint) ||
+      (AppConfig.isRestaurant && PrintSettings.showPoweredBy);
+
   pw.Widget _buildThermalReceiptContent(ReceiptData data, {int paperWidth = 80}) {
     final storeName = data.storeName ?? defaultStoreName;
     final storeAddress = data.storeAddress ?? defaultStoreAddress;
@@ -485,7 +491,7 @@ class ReceiptPdfService {
           // a refund slip was indistinguishable from a sale.
           if (data.kotNumber == null) ...[
             pw.Text(
-              data.sale.isReturn == true ? 'CREDIT NOTE' : 'INVOICE',
+              _documentTitle(data),
               style: pw.TextStyle(
                 fontSize: headerBadgeSize,
                 fontWeight: pw.FontWeight.bold,
@@ -768,9 +774,9 @@ class ReceiptPdfService {
               reconcileToGst: data.sale.taxAmount, // lines must sum to the order's GST
             );
             final bool hasGst = showTax && taxLines.isNotEmpty;
-            // Restaurant in India prints each rate as CGST + SGST rows.
-            final components =
-                AppConfig.isRestaurant ? TaxLabelRule.components : null;
+            // India prints each rate as CGST + SGST rows (both modes; null
+            // elsewhere), matching the checkout and GST report.
+            final components = TaxLabelRule.components;
             // Authoritative total — always matches the order's GST.
             final double totalGst = data.sale.taxAmount;
             // Tax toggle OFF → collapse the per-rate table to a single summary
@@ -809,7 +815,23 @@ class ReceiptPdfService {
                   pw.SizedBox(height: lineSpacing),
                   _buildDashedLine(isSmallMedia: isSmallMedia),
                   pw.SizedBox(height: lineSpacing),
-                  if (components != null) ...[
+                  // India with HSN codes on the items: HSN-wise table, each
+                  // code's taxable with its CGST and SGST. Same totals as the
+                  // rate-wise table below (splitByHsn re-cuts those rows).
+                  if (components != null &&
+                      data.items.any(
+                          (it) => (it.hsnCode ?? '').trim().isNotEmpty)) ...[
+                    _buildHsnTaxHeader(components),
+                    for (final h in TaxBreakdown.splitByHsn(taxLines, [
+                      for (final it in data.items)
+                        (
+                          hsn: it.hsnCode ?? '',
+                          ratePercent: it.gstRate ?? 0,
+                          net: receiptLineGross(it) - receiptLineDiscount(it),
+                        ),
+                    ]))
+                      _buildHsnTaxRow(h),
+                  ] else if (components != null) ...[
                     _buildTaxComponentHeader(),
                     for (final c in TaxBreakdown.splitComponents(taxLines,
                         names: components)) ...[
@@ -917,27 +939,6 @@ class ReceiptPdfService {
                 style: pw.TextStyle(fontSize: footerSize, fontWeight: pw.FontWeight.bold),
                 textAlign: pw.TextAlign.center,
               ),
-            // "Powered by" + company line — forced by the admin flag, else the
-            // shop's "Powered By" toggle decides.
-            if (PlanEnforce.allows(ModeKeys.billingInvoicePrint) ||
-                PrintSettings.showPoweredBy) ...[
-              pw.SizedBox(height: 4),
-              pw.Text(
-                'Powered by Bill Berry Lite',
-                style: pw.TextStyle(fontSize: isSmallMedia ? 7.5 : 9),
-                textAlign: pw.TextAlign.center,
-              ),
-              pw.Text(
-                'Accrete Infosolution Technologies Private Limited',
-                style: pw.TextStyle(fontSize: isSmallMedia ? 6.5 : 8),
-                textAlign: pw.TextAlign.center,
-              ),
-              pw.Text(
-                'Ph: 7041046049',
-                style: pw.TextStyle(fontSize: isSmallMedia ? 6.5 : 8),
-                textAlign: pw.TextAlign.center,
-              ),
-            ],
           ] else if (showFooter) ...[
             if (footerText.isNotEmpty) ...[
               pw.Text(
@@ -957,30 +958,32 @@ class ReceiptPdfService {
               ),
             ],
           ],
+          // "Powered by" + company line, both modes. Forced by the plan's
+          // `billing.invoice.print` flag; restaurant also has a shop toggle
+          // (retail has none, so without the flag it is not printed).
+          if (_showPoweredBy) ...[
+            pw.SizedBox(height: 4),
+            pw.Text(
+              'Powered by Bill Berry Lite',
+              style: pw.TextStyle(fontSize: isSmallMedia ? 7.5 : 9),
+              textAlign: pw.TextAlign.center,
+            ),
+            pw.Text(
+              'Accrete Infosolution Technologies Private Limited',
+              style: pw.TextStyle(fontSize: isSmallMedia ? 6.5 : 8),
+              textAlign: pw.TextAlign.center,
+            ),
+            pw.Text(
+              'Ph: 7041046049',
+              style: pw.TextStyle(fontSize: isSmallMedia ? 6.5 : 8),
+              textAlign: pw.TextAlign.center,
+            ),
+          ],
           pw.SizedBox(height: 8),
 
-          // Points earned (if customer)
-          if (!AppConfig.isRestaurant && data.customer != null) ...[
-            pw.Container(
-              padding: const pw.EdgeInsets.all(4),
-              decoration: pw.BoxDecoration(
-                border: pw.Border.all(width: 0.5),
-              ),
-              child: pw.Column(
-                children: [
-                  pw.Text(
-                    'Points Earned: ${LoyaltyPoints.earnedFor(data.sale.totalAmount)}',
-                    style: pw.TextStyle(fontSize: 8, fontWeight: pw.FontWeight.bold),
-                  ),
-                  pw.Text(
-                    'Total Points: ${data.customer!.loyaltyPoints}',
-                    style: const pw.TextStyle(fontSize: 8),
-                  ),
-                ],
-              ),
-            ),
-            pw.SizedBox(height: 8),
-          ],
+          // No loyalty block on the bill: "Points Earned" read as a promise the
+          // shop never configured, and "Total Points" was printed before the
+          // sale's points were credited (showing 0).
           // Bottom print-time removed — the order date/time is already shown at
           // the top in the bill info.
         ],
@@ -1014,7 +1017,6 @@ class ReceiptPdfService {
     final showDiscount = isRetail ? (retailSettings?.showDiscount ?? true) : true;
     final showTax = data.taxEnabled && (isRetail ? (retailSettings?.showTax ?? true) : true);
     final showGrandTotal = isRetail ? (retailSettings?.showGrandTotal ?? true) : true;
-    final showLoyaltyPoints = isRetail ? (retailSettings?.showLoyaltyPoints ?? true) : true;
 
     return pw.Column(
       crossAxisAlignment: pw.CrossAxisAlignment.start,
@@ -1083,7 +1085,7 @@ class ReceiptPdfService {
                     borderRadius: pw.BorderRadius.circular(4),
                   ),
                   child: pw.Text(
-                    data.sale.isReturn == true ? 'CREDIT NOTE' : 'INVOICE',
+                    _documentTitle(data),
                     style: pw.TextStyle(
                       fontSize: 18,
                       fontWeight: pw.FontWeight.bold,
@@ -1388,31 +1390,6 @@ class ReceiptPdfService {
 
         pw.SizedBox(height: 16),
 
-        // Customer Points Section
-        if (!AppConfig.isRestaurant && showLoyaltyPoints && data.customer != null) ...[
-          pw.Container(
-            padding: const pw.EdgeInsets.all(12),
-            decoration: pw.BoxDecoration(
-              border: pw.Border.all(color: PdfColors.green800),
-              borderRadius: pw.BorderRadius.circular(4),
-            ),
-            child: pw.Row(
-              mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-              children: [
-                pw.Text(
-                  'Loyalty Points Earned:',
-                  style: const pw.TextStyle(fontSize: 10),
-                ),
-                pw.Text(
-                  '${LoyaltyPoints.earnedFor(data.sale.totalAmount)} points',
-                  style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold),
-                ),
-              ],
-            ),
-          ),
-          pw.SizedBox(height: 16),
-        ],
-
         // Footer
         pw.Spacer(),
         pw.Divider(color: PdfColors.grey300),
@@ -1446,11 +1423,8 @@ class ReceiptPdfService {
                 'This is a computer-generated invoice.',
                 style: pw.TextStyle(fontSize: 8, color: PdfColors.grey600),
               ),
-              // "Powered by" + company line — restaurant only. Forced by the admin
-              // `billing.invoice.print` flag; otherwise the shop's toggle decides.
-              if (AppConfig.isRestaurant &&
-                  (PlanEnforce.allows(ModeKeys.billingInvoicePrint) ||
-                      PrintSettings.showPoweredBy)) ...[
+              // "Powered by" + company line — see [_showPoweredBy].
+              if (_showPoweredBy) ...[
                 pw.SizedBox(height: 4),
                 pw.Text(
                   'Powered by Bill Berry Lite',
@@ -1583,8 +1557,22 @@ class ReceiptPdfService {
     if (taxLines.isEmpty) return [];
 
     final totalGst = data.sale.taxAmount;
-    // Restaurant in India: one row per rate with CGST and SGST columns.
-    final components = AppConfig.isRestaurant ? TaxLabelRule.components : null;
+    // India: one row per rate with CGST and SGST columns (both modes).
+    final components = TaxLabelRule.components;
+    // With HSN codes on the items, one row per HSN + rate instead (same totals;
+    // splitByHsn re-cuts the rate rows above).
+    final hsnRows = components != null &&
+            data.items.any((it) => (it.hsnCode ?? '').trim().isNotEmpty)
+        ? TaxBreakdown.splitByHsn(taxLines, [
+            for (final it in data.items)
+              (
+                hsn: it.hsnCode ?? '',
+                ratePercent: it.gstRate ?? 0,
+                net: receiptLineGross(it) - receiptLineDiscount(it),
+              ),
+          ])
+        : null;
+    final tableWidth = components == null ? 340.0 : (hsnRows != null ? 460.0 : 400.0);
 
     String n(double v) => v.toStringAsFixed(2);
 
@@ -1617,7 +1605,45 @@ class ReceiptPdfService {
               fontWeight: pw.FontWeight.bold,
               color: PdfColors.grey800)),
       pw.SizedBox(height: 6),
-      if (components != null)
+      if (components != null && hsnRows != null)
+        pw.Container(
+          width: tableWidth,
+          child: pw.Table(
+            border: pw.TableBorder.all(color: PdfColors.grey300, width: 0.5),
+            columnWidths: {
+              0: const pw.FlexColumnWidth(1.4),
+              1: const pw.FlexColumnWidth(1.0),
+              2: const pw.FlexColumnWidth(1.6),
+              3: const pw.FlexColumnWidth(1.4),
+              4: const pw.FlexColumnWidth(1.4),
+              5: const pw.FlexColumnWidth(1.6),
+            },
+            children: [
+              pw.TableRow(
+                decoration: const pw.BoxDecoration(color: PdfColors.green800),
+                children: [
+                  headerCell('HSN', align: pw.TextAlign.left),
+                  headerCell('${TaxLabelRule.name} %', align: pw.TextAlign.left),
+                  headerCell('Taxable'),
+                  headerCell(components.first),
+                  headerCell(components.second),
+                  headerCell('Total Tax'),
+                ],
+              ),
+              for (final h in hsnRows)
+                pw.TableRow(children: [
+                  cell(h.hsn.isEmpty ? '-' : h.hsn, align: pw.TextAlign.left),
+                  cell('${TaxBreakdown.formatRatePercent(h.ratePercent)}%',
+                      align: pw.TextAlign.left),
+                  cell(n(h.taxable)),
+                  cell(n(h.cgst)),
+                  cell(n(h.sgst)),
+                  cell(n(h.gst)),
+                ]),
+            ],
+          ),
+        )
+      else if (components != null)
         pw.Container(
           width: 400,
           child: pw.Table(
@@ -1687,7 +1713,7 @@ class ReceiptPdfService {
       ),
       pw.SizedBox(height: 6),
       pw.Container(
-        width: components != null ? 400 : 340,
+        width: tableWidth,
         child: pw.Row(
           mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
           children: [
@@ -1948,6 +1974,16 @@ class ReceiptPdfService {
   /// Whether THIS receipt was priced tax-inclusive. Derived from the order's
   /// own totals so a later settings change cannot re-label an old invoice,
   /// falling back to [_fallbackInclusive] when the totals cannot say.
+  /// Bill heading. "TAX INVOICE" only when the shop has a tax registration
+  /// number (GSTIN, VAT no., …): an unregistered seller cannot issue a tax
+  /// invoice in India, and "Tax Invoice" means registered in VAT/GST
+  /// countries too. A return is always a CREDIT NOTE.
+  static String _documentTitle(ReceiptData data) {
+    if (data.sale.isReturn == true) return 'CREDIT NOTE';
+    final registered = (data.gstNumber ?? '').trim().isNotEmpty;
+    return registered ? 'TAX INVOICE' : 'INVOICE';
+  }
+
   static bool _receiptIsInclusive(ReceiptData data) {
     final itemsGross =
         data.items.fold<double>(0, (s, it) => s + receiptLineGross(it));
@@ -1994,6 +2030,56 @@ class ReceiptPdfService {
           cell(_formatCurrency(line.taxable), 5),
           cell(_formatCurrency(line.gst), 4),
           cell(_formatCurrency(line.taxable + line.gst), 5),
+        ],
+      ),
+    );
+  }
+
+  /// Header for the HSN-wise layout: HSN | Taxable | CGST | SGST.
+  pw.Widget _buildHsnTaxHeader(({String first, String second}) names) {
+    const style = pw.TextStyle(fontSize: 8, color: PdfColors.grey700);
+    pw.Widget cell(String t, int flex, {pw.TextAlign align = pw.TextAlign.right}) =>
+        pw.Expanded(flex: flex, child: pw.Text(t, style: style, textAlign: align));
+    return pw.Padding(
+      padding: const pw.EdgeInsets.symmetric(vertical: 0.5),
+      child: pw.Row(
+        children: [
+          cell('HSN', 5, align: pw.TextAlign.left),
+          cell('Taxable', 6),
+          cell(names.first, 5),
+          cell(names.second, 5),
+        ],
+      ),
+    );
+  }
+
+  /// One HSN row; the rate sits under the code so the columns stay wide
+  /// enough for 58 mm paper.
+  pw.Widget _buildHsnTaxRow(HsnTaxLine line) {
+    const style = pw.TextStyle(fontSize: 8);
+    pw.Widget cell(String t, int flex) => pw.Expanded(
+        flex: flex,
+        child: pw.Text(t, style: style, textAlign: pw.TextAlign.right));
+    return pw.Padding(
+      padding: const pw.EdgeInsets.symmetric(vertical: 0.5),
+      child: pw.Row(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          pw.Expanded(
+            flex: 5,
+            child: pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                pw.Text(line.hsn.isEmpty ? '-' : line.hsn, style: style),
+                pw.Text('${TaxBreakdown.formatRatePercent(line.ratePercent)}%',
+                    style: const pw.TextStyle(
+                        fontSize: 7, color: PdfColors.grey700)),
+              ],
+            ),
+          ),
+          cell(_formatCurrency(line.taxable), 6),
+          cell(_formatCurrency(line.cgst), 5),
+          cell(_formatCurrency(line.sgst), 5),
         ],
       ),
     );

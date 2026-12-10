@@ -13,6 +13,25 @@ class TaxRateLine {
   });
 }
 
+/// One row of an HSN-wise tax table: a code at one rate, with its share of
+/// that rate's taxable base and GST. [cgst]/[sgst] are the paisa-safe halves.
+class HsnTaxLine {
+  final String hsn; // '' when the item has no HSN code
+  final double ratePercent;
+  final double taxable;
+  final double gst;
+
+  const HsnTaxLine({
+    required this.hsn,
+    required this.ratePercent,
+    required this.taxable,
+    required this.gst,
+  });
+
+  double get cgst => TaxSplit.halves(gst).cgst;
+  double get sgst => TaxSplit.halves(gst).sgst;
+}
+
 /// One [TaxRateLine] printed as its two components (CGST + SGST), each charged
 /// at half the rate on the SAME taxable base.
 ///
@@ -206,6 +225,52 @@ class TaxBreakdown {
           );
         }(),
     ];
+  }
+
+  /// [rateLines] re-cut by HSN code for an HSN-wise tax table.
+  ///
+  /// Each rate's already-reconciled taxable and GST are shared among the HSN
+  /// codes sold at that rate, in proportion to their net amount (after line
+  /// discount). The last code at a rate takes the rounding remainder, so every
+  /// rate still totals exactly what the rate-wise table would print — the bill's
+  /// Total Tax cannot move. A blank code is kept as '' (print it as "-").
+  static List<HsnTaxLine> splitByHsn(
+    List<TaxRateLine> rateLines,
+    List<({String hsn, double ratePercent, double net})> items,
+  ) {
+    final out = <HsnTaxLine>[];
+    for (final line in rateLines) {
+      final netByHsn = <String, double>{};
+      for (final it in items) {
+        if (it.ratePercent != line.ratePercent) continue;
+        final code = it.hsn.trim();
+        netByHsn[code] = (netByHsn[code] ?? 0) + it.net;
+      }
+      final totalNet = netByHsn.values.fold<double>(0, (a, b) => a + b);
+      final codes = netByHsn.keys.toList()
+        ..sort((a, b) => a.isEmpty != b.isEmpty
+            ? (a.isEmpty ? 1 : -1)
+            : a.compareTo(b));
+      if (codes.isEmpty || totalNet <= 0) {
+        out.add(HsnTaxLine(
+            hsn: '', ratePercent: line.ratePercent,
+            taxable: line.taxable, gst: line.gst));
+        continue;
+      }
+      var taxableLeft = line.taxable, gstLeft = line.gst;
+      for (var i = 0; i < codes.length; i++) {
+        final last = i == codes.length - 1;
+        final share = netByHsn[codes[i]]! / totalNet;
+        final taxable = last ? _round2(taxableLeft) : _round2(line.taxable * share);
+        final gst = last ? _round2(gstLeft) : _round2(line.gst * share);
+        taxableLeft -= taxable;
+        gstLeft -= gst;
+        out.add(HsnTaxLine(
+            hsn: codes[i], ratePercent: line.ratePercent,
+            taxable: taxable, gst: gst));
+      }
+    }
+    return out;
   }
 
   /// A rate for a label with no trailing zeros: 5 → "5", 2.5 → "2.5",

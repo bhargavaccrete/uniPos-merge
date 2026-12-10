@@ -694,6 +694,11 @@ class PrintService {
   }
 
   /// Show print options dialog
+  /// A4 invoice off for now: the layout has not been printed on a real A4
+  /// printer. Off, the A4 option is hidden and Share / Save produce the
+  /// thermal-style PDF. Restaurant's own A4 path is not affected.
+  static const bool _a4InvoiceEnabled = false;
+
   Future<void> showPrintOptionsDialog({
     required BuildContext context,
     required SaleModel sale,
@@ -811,7 +816,9 @@ class PrintService {
                 },
               ),
 
-            // Print A4 Invoice
+            // Print A4 Invoice — hidden until the A4 layout has been tested on
+            // a real A4 printer. Flip [_a4InvoiceEnabled] to bring it back.
+            if (_a4InvoiceEnabled)
             _buildOptionTile(
               icon: Icons.description_outlined,
               title: 'Print Invoice (A4)',
@@ -886,7 +893,9 @@ class PrintService {
                   sale: sale,
                   items: items,
                   customer: customer,
-                  format: ReceiptFormat.a4Invoice,
+                  format: _a4InvoiceEnabled
+                      ? ReceiptFormat.a4Invoice
+                      : ReceiptFormat.thermal,
                   storeName: storeName,
                   storeAddress: storeAddress,
                   storePhone: storePhone,
@@ -915,7 +924,9 @@ class PrintService {
                   sale: sale,
                   items: items,
                   customer: customer,
-                  format: ReceiptFormat.a4Invoice,
+                  format: _a4InvoiceEnabled
+                      ? ReceiptFormat.a4Invoice
+                      : ReceiptFormat.thermal,
                   storeName: storeName,
                   storeAddress: storeAddress,
                   storePhone: storePhone,

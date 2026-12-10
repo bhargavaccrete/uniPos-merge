@@ -1,3 +1,4 @@
+import 'package:billberrylite/presentation/widget/componets/common/wizard_step_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -368,34 +369,12 @@ class _SecuritySetupStepState extends State<SecuritySetupStep> {
   }
 
   Widget _buildHeader(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Security',
-          style: GoogleFonts.poppins(
-            fontSize: AppResponsive.getValue<double>(
-              context,
-              mobile: 20,
-              tablet: 24,
-              desktop: 28,
-            ),
-            fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          PlanEnforce.allows(ModeKeys.settings)
-              ? 'Set an admin login PIN and a password that encrypts your backups.'
-              : 'Set an admin login PIN for this device.',
-          style: GoogleFonts.poppins(
-            fontSize: AppResponsive.smallFontSize(context),
-            color: AppColors.textSecondary,
-            height: 1.4,
-          ),
-        ),
-      ],
+    return WizardStepHeader(
+      title: 'Security',
+      subtitle: PlanEnforce.allows(ModeKeys.settings)
+          ? 'Set an admin login PIN and a password that encrypts your backups.'
+          : 'Set an admin login PIN for this device.',
+      icon: Icons.lock_rounded,
     );
   }
 

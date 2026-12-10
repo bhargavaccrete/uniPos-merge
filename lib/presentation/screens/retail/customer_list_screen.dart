@@ -400,7 +400,7 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
 
         final specs = <(String, IconData, Color)>[
           (
-            '${customers.length} customers',
+            '${customers.length} ${customers.length == 1 ? 'customer' : 'customers'}',
             Icons.people_rounded,
             AppColors.primary,
           ),

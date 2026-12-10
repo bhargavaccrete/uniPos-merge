@@ -132,6 +132,7 @@ void main() {
     required double total,
     required double rate,
     required double tax,
+    String? hsn,
   }) async {
     await Hive.box<SaleItemModel>(HiveBoxNames.saleItems).put(
       id,
@@ -151,6 +152,7 @@ void main() {
         gstAmount: tax,
         cgstAmount: tax / 2,
         sgstAmount: tax / 2,
+        hsnCode: hsn,
       ),
     );
   }
@@ -532,6 +534,59 @@ void main() {
       expect((data['totalQuantity'] as num).toDouble(), -1.0);
       expect(data['returnCount'], 1);
       expect((await byRate()).single['rate'], 18.0);
+    });
+  });
+
+  // ── HSN-wise summary ──────────────────────────────────────────────────────
+
+  group('byHsn', () {
+    Future<List<Map<String, dynamic>>> byHsn() async =>
+        ((await report())['byHsn'] as List).cast<Map<String, dynamic>>();
+
+    test('groups by HSN and rate, nets returns, blank HSN last', () async {
+      await seedSale('S-1', total: 2240 + 112 + 50, tax: 240 + 12 + 5);
+      await seedLine('L1',
+          saleId: 'S-1', qty: 2, total: 2240, rate: 12, tax: 240, hsn: '6403');
+      await seedLine('L2',
+          saleId: 'S-1',
+          productId: 'P-2',
+          qty: 1,
+          total: 112,
+          rate: 12,
+          tax: 12,
+          hsn: '6403');
+      await seedLine('L3',
+          saleId: 'S-1', productId: 'P-3', qty: 1, total: 50, rate: 5, tax: 5);
+      await seedSale('R-1', total: 1120, tax: 120, isReturn: true);
+      await seedLine('L4',
+          saleId: 'R-1', qty: 1, total: 1120, rate: 12, tax: 120, hsn: '6403');
+
+      final rows = await byHsn();
+      expect(rows.map((r) => r['hsnCode']), ['6403', '']);
+
+      final shoes = rows.first;
+      expect(shoes['quantity'], 2.0); // 2 + 1 − 1 returned
+      expect(shoes['taxableAmount'], closeTo(2000 + 100 - 1000, 0.001));
+      expect(shoes['totalGst'], closeTo(132, 0.001));
+      expect((shoes['cgst'] as double) + (shoes['sgst'] as double),
+          closeTo(132, 0.001));
+    });
+
+    test('same HSN at two rates stays two rows', () async {
+      await seedSale('S-1', total: 112 + 105, tax: 12 + 5);
+      await seedLine('L1',
+          saleId: 'S-1', qty: 1, total: 112, rate: 12, tax: 12, hsn: '6109');
+      await seedLine('L2',
+          saleId: 'S-1',
+          productId: 'P-2',
+          qty: 1,
+          total: 105,
+          rate: 5,
+          tax: 5,
+          hsn: '6109');
+
+      final rates = (await byHsn()).map((r) => r['rate']).toList();
+      expect(rates, [5.0, 12.0]);
     });
   });
 }

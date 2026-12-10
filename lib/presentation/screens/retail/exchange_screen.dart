@@ -642,9 +642,9 @@ class _ExchangeScreenState extends State<ExchangeScreen> {
         Wrap(
           spacing: 8,
           children: [
-            _methodChip('cash', '💵 Cash'),
-            _methodChip('card', '💳 Card'),
-            _methodChip('upi', '📱 UPI'),
+            _methodChip('cash', 'Cash'),
+            _methodChip('card', 'Card'),
+            _methodChip('upi', 'UPI'),
           ],
         ),
       ],

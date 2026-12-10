@@ -1379,6 +1379,9 @@ class ReportService {
     // whichever rate arrived first, while `byRate` kept them apart — the same
     // screen gave two different answers.
     final byCategory = <double, Map<String, dynamic>>{};
+    // HSN-wise summary (GSTR-1 table 12): one row per HSN AND rate, since the
+    // same code can carry two rates. A line with no HSN keeps an empty code.
+    final byHsn = <String, Map<String, dynamic>>{};
 
     // No cgst/sgst accumulators: the components are derived from the totals
     // below, not summed from the per-line halves. See `_splitGst`.
@@ -1427,6 +1430,25 @@ class ReportService {
       productRow['quantity'] += item.qty * sign;
       productRow['taxableAmount'] += taxable;
       productRow['totalGst'] += gst;
+
+      final hsn = (item.hsnCode ?? '').trim();
+      final hsnRow = byHsn.putIfAbsent(
+          '$hsn|$rate',
+          () => {
+                'hsnCode': hsn,
+                // First product seen under the code, as a description.
+                'description': item.productName ?? '',
+                'rate': rate,
+                'quantity': 0.0,
+                'taxableAmount': 0.0,
+                // Placeholders — see the byRate seed above.
+                'cgst': 0.0,
+                'sgst': 0.0,
+                'totalGst': 0.0,
+              });
+      hsnRow['quantity'] += item.qty * sign;
+      hsnRow['taxableAmount'] += taxable;
+      hsnRow['totalGst'] += gst;
 
       // Rate band standing in for a category, as the screen already did.
       final categoryRow = byCategory.putIfAbsent(
@@ -1491,6 +1513,15 @@ class ReportService {
         })),
       // Same rule as byProduct; the rate is the tie-break because a band's
       // name is derived from it.
+      // HSN ascending, then rate; lines with no HSN last so they stand out.
+      'byHsn': (byHsn.values.map(_reconciledSplit).toList()
+        ..sort((a, b) {
+          final ha = a['hsnCode'] as String, hb = b['hsnCode'] as String;
+          if (ha.isEmpty != hb.isEmpty) return ha.isEmpty ? 1 : -1;
+          final byCode = ha.compareTo(hb);
+          if (byCode != 0) return byCode;
+          return (a['rate'] as double).compareTo(b['rate'] as double);
+        })),
       'byCategory': (byCategory.values.map(_reconciledSplit).toList()
         ..sort((a, b) {
           final byTax =

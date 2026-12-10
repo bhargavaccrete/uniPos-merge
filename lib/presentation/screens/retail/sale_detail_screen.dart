@@ -14,7 +14,9 @@ import 'package:billberrylite/domain/services/retail/receipt_pdf_service.dart'
     show
         receiptLineDiscount,
         receiptLineDiscountTotal,
-        receiptBillDiscountRemainder;
+        receiptBillDiscountRemainder,
+        receiptLineGross;
+import 'package:billberrylite/domain/services/restaurant/tax_breakdown.dart';
 import 'package:billberrylite/presentation/screens/retail/sale_return_screen.dart';
 import 'package:billberrylite/domain/services/retail/return_service.dart';
 import 'package:billberrylite/domain/services/retail/exchange_service.dart';
@@ -177,18 +179,26 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
     }
   }
 
-  String _getPaymentIcon(String paymentType) {
-    switch (paymentType.toLowerCase()) {
-      case 'cash':
-        return '💵';
-      case 'card':
-        return '💳';
-      case 'upi':
-        return '📱';
-      default:
-        return '💰';
-    }
+  /// Tax mode read from the sale's own totals (the stored flag can be stale) —
+  /// the same rule the printed receipt uses, so screen and paper agree.
+  bool get _isTaxInclusive {
+    final sale = _sale!;
+    final gross =
+        _saleItems.fold<double>(0, (sum, it) => sum + receiptLineGross(it));
+    return TaxBreakdown.isInclusiveFromTotals(
+      grossBeforeDiscount: sale.subtotal > 0 ? sale.subtotal : gross,
+      discount: sale.discountAmount,
+      taxAmount: sale.taxAmount,
+      grandTotal: sale.totalAmount - (sale.roundOff ?? 0),
+      loyaltyDiscount: (sale.loyaltyPointsUsed ?? 0).toDouble(),
+      fallback: sale.isTaxInclusive ?? false,
+    );
   }
+
+  /// Material icons, not emoji: emoji glyphs depend on the device font and
+  /// can render as empty boxes.
+  IconData _getPaymentIcon(String paymentType) =>
+      _getPaymentMethodIcon(paymentType);
 
   Color _getPaymentColor(String paymentType) {
     switch (paymentType.toLowerCase()) {
@@ -705,7 +715,7 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Sale ID',
+                      'Invoice No.',
                       style: GoogleFonts.poppins(
                         color: Colors.white70,
                         fontSize: AppResponsive.smallFontSize(context),
@@ -740,11 +750,10 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
+                    Icon(
                       _getPaymentIcon(_sale!.paymentType),
-                      style: GoogleFonts.poppins(
-                        fontSize: AppResponsive.iconSize(context),
-                      ),
+                      color: Colors.white,
+                      size: AppResponsive.iconSize(context),
                     ),
                     SizedBox(width: AppResponsive.smallSpacing(context)),
                     Text(
@@ -771,7 +780,7 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
           SizedBox(height: AppResponsive.mediumSpacing(context)),
           _headerMetaRow(
             Icons.shopping_bag_outlined,
-            '${_sale!.totalItems} items',
+            '${_sale!.totalItems} ${_sale!.totalItems == 1 ? 'item' : 'items'}',
           ),
           if (_customer != null) ...[
             SizedBox(height: AppResponsive.mediumSpacing(context)),
@@ -850,7 +859,7 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
                     ),
                   ),
                   child: Text(
-                    '${_saleItems.length} products',
+                    '${_saleItems.length} ${_saleItems.length == 1 ? 'product' : 'products'}',
                     maxLines: 1,
                     style: GoogleFonts.poppins(
                       fontSize: AppResponsive.smallFontSize(context),
@@ -945,7 +954,7 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
                             .where((p) => p.isNotEmpty)
                             .map(_buildPropertyChip),
                         if (item.barcode != null)
-                          _buildPropertyChip('📦 ${item.barcode}'),
+                          _buildPropertyChip(item.barcode!),
                       ],
                     ),
                   ],
@@ -1080,12 +1089,19 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
             ),
             SizedBox(height: AppResponsive.mediumSpacing(context)),
           ],
-          _buildPriceRow(
-            'Tax',
-            '+ ${formatMoney(_sale!.taxAmount)}',
-            color: AppColors.success,
-            isBold: false,
-          ),
+          // Inclusive tax is already inside the prices, so "+" would be
+          // wrong; zero tax gets no row at all rather than a green "+ 0.00".
+          if (_sale!.taxAmount > 0.009)
+            _buildPriceRow(
+              _isTaxInclusive ? 'Tax (included)' : 'Tax',
+              _isTaxInclusive
+                  ? formatMoney(_sale!.taxAmount)
+                  : '+ ${formatMoney(_sale!.taxAmount)}',
+              color: _isTaxInclusive
+                  ? AppColors.textSecondary
+                  : AppColors.success,
+              isBold: false,
+            ),
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 16),
             child: Divider(height: 1, thickness: 0.5, color: AppColors.divider),
@@ -1232,13 +1248,10 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Center(
-                              child: Text(
+                              child: Icon(
                                 _getPaymentMethodIcon(method),
-                                style: GoogleFonts.poppins(
-                                  fontSize: AppResponsive.subheadingFontSize(
-                                    context,
-                                  ),
-                                ),
+                                color: _getPaymentMethodColor(method),
+                                size: AppResponsive.iconSize(context),
                               ),
                             ),
                           ),
@@ -1389,20 +1402,20 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
     );
   }
 
-  String _getPaymentMethodIcon(String method) {
+  IconData _getPaymentMethodIcon(String method) {
     switch (method.toLowerCase()) {
       case 'cash':
-        return '💵';
+        return Icons.payments_outlined;
       case 'card':
-        return '💳';
+        return Icons.credit_card;
       case 'upi':
-        return '📱';
+        return Icons.qr_code_2;
       case 'wallet':
-        return '👛';
+        return Icons.account_balance_wallet_outlined;
       case 'credit':
-        return '📝';
+        return Icons.receipt_long_outlined;
       default:
-        return '💰';
+        return Icons.payment;
     }
   }
 
