@@ -1,3 +1,4 @@
+import 'package:billberrylite/core/logging/logging.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:billberrylite/presentation/widget/componets/common/app_dialog.dart';
@@ -42,8 +43,14 @@ class _TaxSettingsScreenState extends State<TaxSettingsScreen> {
     try {
       _taxInclusiveMode = await _gstService.isTaxInclusiveMode();
       _defaultGstRate = await _gstService.getDefaultGstRate();
-    } catch (e) {
-      debugPrint('Error loading GST settings: $e');
+    } catch (e, logStack) {
+      AppLogger.warning(
+        module: LogModule.settings,
+        event: 'GST_SETTINGS_LOAD_FAILED',
+        title: 'Error loading GST settings',
+        error: e,
+        stack: logStack,
+      );
     }
     setState(() => _isLoading = false);
   }

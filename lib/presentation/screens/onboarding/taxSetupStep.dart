@@ -1,3 +1,4 @@
+import 'package:billberrylite/core/logging/logging.dart';
 import 'package:billberrylite/presentation/widget/componets/common/wizard_step_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
@@ -112,8 +113,14 @@ class _TaxSetupStepState extends State<TaxSetupStep> {
         });
         _syncToStore();
       }
-    } catch (e) {
-      debugPrint('Error loading taxes from database: $e');
+    } catch (e, logStack) {
+      AppLogger.warning(
+        module: LogModule.settings,
+        event: 'TAXES_DATABASE_LOAD_FAILED',
+        title: 'Error loading taxes from database',
+        error: e,
+        stack: logStack,
+      );
     }
   }
 

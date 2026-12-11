@@ -1,3 +1,4 @@
+import 'package:billberrylite/core/logging/logging.dart';
 import 'package:mobx/mobx.dart';
 import '../../../data/models/common/taxmodel_314.dart';
 import '../../../data/repositories/common/tax_repository.dart';
@@ -6,7 +7,10 @@ part 'tax_store.g.dart';
 
 class TaxStore = _TaxStore with _$TaxStore;
 
-abstract class _TaxStore with Store {
+abstract class _TaxStore with Store, StoreErrorLog {
+  @override
+  LogModule get logModule => LogModule.product;
+
   final TaxRepository _repository;
 
   _TaxStore(this._repository);
@@ -44,8 +48,8 @@ abstract class _TaxStore with Store {
       errorMessage = null;
       final loadedTaxes = await _repository.getAllTaxes();
       taxes = ObservableList.of(loadedTaxes);
-    } catch (e) {
-      errorMessage = 'Failed to load taxes: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('TAXES_LOAD_FAILED', 'Failed to load taxes', e, s);
     } finally {
       isLoading = false;
     }
@@ -62,8 +66,8 @@ abstract class _TaxStore with Store {
       await _repository.addTax(tax);
       taxes.add(tax);
       return true;
-    } catch (e) {
-      errorMessage = 'Failed to add tax: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('TAX_ADD_FAILED', 'Failed to add tax', e, s);
       return false;
     }
   }
@@ -72,8 +76,8 @@ abstract class _TaxStore with Store {
   Future<Tax?> getTaxById(String id) async {
     try {
       return await _repository.getTaxById(id);
-    } catch (e) {
-      errorMessage = 'Failed to get tax: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('TAX_GET_FAILED', 'Failed to get tax', e, s);
       return null;
     }
   }
@@ -87,8 +91,8 @@ abstract class _TaxStore with Store {
         taxes[index] = updatedTax;
       }
       return true;
-    } catch (e) {
-      errorMessage = 'Failed to update tax: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('TAX_UPDATE_FAILED', 'Failed to update tax', e, s);
       return false;
     }
   }
@@ -99,8 +103,8 @@ abstract class _TaxStore with Store {
       await _repository.deleteTax(id);
       taxes.removeWhere((t) => t.id == id);
       return true;
-    } catch (e) {
-      errorMessage = 'Failed to delete tax: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('TAX_DELETE_FAILED', 'Failed to delete tax', e, s);
       return false;
     }
   }

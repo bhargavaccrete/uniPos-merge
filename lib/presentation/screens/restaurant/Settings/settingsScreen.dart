@@ -68,6 +68,7 @@ class _SettingsscreenState extends State<Settingsscreen> {
       backgroundColor: AppColors.surfaceLight,
       appBar: buildPrimaryAppBar(
         title: 'Settings',
+        supportLogTap: true,
         titleFontSize: AppResponsive.headingFontSize(context),
       ),
       body: SafeArea(

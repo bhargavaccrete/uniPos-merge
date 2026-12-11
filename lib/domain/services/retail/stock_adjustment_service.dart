@@ -1,3 +1,4 @@
+import 'package:billberrylite/core/logging/logging.dart';
 import 'package:billberrylite/util/restaurant/restaurant_session.dart';
 import 'package:uuid/uuid.dart';
 
@@ -233,7 +234,19 @@ class StockAdjustmentService {
                 'loss report will not include it.'
             : null,
       );
-    } catch (e) {
+    } catch (e, s) {
+      AppLogger.error(
+        module: LogModule.inventory,
+        event: 'STOCK_ADJUST_FAILED',
+        title: 'Stock adjustment could not be saved',
+        error: e,
+        stack: s,
+        extra: {
+          'productId': variant.productId,
+          'variantId': variant.varianteId,
+          'qty': newStock,
+        },
+      );
       return StockAdjustmentResult.failure('Adjustment failed: $e');
     }
   }

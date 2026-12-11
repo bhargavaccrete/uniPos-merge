@@ -1,3 +1,4 @@
+import 'package:billberrylite/core/logging/logging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:mobx/mobx.dart';
 import 'package:uuid/uuid.dart';
@@ -57,7 +58,10 @@ class StockSummary {
 
 class ProductStore = _ProductStore with _$ProductStore;
 
-abstract class _ProductStore with Store {
+abstract class _ProductStore with Store, StoreErrorLog {
+  @override
+  LogModule get logModule => LogModule.product;
+
   // Repositories handle all database operations
   late final ProductRepository _productRepository;
   late final VariantRepository _variantRepository;
@@ -281,8 +285,8 @@ abstract class _ProductStore with Store {
       if (productId != null) {
         await attributeStore.removeAttributesFromProduct(productId);
       }
-    } catch (e) {
-      debugPrint('Cleanup after delete incomplete: $e');
+    } catch (e, s) {
+      AppLogger.warning(module: logModule, event: 'PRODUCT_DELETE_CLEANUP_FAILED', title: 'Cleanup after delete incomplete', error: e, stack: s);
     }
   }
 

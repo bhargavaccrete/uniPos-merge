@@ -1,3 +1,4 @@
+import 'package:billberrylite/presentation/widget/componets/common/support_log_share.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import 'package:google_fonts/google_fonts.dart';
@@ -137,7 +138,7 @@ class _LoginScreenState extends State<LoginScreen> with PinLockoutCountdown {
                           desktop: 280.0,
                         ),
                         height: AppResponsive.height(context, 0.20),
-                        child: Image.asset(AppImages.logo),
+                        child: SupportLogTapTarget(child: Image.asset(AppImages.logo)),
                       ),
 
                       SizedBox(height: AppResponsive.height(context, 0.02)),

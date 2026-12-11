@@ -2,6 +2,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'package:billberrylite/core/logging/error_message_log.dart';
+
 enum NotificationType {
   success,
   error,
@@ -101,6 +103,7 @@ class NotificationService {
   }
 
   void showError(String message, {Duration? duration, VoidCallback? onTap}) {
+    ErrorMessageLog.record(message);
     show(
       message,
       type: NotificationType.error,

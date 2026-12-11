@@ -1,3 +1,4 @@
+import 'package:billberrylite/core/logging/logging.dart';
 import 'package:mobx/mobx.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/di/service_locator.dart';
@@ -11,7 +12,10 @@ part 'category_store.g.dart';
 
 class CategoryStore = _CategoryStore with _$CategoryStore;
 
-abstract class _CategoryStore with Store {
+abstract class _CategoryStore with Store, StoreErrorLog {
+  @override
+  LogModule get logModule => LogModule.product;
+
   final CategoryRepository _repository;
 
   _CategoryStore(this._repository) {
@@ -116,8 +120,8 @@ abstract class _CategoryStore with Store {
         await _loadCategoryItems();
       }
       _hasLoaded = true;
-    } catch (e) {
-      errorMessage = 'Failed to load categories: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('CATEGORIES_LOAD_FAILED', 'Failed to load categories', e, s);
     } finally {
       isLoading = false;
     }
@@ -163,8 +167,8 @@ abstract class _CategoryStore with Store {
       categoryItemsMap[category.id] = [];
 
       return true;
-    } catch (e) {
-      errorMessage = 'Failed to add category: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('CATEGORY_ADD_FAILED', 'Failed to add category', e, s);
       return false;
     } finally {
       isLoading = false;
@@ -192,8 +196,8 @@ abstract class _CategoryStore with Store {
       }
 
       return true;
-    } catch (e) {
-      errorMessage = 'Failed to update category: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('CATEGORY_UPDATE_FAILED', 'Failed to update category', e, s);
       return false;
     } finally {
       isLoading = false;
@@ -244,8 +248,8 @@ abstract class _CategoryStore with Store {
       categories.removeWhere((c) => c.id == categoryId);
 
       return true;
-    } catch (e) {
-      errorMessage = 'Failed to delete category: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('CATEGORY_DELETE_FAILED', 'Failed to delete category', e, s);
       return false;
     } finally {
       isLoading = false;

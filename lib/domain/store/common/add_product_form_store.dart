@@ -1,3 +1,4 @@
+import 'package:billberrylite/core/logging/logging.dart';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -35,7 +36,10 @@ double? blankAsNull(double v) => v > 0 ? v : null;
 
 /// Unified form store for adding products/items
 /// Adapts fields based on AppConfig.businessMode
-abstract class _AddProductFormStore with Store {
+abstract class _AddProductFormStore with Store, StoreErrorLog {
+  @override
+  LogModule get logModule => LogModule.product;
+
   final _uuid = const Uuid();
 
   // ==================== COMMON FIELDS ====================
@@ -617,8 +621,10 @@ abstract class _AddProductFormStore with Store {
 
       isSubmitted = true;
       return true;
-    } catch (e) {
-      errorMessage = e is StateError ? e.message : 'Failed to save: $e';
+    } catch (e, s) {
+      errorMessage = e is StateError
+          ? e.message
+          : logFailure('PRODUCT_SAVE_FAILED', 'Failed to save', e, s);
       return false;
     } finally {
       isLoading = false;
@@ -794,7 +800,14 @@ abstract class _AddProductFormStore with Store {
         if (file.existsSync()) {
           finalImageBytes = await file.readAsBytes();
         }
-      } catch (e) {
+      } catch (e, s) {
+        AppLogger.warning(
+          module: LogModule.product,
+          event: 'PRODUCT_IMAGE_READ_FAILED',
+          title: 'Product image could not be read; saved without it',
+          error: e,
+          stack: s,
+        );
       }
     }
 

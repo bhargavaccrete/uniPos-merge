@@ -1,3 +1,4 @@
+import 'package:billberrylite/core/logging/logging.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:share_plus/share_plus.dart';
@@ -95,13 +96,25 @@ Future<void> _export(BuildContext dialogContext, {required bool share}) async {
     filePath = share
         ? await UnifiedBackupService.exportToShare()
         : await UnifiedBackupService.exportToDownloads();
-  } catch (e) {
-    debugPrint('❌ Backup error: $e');
+  } catch (e, logStack) {
+    AppLogger.warning(
+      module: LogModule.backup,
+      event: 'BACKUP_FAILED',
+      title: 'Backup error',
+      error: e,
+      stack: logStack,
+    );
   } finally {
     try {
       navigator.pop();
-    } catch (e) {
-      debugPrint('❌ Error closing dialog: $e');
+    } catch (e, logStack) {
+      AppLogger.warning(
+        module: LogModule.backup,
+        event: 'DIALOG_CLOSE_FAILED',
+        title: 'Error closing dialog',
+        error: e,
+        stack: logStack,
+      );
     }
   }
 
@@ -135,8 +148,14 @@ Future<void> _import(BuildContext dialogContext) async {
   bool success = false;
   try {
     success = await UnifiedBackupService.importData(dialogContext);
-  } catch (e) {
-    debugPrint('Import error: $e');
+  } catch (e, logStack) {
+    AppLogger.warning(
+      module: LogModule.backup,
+      event: 'IMPORT_FAILED',
+      title: 'Import error',
+      error: e,
+      stack: logStack,
+    );
   }
   if (success) await UnifiedBackupService.promptRestartAfterRestore();
 }

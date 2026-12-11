@@ -541,7 +541,14 @@ void main() {
 
   group('byHsn', () {
     Future<List<Map<String, dynamic>>> byHsn() async =>
-        ((await report())['byHsn'] as List).cast<Map<String, dynamic>>();
+        ((await ReportService().getGstSummaryReport(
+                    startDate: windowStart, endDate: windowEnd, includeHsn: true))[
+                'byHsn'] as List)
+            .cast<Map<String, dynamic>>();
+
+    test('byHsn is only added when asked for', () async {
+      expect((await report()).containsKey('byHsn'), isFalse);
+    });
 
     test('groups by HSN and rate, nets returns, blank HSN last', () async {
       await seedSale('S-1', total: 2240 + 112 + 50, tax: 240 + 12 + 5);

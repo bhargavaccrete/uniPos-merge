@@ -1,3 +1,4 @@
+import 'package:billberrylite/core/logging/logging.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:mobx/mobx.dart';
 import 'package:uuid/uuid.dart';
@@ -110,7 +111,10 @@ const Map<String, List<String?>> kSeedAttributeColorCodes = <String, List<String
 
 class AttributeStore = _AttributeStoreBase with _$AttributeStore;
 
-abstract class _AttributeStoreBase with Store {
+abstract class _AttributeStoreBase with Store, StoreErrorLog {
+  @override
+  LogModule get logModule => LogModule.product;
+
   late final AttributeRepository _repository;
   final _uuid = const Uuid();
 
@@ -151,14 +155,13 @@ abstract class _AttributeStoreBase with Store {
       for (final attr in loadedAttributes) {
         try {
           await loadValuesForAttribute(attr.attributeId);
-        } catch (e) {
-          debugPrint('⚠️ Error loading values for attribute ${attr.name}: $e');
+        } catch (e, s) {
+          AppLogger.warning(module: logModule, event: 'ATTRIBUTE_VALUES_LOAD_FAILED', title: 'Error loading values for attribute ${attr.name}', error: e, stack: s);
           // Continue with other attributes
         }
       }
-    } catch (e) {
-      debugPrint('❌ Error loading attributes: $e');
-      errorMessage = 'Failed to load attributes: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('ATTRIBUTES_LOAD_FAILED', 'Failed to load attributes', e, s);
       // Initialize with empty list on error
       attributes = ObservableList<AttributeModel>();
     } finally {
@@ -171,8 +174,8 @@ abstract class _AttributeStoreBase with Store {
     try {
       final values = await _repository.getValuesForAttribute(attributeId);
       attributeValues[attributeId] = ObservableList.of(values);
-    } catch (e) {
-      errorMessage = 'Failed to load values for attribute: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('ATTRIBUTE_VALUES_LOAD_FAILED', 'Failed to load values for attribute', e, s);
     }
   }
 
@@ -212,9 +215,8 @@ abstract class _AttributeStoreBase with Store {
 
       debugPrint('✅ Created attribute: $name');
       return true;
-    } catch (e) {
-      debugPrint('❌ Error adding attribute "$name": $e');
-      errorMessage = 'Failed to add attribute "$name": ${e.toString()}';
+    } catch (e, s) {
+      errorMessage = logFailure('ATTRIBUTE_ADD_FAILED', 'Failed to add attribute "$name"', e, s);
       return false;
     }
   }
@@ -252,8 +254,8 @@ abstract class _AttributeStoreBase with Store {
       attributes[index] = updated;
 
       return true;
-    } catch (e) {
-      errorMessage = 'Failed to update attribute: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('ATTRIBUTE_UPDATE_FAILED', 'Failed to update attribute', e, s);
       return false;
     }
   }
@@ -272,8 +274,8 @@ abstract class _AttributeStoreBase with Store {
       attributeValues.remove(attributeId);
 
       return true;
-    } catch (e) {
-      errorMessage = 'Failed to delete attribute: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('ATTRIBUTE_DELETE_FAILED', 'Failed to delete attribute', e, s);
       return false;
     }
   }
@@ -315,8 +317,8 @@ abstract class _AttributeStoreBase with Store {
       }
 
       return true;
-    } catch (e) {
-      errorMessage = 'Failed to add value: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('VALUE_ADD_FAILED', 'Failed to add value', e, s);
       return false;
     }
   }
@@ -359,8 +361,8 @@ abstract class _AttributeStoreBase with Store {
       }
 
       return true;
-    } catch (e) {
-      errorMessage = 'Failed to add values: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('VALUES_ADD_FAILED', 'Failed to add values', e, s);
       return false;
     }
   }
@@ -412,8 +414,8 @@ abstract class _AttributeStoreBase with Store {
       }
 
       return true;
-    } catch (e) {
-      errorMessage = 'Failed to update value: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('VALUE_UPDATE_FAILED', 'Failed to update value', e, s);
       return false;
     }
   }
@@ -436,8 +438,8 @@ abstract class _AttributeStoreBase with Store {
       }
 
       return true;
-    } catch (e) {
-      errorMessage = 'Failed to delete value: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('VALUE_DELETE_FAILED', 'Failed to delete value', e, s);
       return false;
     }
   }
@@ -476,8 +478,8 @@ abstract class _AttributeStoreBase with Store {
       }
 
       return true;
-    } catch (e) {
-      errorMessage = 'Failed to assign attributes: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('ATTRIBUTES_ASSIGN_FAILED', 'Failed to assign attributes', e, s);
       return false;
     }
   }
@@ -487,8 +489,8 @@ abstract class _AttributeStoreBase with Store {
     try {
       await _repository.removeAllAttributesFromProduct(productId);
       return true;
-    } catch (e) {
-      errorMessage = 'Failed to remove attributes: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('ATTRIBUTES_REMOVE_FAILED', 'Failed to remove attributes', e, s);
       return false;
     }
   }

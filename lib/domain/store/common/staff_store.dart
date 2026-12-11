@@ -1,3 +1,4 @@
+import 'package:billberrylite/core/logging/logging.dart';
 import 'package:mobx/mobx.dart';
 import '../../../core/plan/plan_enforcement.dart';
 import '../../../data/models/common/staffModel_310.dart';
@@ -8,7 +9,10 @@ part 'staff_store.g.dart';
 
 class StaffStore = _StaffStore with _$StaffStore;
 
-abstract class _StaffStore with Store {
+abstract class _StaffStore with Store, StoreErrorLog {
+  @override
+  LogModule get logModule => LogModule.staff;
+
   final StaffRepository _repository;
 
   _StaffStore(this._repository);
@@ -77,8 +81,8 @@ abstract class _StaffStore with Store {
       errorMessage = null;
       final loadedStaff = await _repository.getAllStaff();
       staff = ObservableList.of(loadedStaff);
-    } catch (e) {
-      errorMessage = 'Failed to load staff: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('STAFF_LOAD_FAILED', 'Failed to load staff', e, s);
     } finally {
       isLoading = false;
     }
@@ -112,8 +116,8 @@ abstract class _StaffStore with Store {
       await _repository.addStaff(newStaff);
       staff.add(newStaff);
       return true;
-    } catch (e) {
-      errorMessage = 'Failed to add staff: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('STAFF_ADD_FAILED', 'Failed to add staff', e, s);
       return false;
     }
   }
@@ -122,8 +126,8 @@ abstract class _StaffStore with Store {
   Future<StaffModel?> getStaffById(String id) async {
     try {
       return await _repository.getStaffById(id);
-    } catch (e) {
-      errorMessage = 'Failed to get staff: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('STAFF_GET_FAILED', 'Failed to get staff', e, s);
       return null;
     }
   }
@@ -137,8 +141,8 @@ abstract class _StaffStore with Store {
         staff[index] = updatedStaff;
       }
       return true;
-    } catch (e) {
-      errorMessage = 'Failed to update staff: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('STAFF_UPDATE_FAILED', 'Failed to update staff', e, s);
       return false;
     }
   }
@@ -149,8 +153,8 @@ abstract class _StaffStore with Store {
       await _repository.deleteStaff(id);
       staff.removeWhere((s) => s.id == id);
       return true;
-    } catch (e) {
-      errorMessage = 'Failed to delete staff: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('STAFF_DELETE_FAILED', 'Failed to delete staff', e, s);
       return false;
     }
   }
@@ -159,8 +163,8 @@ abstract class _StaffStore with Store {
   Future<List<StaffModel>> searchStaff(String query) async {
     try {
       return await _repository.searchStaff(query);
-    } catch (e) {
-      errorMessage = 'Failed to search staff: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('STAFF_SEARCH_FAILED', 'Failed to search staff', e, s);
       return [];
     }
   }
@@ -169,8 +173,8 @@ abstract class _StaffStore with Store {
   Future<List<StaffModel>> getStaffByCashierStatus(String isCashier) async {
     try {
       return await _repository.getStaffByCashierStatus(isCashier);
-    } catch (e) {
-      errorMessage = 'Failed to get staff by cashier status: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('STAFF_CASHIER_STATUS_GET_FAILED', 'Failed to get staff by cashier status', e, s);
       return [];
     }
   }

@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:billberrylite/core/logging/logging.dart';
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../data/models/retail/printer_settings_model.dart';
@@ -32,8 +32,14 @@ class RetailPrinterSettingsService {
       try {
         final Map<String, dynamic> json = jsonDecode(settingsJson);
         _settings = RetailPrinterSettings.fromJson(json);
-      } catch (e) {
-        debugPrint('Error loading printer settings: $e');
+      } catch (e, logStack) {
+        AppLogger.warning(
+          module: LogModule.settings,
+          event: 'PRINTER_SETTINGS_LOAD_FAILED',
+          title: 'Error loading printer settings',
+          error: e,
+          stack: logStack,
+        );
         // Use default settings if loading fails
         _settings = const RetailPrinterSettings();
       }

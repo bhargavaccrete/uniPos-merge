@@ -82,7 +82,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.surfaceLight,
-      appBar: buildPrimaryAppBar(title: 'Settings'),
+      appBar: buildPrimaryAppBar(title: 'Settings', supportLogTap: true),
       // MoneyScope: every figure re-renders when currency or precision changes.
       body: MoneyScope(
         child: AppResponsive.constrainedContent(

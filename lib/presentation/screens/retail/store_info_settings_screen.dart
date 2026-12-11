@@ -1,3 +1,4 @@
+import 'package:billberrylite/core/logging/logging.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:billberrylite/domain/services/common/notification_service.dart';
 import 'package:billberrylite/presentation/widget/componets/common/app_text_field.dart';
@@ -205,9 +206,15 @@ class _StoreInfoSettingsScreenState extends State<StoreInfoSettingsScreen> {
       try {
         await businessDetailsRepository.saveTaxRegistration(_isRegistered);
         _savedRegistered = _isRegistered;
-      } catch (e) {
+      } catch (e, logStack) {
         registrationSuccess = false;
-        debugPrint('StoreInfoSettings: failed to save tax registration: $e');
+        AppLogger.warning(
+          module: LogModule.settings,
+          event: 'TAX_REGISTRATION_SAVE_FAILED',
+          title: 'Failed to save tax registration',
+          error: e,
+          stack: logStack,
+        );
       }
     }
 
@@ -247,9 +254,15 @@ class _StoreInfoSettingsScreenState extends State<StoreInfoSettingsScreen> {
           ),
         );
       }
-    } catch (e) {
+    } catch (e, logStack) {
       licenseSuccess = false;
-      debugPrint('StoreInfoSettings: failed to save food licence: $e');
+      AppLogger.warning(
+        module: LogModule.settings,
+        event: 'FOOD_LICENCE_SAVE_FAILED',
+        title: 'Failed to save food licence',
+        error: e,
+        stack: logStack,
+      );
     }
 
     // Save logo if it was changed

@@ -1,6 +1,6 @@
+import 'package:billberrylite/core/logging/logging.dart';
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -180,8 +180,14 @@ class LabelPdfService {
       _baseFont = base;
       _boldFont = bold;
       return (base, bold);
-    } catch (e) {
-      debugPrint('Label fonts unavailable, falling back to Helvetica: $e');
+    } catch (e, logStack) {
+      AppLogger.warning(
+        module: LogModule.print,
+        event: 'LABEL_FONTS_UNAVAILABLE_FAILED',
+        title: 'Label fonts unavailable, falling back to Helvetica',
+        error: e,
+        stack: logStack,
+      );
       return (pw.Font.helvetica(), pw.Font.helveticaBold());
     }
   }

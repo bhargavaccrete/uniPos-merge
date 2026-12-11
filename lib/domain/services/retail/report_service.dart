@@ -1362,8 +1362,12 @@ class ReportService {
   ///
   /// Returns are netted — a credit note reduces output tax, which is the whole
   /// point of issuing one.
+  ///
+  /// [includeHsn] adds `byHsn` (the GST screen's By HSN tab and its export).
+  /// Off by default so every other caller gets exactly the shape the report
+  /// equivalence goldens pin.
   Future<Map<String, dynamic>> getGstSummaryReport(
-      {DateTime? startDate, DateTime? endDate}) async {
+      {DateTime? startDate, DateTime? endDate, bool includeHsn = false}) async {
     final window = await _salesInWindow(startDate, endDate);
     final lines = <({SaleItemModel item, int sign})>[];
     for (final item in saleItemRepository.saleItemsInStorageOrder()) {
@@ -1511,17 +1515,18 @@ class ReportService {
           if (byTax != 0) return byTax;
           return (a['productId'] as String).compareTo(b['productId'] as String);
         })),
+      // HSN ascending, then rate; lines with no HSN last so they stand out.
+      if (includeHsn)
+        'byHsn': (byHsn.values.map(_reconciledSplit).toList()
+          ..sort((a, b) {
+            final ha = a['hsnCode'] as String, hb = b['hsnCode'] as String;
+            if (ha.isEmpty != hb.isEmpty) return ha.isEmpty ? 1 : -1;
+            final byCode = ha.compareTo(hb);
+            if (byCode != 0) return byCode;
+            return (a['rate'] as double).compareTo(b['rate'] as double);
+          })),
       // Same rule as byProduct; the rate is the tie-break because a band's
       // name is derived from it.
-      // HSN ascending, then rate; lines with no HSN last so they stand out.
-      'byHsn': (byHsn.values.map(_reconciledSplit).toList()
-        ..sort((a, b) {
-          final ha = a['hsnCode'] as String, hb = b['hsnCode'] as String;
-          if (ha.isEmpty != hb.isEmpty) return ha.isEmpty ? 1 : -1;
-          final byCode = ha.compareTo(hb);
-          if (byCode != 0) return byCode;
-          return (a['rate'] as double).compareTo(b['rate'] as double);
-        })),
       'byCategory': (byCategory.values.map(_reconciledSplit).toList()
         ..sort((a, b) {
           final byTax =

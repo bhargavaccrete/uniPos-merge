@@ -1,3 +1,4 @@
+import 'package:billberrylite/core/logging/logging.dart';
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -51,8 +52,14 @@ class PrintService {
   Future<Uint8List?> _loadStoreLogo() async {
     try {
       return await _storeSettingsService.getStoreLogo();
-    } catch (e) {
-      debugPrint('Error loading logo: $e');
+    } catch (e, s) {
+      AppLogger.warning(
+        module: LogModule.print,
+        event: 'RECEIPT_LOGO_LOAD_FAILED',
+        title: 'Store logo could not be loaded for the receipt',
+        error: e,
+        stack: s,
+      );
       return null;
     }
   }
@@ -96,6 +103,7 @@ class PrintService {
     int? loyaltyPointsDiscount, // Loyalty points redeemed
     int paperWidth = 80, // Target paper width
   }) async {
+    AppLogger.step('Print receipt');
     // Load logo for all bills
     final logoBytes = await _loadStoreLogo();
     final upi = await _loadUpiConfig();
@@ -173,7 +181,14 @@ class PrintService {
         jobName: jobName,
       );
     } catch (e, s) {
-      debugPrint('[WIN-PDF] queue="$queueName" failed: $e\n$s');
+      AppLogger.error(
+        module: LogModule.print,
+        event: 'WINDOWS_PRINT_FAILED',
+        title: 'Receipt could not be sent to the Windows printer',
+        error: e,
+        stack: s,
+        category: 'PRINTER',
+      );
       return false;
     }
   }
@@ -204,7 +219,13 @@ class PrintService {
       }
       return null;
     } catch (e, s) {
-      debugPrint('Error in rasterizeThermalReceipt: $e\n$s');
+      AppLogger.error(
+        module: LogModule.print,
+        event: 'RECEIPT_RASTER_FAILED',
+        title: 'Receipt image for the thermal printer could not be built',
+        error: e,
+        stack: s,
+      );
       return null;
     }
   }
@@ -281,7 +302,13 @@ class PrintService {
       }
       return null;
     } catch (e, s) {
-      debugPrint('Error in buildThermalRasterTicket: $e\n$s');
+      AppLogger.error(
+        module: LogModule.print,
+        event: 'RECEIPT_TICKET_FAILED',
+        title: 'Thermal print job could not be built',
+        error: e,
+        stack: s,
+      );
       return null;
     }
   }
@@ -373,7 +400,13 @@ class PrintService {
           : await _receiptPdfService.generateInvoice(receiptData);
     } catch (e, s) {
       // A throw here used to unwind past the caller with nothing on screen.
-      debugPrint('Error building receipt preview: $e\n$s');
+      AppLogger.error(
+        module: LogModule.print,
+        event: 'RECEIPT_PREVIEW_FAILED',
+        title: 'Receipt preview could not be built',
+        error: e,
+        stack: s,
+      );
       NotificationService.instance.showError('Could not build the receipt');
       return;
     }
@@ -589,8 +622,14 @@ class PrintService {
           // User cancelled
           return null;
         }
-      } catch (e) {
-        debugPrint('Error using file_selector: $e');
+      } catch (e, logStack) {
+        AppLogger.warning(
+          module: LogModule.print,
+          event: 'FILE_SELECTOR_FAILED',
+          title: 'Error using file_selector',
+          error: e,
+          stack: logStack,
+        );
         // Fallback to default logic
       }
     }

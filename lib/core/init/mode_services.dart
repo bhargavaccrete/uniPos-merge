@@ -1,3 +1,4 @@
+import 'package:billberrylite/core/logging/logging.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -158,8 +159,14 @@ class ModeServices {
     try {
       await steps.startLocalNotifications();
       debugPrint('   ✅ Local notifications ready');
-    } catch (e) {
-      debugPrint('   ⚠️  Local notifications init failed (non-fatal): $e');
+    } catch (e, logStack) {
+      AppLogger.warning(
+        module: LogModule.startup,
+        event: 'LOCAL_NOTIFICATIONS_INIT_FAILED',
+        title: 'Local notifications init failed (non-fatal)',
+        error: e,
+        stack: logStack,
+      );
     }
     // Firebase Cloud Messaging (push). After local notifications: foreground
     // pushes are rendered through that plugin's channels. No-op on

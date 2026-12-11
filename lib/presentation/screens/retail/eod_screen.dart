@@ -1,3 +1,4 @@
+import 'package:billberrylite/core/logging/logging.dart';
 import 'package:billberrylite/domain/services/retail/eod_report_service.dart';
 import 'package:billberrylite/domain/services/retail/eod_settlement_print.dart';
 import 'package:billberrylite/presentation/widget/componets/common/primary_app_bar.dart';
@@ -136,7 +137,16 @@ class _RetailEODScreenState extends State<RetailEODScreen> {
         cashRefunds = refundsForDay;
         _isLoading = false;
       });
-    } catch (e) {
+    } catch (e, s) {
+      if (!e.toString().toLowerCase().contains('box not found')) {
+        AppLogger.error(
+          module: LogModule.eod,
+          event: 'EOD_LOAD_FAILED',
+          title: 'End of Day figures could not be loaded',
+          error: e,
+          stack: s,
+        );
+      }
       if (!mounted) return;
 
       setState(() => _isLoading = false);
@@ -187,6 +197,7 @@ class _RetailEODScreenState extends State<RetailEODScreen> {
       return;
     }
 
+    AppLogger.step('Complete End of Day pressed');
     // Save the actual cash amount before clearing
     final actualCashAmount = double.parse(_actualCashController.text);
     final remarks = _remarksController.text.trim().isEmpty
@@ -289,7 +300,15 @@ class _RetailEODScreenState extends State<RetailEODScreen> {
       if (mounted) {
         _exitToDashboard();
       }
-    } catch (e) {
+    } catch (e, s) {
+      AppLogger.error(
+        module: LogModule.eod,
+        event: 'EOD_CLOSE_FAILED',
+        title: 'End of Day could not be completed',
+        error: e,
+        stack: s,
+        extra: {'amount': actualCashAmount},
+      );
       setState(() {
         _isGenerating = false;
       });
@@ -351,8 +370,14 @@ class _RetailEODScreenState extends State<RetailEODScreen> {
           systemClose: true,
         );
       }
-    } catch (e) {
-      debugPrint('EOD: cash movement recording failed (non-fatal): $e');
+    } catch (e, s) {
+      AppLogger.warning(
+        module: LogModule.eod,
+        event: 'EOD_DRAWER_MOVEMENT_FAILED',
+        title: 'Day closed, but the cash drawer close-out was not recorded',
+        error: e,
+        stack: s,
+      );
     }
   }
 
@@ -385,8 +410,14 @@ class _RetailEODScreenState extends State<RetailEODScreen> {
             'Reprint it from EOD History.',
           );
       }
-    } catch (e) {
-      debugPrint('EOD: settlement print failed (non-fatal): $e');
+    } catch (e, s) {
+      AppLogger.warning(
+        module: LogModule.eod,
+        event: 'EOD_SETTLEMENT_PRINT_FAILED',
+        title: 'Day closed, but the settlement slip could not be printed',
+        error: e,
+        stack: s,
+      );
     }
   }
 
@@ -684,8 +715,14 @@ class _RetailEODScreenState extends State<RetailEODScreen> {
         }
       }
       await RestaurantSession.clearShiftSession();
-    } catch (e) {
-      debugPrint('EOD: staff hours cleanup failed (non-fatal): $e');
+    } catch (e, s) {
+      AppLogger.warning(
+        module: LogModule.eod,
+        event: 'EOD_STAFF_HOURS_CLOSE_FAILED',
+        title: 'Day closed, but open shifts / attendance could not be closed',
+        error: e,
+        stack: s,
+      );
     }
   }
 

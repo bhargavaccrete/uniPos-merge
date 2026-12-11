@@ -1,3 +1,4 @@
+import 'package:billberrylite/core/logging/logging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -55,8 +56,14 @@ class _AttendanceReportScreenState extends State<AttendanceReportScreen> {
       try {
         final data = await rootBundle.load(path);
         fallbackFonts.add(pw.Font.ttf(data));
-      } catch (e) {
-        debugPrint('Error loading fallback font $path: $e');
+      } catch (e, logStack) {
+        AppLogger.warning(
+          module: LogModule.report,
+          event: 'FALLBACK_FONT_LOAD_FAILED',
+          title: 'Error loading fallback font',
+          error: e,
+          stack: logStack,
+        );
       }
     }
 

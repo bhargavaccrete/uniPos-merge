@@ -1,3 +1,4 @@
+import 'package:billberrylite/core/logging/logging.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -108,12 +109,33 @@ class LicenseApiService {
 
       final body = jsonDecode(response.body) as Map<String, dynamic>;
       return (body['data'] as Map<String, dynamic>?) ?? const {};
-    } on TimeoutException {
+    } on TimeoutException catch (e, s) {
+      AppLogger.warning(
+          module: LogModule.licence,
+          event: 'LICENCE_SYNC_TIMEOUT',
+          title: 'Licence sync timed out',
+          error: e,
+          stack: s,
+          category: 'NETWORK');
       throw const LicenseApiException('Connection timed out.');
-    } on http.ClientException catch (e) {
+    } on http.ClientException catch (e, s) {
+      AppLogger.warning(
+          module: LogModule.licence,
+          event: 'LICENCE_SYNC_NETWORK_FAILED',
+          title: 'Licence server could not be reached (sync)',
+          error: e,
+          stack: s,
+          category: 'NETWORK');
       if (kDebugMode) debugPrint('── LICENSE SYNC NETWORK ERROR ── $e');
       throw const LicenseApiException('Could not reach the server.');
-    } on SocketException catch (e) {
+    } on SocketException catch (e, s) {
+      AppLogger.warning(
+          module: LogModule.licence,
+          event: 'LICENCE_SYNC_NETWORK_FAILED',
+          title: 'Licence server could not be reached (sync)',
+          error: e,
+          stack: s,
+          category: 'NETWORK');
       if (kDebugMode) debugPrint('── LICENSE SYNC SOCKET ERROR ── $e');
       throw const LicenseApiException('Could not reach the server.');
     }
@@ -254,22 +276,50 @@ class LicenseApiService {
       return data;
     } on LicenseApiException {
       rethrow;
-    } on TimeoutException {
+    } on TimeoutException catch (e, s) {
+      AppLogger.warning(
+          module: LogModule.licence,
+          event: 'LICENCE_REQUEST_TIMEOUT',
+          title: 'Licence request timed out',
+          error: e,
+          stack: s,
+          category: 'NETWORK');
       throw const LicenseApiException(
           'Connection timed out. Please try again.');
-    } on http.ClientException catch (e) {
+    } on http.ClientException catch (e, s) {
+      AppLogger.warning(
+          module: LogModule.licence,
+          event: 'LICENCE_REQUEST_NETWORK_FAILED',
+          title: 'Licence server could not be reached',
+          error: e,
+          stack: s,
+          category: 'NETWORK');
       // ClientException covers far more than "no internet": cleartext-blocked,
       // connection refused, connection reset, host unreachable, etc. Log the
       // real reason so a misleading "no internet" never masks the true cause.
       if (kDebugMode) debugPrint('── LICENSE API NETWORK ERROR ── $e');
       throw const LicenseApiException(
           'Could not reach the server. Check your connection and try again.');
-    } on SocketException catch (e) {
+    } on SocketException catch (e, s) {
+      AppLogger.warning(
+          module: LogModule.licence,
+          event: 'LICENCE_REQUEST_NETWORK_FAILED',
+          title: 'Licence server could not be reached',
+          error: e,
+          stack: s,
+          category: 'NETWORK');
       if (kDebugMode) debugPrint('── LICENSE API SOCKET ERROR ── $e');
       throw const LicenseApiException(
           'Could not reach the server. Check your connection and try again.');
-    } catch (e) {
+    } catch (e, s) {
       if (e is LicenseApiException) rethrow;
+      AppLogger.error(
+          module: LogModule.licence,
+          event: 'LICENCE_REQUEST_FAILED',
+          title: 'Licence request failed unexpectedly',
+          error: e,
+          stack: s,
+          category: 'LICENCE');
       if (kDebugMode) debugPrint('── LICENSE API UNEXPECTED ERROR ── $e');
       throw const LicenseApiException('Unexpected error. Please try again.');
     }

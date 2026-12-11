@@ -1,3 +1,4 @@
+import 'package:billberrylite/core/logging/logging.dart';
 import 'package:mobx/mobx.dart';
 
 import '../../../data/models/retail/hive_model/grn_item_model_214.dart';
@@ -39,7 +40,10 @@ class DamagedGoodsStore = _DamagedGoodsStore with _$DamagedGoodsStore;
 /// | Inventory loss | none — the business absorbs it | — |
 ///
 /// Every credit is guarded by a persisted flag so it applies exactly once.
-abstract class _DamagedGoodsStore with Store {
+abstract class _DamagedGoodsStore with Store, StoreErrorLog {
+  @override
+  LogModule get logModule => LogModule.purchase;
+
   late final PurchaseReturnRepository _returnRepository;
   late final SupplierClaimRepository _claimRepository;
   late final InventoryLossRepository _lossRepository;
@@ -96,8 +100,8 @@ abstract class _DamagedGoodsStore with Store {
       purchaseReturns = ObservableList.of(returns);
       supplierClaims = ObservableList.of(claims);
       inventoryLosses = ObservableList.of(losses);
-    } catch (e) {
-      errorMessage = 'Failed to load damaged-goods records: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('DAMAGED_GOODS_RECORDS_LOAD_FAILED', 'Failed to load damaged-goods records', e, s);
     } finally {
       isLoading = false;
     }
@@ -148,8 +152,8 @@ abstract class _DamagedGoodsStore with Store {
         claimNumber: claimNumber,
         lossNumbers: lossNumbers,
       );
-    } catch (e) {
-      errorMessage = 'Damaged-goods records could not be created: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('DAMAGED_GOODS_CREATE_FAILED', 'Damaged-goods records could not be created', e, s);
       return const DamagedGoodsOutcome();
     }
   }
@@ -396,8 +400,8 @@ abstract class _DamagedGoodsStore with Store {
         await _lossRepository.saveAll(created);
         inventoryLosses.insertAll(0, created);
       }
-    } catch (e) {
-      errorMessage = 'Return cancelled, but its loss could not be recorded: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('RETURN_CANCEL_LOSS_RECORD_FAILED', 'Return cancelled, but its loss could not be recorded', e, s);
     }
     return true;
   }
@@ -547,8 +551,8 @@ abstract class _DamagedGoodsStore with Store {
       if (index != -1) supplierClaims[index] = updated;
 
       return created.map((l) => l.lossNumber).toList();
-    } catch (e) {
-      errorMessage = 'Write-off could not be recorded: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('WRITE_OFF_RECORD_FAILED', 'Write-off could not be recorded', e, s);
       return [];
     }
   }
@@ -636,8 +640,8 @@ abstract class _DamagedGoodsStore with Store {
       await _lossRepository.save(loss);
       inventoryLosses.insert(0, loss);
       return number;
-    } catch (e) {
-      errorMessage = 'Loss could not be recorded: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('LOSS_RECORD_FAILED', 'Loss could not be recorded', e, s);
       return null;
     }
   }

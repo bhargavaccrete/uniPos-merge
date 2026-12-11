@@ -1,3 +1,4 @@
+import 'package:billberrylite/core/logging/logging.dart';
 import 'package:mobx/mobx.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/plan/plan_enforcement.dart';
@@ -9,7 +10,10 @@ part 'customer_store.g.dart';
 
 class CustomerStore = _CustomerStore with _$CustomerStore;
 
-abstract class _CustomerStore with Store {
+abstract class _CustomerStore with Store, StoreErrorLog {
+  @override
+  LogModule get logModule => LogModule.customer;
+
   final CustomerRepository _repository;
 
   _CustomerStore(this._repository);
@@ -103,8 +107,8 @@ abstract class _CustomerStore with Store {
       errorMessage = null;
       final loadedCustomers = await _repository.getAllCustomers();
       customers = ObservableList.of(loadedCustomers);
-    } catch (e) {
-      errorMessage = 'Failed to load customers: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('CUSTOMERS_LOAD_FAILED', 'Failed to load customers', e, s);
     } finally {
       isLoading = false;
     }
@@ -143,8 +147,8 @@ abstract class _CustomerStore with Store {
         customers.add(customer);
       }
       return true;
-    } catch (e) {
-      errorMessage = 'Failed to add customer: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('CUSTOMER_ADD_FAILED', 'Failed to add customer', e, s);
       return false;
     }
   }
@@ -153,8 +157,8 @@ abstract class _CustomerStore with Store {
   Future<Customer?> getCustomerById(String customerId) async {
     try {
       return await _repository.getCustomerById(customerId);
-    } catch (e) {
-      errorMessage = 'Failed to get customer: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('CUSTOMER_GET_FAILED', 'Failed to get customer', e, s);
       return null;
     }
   }
@@ -163,8 +167,8 @@ abstract class _CustomerStore with Store {
   Future<Customer?> getCustomerByPhone(String phone) async {
     try {
       return await _repository.getCustomerByPhone(phone);
-    } catch (e) {
-      errorMessage = 'Failed to get customer by phone: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('CUSTOMER_PHONE_GET_FAILED', 'Failed to get customer by phone', e, s);
       return null;
     }
   }
@@ -181,8 +185,8 @@ abstract class _CustomerStore with Store {
         customers[index] = updatedCustomer;
       }
       return true;
-    } catch (e) {
-      errorMessage = 'Failed to update customer: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('CUSTOMER_UPDATE_FAILED', 'Failed to update customer', e, s);
       return false;
     }
   }
@@ -196,8 +200,8 @@ abstract class _CustomerStore with Store {
         selectedCustomer = null;
       }
       return true;
-    } catch (e) {
-      errorMessage = 'Failed to delete customer: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('CUSTOMER_DELETE_FAILED', 'Failed to delete customer', e, s);
       return false;
     }
   }
@@ -216,8 +220,8 @@ abstract class _CustomerStore with Store {
       );
       await loadCustomers(); // Reload to reflect changes
       return true;
-    } catch (e) {
-      errorMessage = 'Failed to update customer visit: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('CUSTOMER_VISIT_UPDATE_FAILED', 'Failed to update customer visit', e, s);
       return false;
     }
   }
@@ -253,8 +257,8 @@ abstract class _CustomerStore with Store {
       await _repository.addLoyaltyPoints(customerId, points);
       await loadCustomers(); // Reload to reflect changes
       return true;
-    } catch (e) {
-      errorMessage = 'Failed to add loyalty points: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('LOYALTY_POINTS_ADD_FAILED', 'Failed to add loyalty points', e, s);
       return false;
     }
   }
@@ -277,8 +281,8 @@ abstract class _CustomerStore with Store {
       searchResults.clear();
       searchResults.addAll(results);
       return results;
-    } catch (e) {
-      errorMessage = 'Failed to search customers: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('CUSTOMERS_SEARCH_FAILED', 'Failed to search customers', e, s);
       return [];
     }
   }

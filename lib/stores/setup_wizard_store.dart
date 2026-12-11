@@ -1,3 +1,4 @@
+import 'package:billberrylite/core/logging/logging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mobx/mobx.dart';
@@ -277,9 +278,14 @@ abstract class _SetupWizardStore with Store {
       try {
         // Use forceSetBusinessMode during setup to allow changing selection
         await AppConfig.forceSetBusinessMode(mode);
-        // ignore: avoid_print
-      } catch (e) {
-        // ignore: avoid_print
+      } catch (e, s) {
+        AppLogger.warning(
+          module: LogModule.settings,
+          event: 'BUSINESS_MODE_SAVE_FAILED',
+          title: 'Business mode could not be saved during setup',
+          error: e,
+          stack: s,
+        );
       }
     }
 
@@ -301,7 +307,13 @@ abstract class _SetupWizardStore with Store {
       // Never swallow this silently: a failure here used to surface much later
       // as a confusing "not registered inside GetIt" crash on a wizard step.
       // Flow is unchanged (this runs on back/forward too) — only now it's visible.
-      debugPrint('❌ Setup wizard: box/dependency init failed for $mode: $e');
+      AppLogger.warning(
+        module: LogModule.settings,
+        event: 'SETUP_WIZARD_BOX_INIT_FAILED',
+        title: 'Setup wizard box/dependency init failed',
+        error: e,
+        stack: stack,
+      );
       debugPrint('$stack');
     }
   }
@@ -641,8 +653,14 @@ abstract class _SetupWizardStore with Store {
     if (selectedBusinessTypeId != 'retail') return;
     try {
       await StoreTypeAttributeDefaultsService().ensureStoreTypeDefaults();
-    } catch (e) {
-      debugPrint('Setup wizard: store-type attribute defaults not seeded — $e');
+    } catch (e, logStack) {
+      AppLogger.warning(
+        module: LogModule.settings,
+        event: 'SETUP_WIZARD_ATTRIBUTE_DEFAULTS_FAILED',
+        title: 'Setup wizard store-type attribute defaults not seeded',
+        error: e,
+        stack: logStack,
+      );
     }
   }
 
@@ -749,8 +767,14 @@ abstract class _SetupWizardStore with Store {
       // failure here only means they start at the next launch.
       try {
         await ModeServices.start();
-      } catch (e) {
-        debugPrint('Setup wizard: mode services not started — $e');
+      } catch (e, logStack) {
+        AppLogger.warning(
+          module: LogModule.settings,
+          event: 'SETUP_WIZARD_MODE_START_FAILED',
+          title: 'Setup wizard mode services not started',
+          error: e,
+          stack: logStack,
+        );
       }
 
       isSetupComplete = true;

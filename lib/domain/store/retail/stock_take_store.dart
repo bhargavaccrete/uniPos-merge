@@ -1,3 +1,4 @@
+import 'package:billberrylite/core/logging/logging.dart';
 import 'package:mobx/mobx.dart';
 
 import '../../../core/di/service_locator.dart';
@@ -54,7 +55,10 @@ class StockTakeCommitResult {
 /// sale may have moved stock. Writing the counted figure would erase that sale,
 /// so commit re-reads current stock and applies `variance` to it. See
 /// [StockTakeItemModel] for the worked example.
-abstract class _StockTakeStore with Store {
+abstract class _StockTakeStore with Store, StoreErrorLog {
+  @override
+  LogModule get logModule => LogModule.inventory;
+
   late final StockTakeRepository _repository;
   final DocumentNumberService _numbers = DocumentNumberService();
 
@@ -140,8 +144,8 @@ abstract class _StockTakeStore with Store {
     try {
       final loaded = await _repository.getAll();
       takes = ObservableList.of(loaded);
-    } catch (e) {
-      errorMessage = 'Stock takes could not be loaded: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('STOCK_TAKES_LOAD_FAILED', 'Stock takes could not be loaded', e, s);
     } finally {
       isLoading = false;
     }
@@ -156,8 +160,8 @@ abstract class _StockTakeStore with Store {
       currentTake = _repository.getById(takeId);
       final items = await _repository.getItems(takeId);
       currentItems = ObservableList.of(items);
-    } catch (e) {
-      errorMessage = 'Stock take could not be opened: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('STOCK_TAKE_OPEN_FAILED', 'Stock take could not be opened', e, s);
     } finally {
       isLoading = false;
     }
@@ -197,8 +201,8 @@ abstract class _StockTakeStore with Store {
       currentTake = take;
       currentItems.clear();
       return take;
-    } catch (e) {
-      errorMessage = 'Stock take could not be started: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('STOCK_TAKE_START_FAILED', 'Stock take could not be started', e, s);
       return null;
     }
   }
@@ -268,8 +272,8 @@ abstract class _StockTakeStore with Store {
 
       await _touch(take);
       return true;
-    } catch (e) {
-      errorMessage = 'Count could not be saved: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('STOCK_COUNT_SAVE_FAILED', 'Count could not be saved', e, s);
       return false;
     }
   }
@@ -295,8 +299,8 @@ abstract class _StockTakeStore with Store {
       currentItems.removeWhere((i) => i.takeItemId == takeItemId);
       await _touch(take);
       return true;
-    } catch (e) {
-      errorMessage = 'Line could not be removed: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('STOCK_TAKE_LINE_REMOVE_FAILED', 'Line could not be removed', e, s);
       return false;
     }
   }
@@ -324,8 +328,8 @@ abstract class _StockTakeStore with Store {
       takes.removeWhere((t) => t.takeId == takeId);
       if (currentTake?.takeId == takeId) closeTake();
       return true;
-    } catch (e) {
-      errorMessage = 'Stock take could not be cancelled: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('STOCK_TAKE_CANCEL_FAILED', 'Stock take could not be cancelled', e, s);
       return false;
     }
   }
@@ -460,8 +464,9 @@ abstract class _StockTakeStore with Store {
         netQty: netQty,
         failedLines: failed,
       );
-    } catch (e) {
-      return StockTakeCommitResult.failure('Commit failed: $e');
+    } catch (e, s) {
+      return StockTakeCommitResult.failure(
+          logFailure('STOCK_TAKE_COMMIT_FAILED', 'Commit failed', e, s));
     } finally {
       isCommitting = false;
     }

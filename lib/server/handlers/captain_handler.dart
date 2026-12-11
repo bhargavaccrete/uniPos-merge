@@ -1,5 +1,5 @@
+import 'package:billberrylite/core/logging/logging.dart';
 import 'dart:convert';
-import 'package:flutter/foundation.dart';
 import 'package:shelf/shelf.dart';
 import 'package:uuid/uuid.dart';
 import '../../core/di/service_locator.dart';
@@ -265,8 +265,14 @@ Future<void> _runAfterCommit(Future<void> Function()? afterCommit) async {
   if (afterCommit == null) return;
   try {
     await afterCommit();
-  } catch (e) {
-    debugPrint('Captain follow-up failed (the order is saved): $e');
+  } catch (e, logStack) {
+    AppLogger.warning(
+      module: LogModule.billing,
+      event: 'CAPTAIN_FOLLOW_UP_SAVE_FAILED',
+      title: 'Captain follow-up failed (the order is saved)',
+      error: e,
+      stack: logStack,
+    );
   }
 }
 
@@ -571,8 +577,14 @@ void _cacheReply(
 Future<void> _bestEffort(Future<void> Function() step) async {
   try {
     await step();
-  } catch (e) {
-    debugPrint('Captain follow-up step failed: $e');
+  } catch (e, logStack) {
+    AppLogger.warning(
+      module: LogModule.billing,
+      event: 'CAPTAIN_FOLLOW_UP_FAILED',
+      title: 'Captain follow-up step failed',
+      error: e,
+      stack: logStack,
+    );
   }
 }
 

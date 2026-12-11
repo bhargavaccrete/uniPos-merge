@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:billberrylite/core/logging/logging.dart';
 import 'dart:io';
 import 'package:csv/csv.dart';
 import 'package:excel/excel.dart';
@@ -126,7 +127,10 @@ enum _GroupResult { created, updated, blockedByLimit, failed }
 
 class BulkImportStore = _BulkImportStore with _$BulkImportStore;
 
-abstract class _BulkImportStore with Store {
+abstract class _BulkImportStore with Store, StoreErrorLog {
+  @override
+  LogModule get logModule => LogModule.import;
+
   late final VariantRepository _variantRepository;
 
   _BulkImportStore() {
@@ -224,8 +228,8 @@ abstract class _BulkImportStore with Store {
         }
         return result;
       }
-    } catch (e) {
-      errorMessage = 'Failed to generate template: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('IMPORT_TEMPLATE_FAILED', 'Failed to generate template', e, s);
       return null;
     } finally {
       isLoading = false;
@@ -295,8 +299,8 @@ abstract class _BulkImportStore with Store {
       successMessage =
           'Loaded ${parsed.groups.length} products / ${parsed.variantCount} '
           'variants. Review and confirm.';
-    } catch (e) {
-      errorMessage = 'Error parsing file: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('IMPORT_FILE_READ_FAILED', 'Error parsing file', e, s);
     } finally {
       isLoading = false;
     }
@@ -348,8 +352,15 @@ abstract class _BulkImportStore with Store {
     // Attributes must be loaded before we start matching names against them.
     try {
       await _attributeStore.loadAttributes();
-    } catch (_) {
+    } catch (e, s) {
       // Continue anyway — attributes are created as needed.
+      AppLogger.warning(
+        module: LogModule.import,
+        event: 'IMPORT_ATTRIBUTES_LOAD_FAILED',
+        title: 'Attributes could not be loaded before import',
+        error: e,
+        stack: s,
+      );
     }
 
     var created = 0;
@@ -380,7 +391,15 @@ abstract class _BulkImportStore with Store {
               failed++;
           }
           variantsSkipped += _variantsSkippedInGroup;
-        } catch (e) {
+        } catch (e, s) {
+          AppLogger.warning(
+            module: logModule,
+            event: 'IMPORT_ROW_FAILED',
+            title: 'Import row could not be saved',
+            error: e,
+            stack: s,
+            extra: {'count': group.parentRowNumber},
+          );
           failed++;
           logMessages.add(
             '✗ Row ${group.parentRowNumber}: "${group.name}" was not '
@@ -423,8 +442,8 @@ abstract class _BulkImportStore with Store {
       successMessage = outcome!.hadProblems
           ? 'Import finished with issues — $created created, $updated updated.'
           : 'Import completed! $created products imported.';
-    } catch (e) {
-      errorMessage = 'Import failed: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('IMPORT_FAILED', 'Import failed', e, s);
     }
     // isProcessing stays true so the user lands on the results screen; clear()
     // resets it when they press Done.
@@ -741,7 +760,15 @@ abstract class _BulkImportStore with Store {
 
     try {
       await _attributeStore.assignAttributesToProduct(productId, assignments);
-    } catch (_) {
+    } catch (e, s) {
+      AppLogger.warning(
+        module: LogModule.import,
+        event: 'IMPORT_ATTRIBUTES_ASSIGN_FAILED',
+        title: 'Attributes could not be linked to an imported product',
+        error: e,
+        stack: s,
+      );
+      // Never fails the import; see below.
       // Attribute taxonomy is a convenience layer; the variants themselves
       // already carry customAttributes, so this must not fail the import.
     }

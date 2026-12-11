@@ -1,5 +1,5 @@
+import 'package:billberrylite/core/logging/logging.dart';
 import 'dart:convert';
-import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/constants/retail_store_types.dart';
@@ -45,8 +45,14 @@ class SimpleProductFieldsService {
       final decoded = jsonDecode(raw);
       if (decoded is! List) return null;
       return decoded.whereType<String>().toList();
-    } catch (e) {
-      debugPrint('SimpleProductFieldsService: unreadable config, ignoring — $e');
+    } catch (e, logStack) {
+      AppLogger.warning(
+        module: LogModule.product,
+        event: 'PRODUCT_FIELDS_CONFIG_UNREADABLE',
+        title: 'Unreadable config, ignoring',
+        error: e,
+        stack: logStack,
+      );
       return null;
     }
   }
@@ -89,8 +95,14 @@ class SimpleProductFieldsService {
       final storeType = businessDetailsRepository.get()?.retailStoreType;
       return RetailStoreTypes.defaultAttributeNamesFor(storeType) ??
           kBaseAttributeNames;
-    } catch (e) {
-      debugPrint('SimpleProductFieldsService: no store type available — $e');
+    } catch (e, logStack) {
+      AppLogger.warning(
+        module: LogModule.product,
+        event: 'PRODUCT_FIELDS_NO_STORE_TYPE',
+        title: 'No store type available',
+        error: e,
+        stack: logStack,
+      );
       return kBaseAttributeNames;
     }
   }

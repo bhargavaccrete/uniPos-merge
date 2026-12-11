@@ -3,6 +3,7 @@ import 'package:billberrylite/domain/services/retail/checkout_customer_posting.d
 import 'package:billberrylite/domain/services/retail/checkout_sale_lines.dart';
 import 'package:billberrylite/domain/services/retail/loyalty_redemption_check.dart';
 import 'package:flutter/material.dart';
+import 'package:billberrylite/core/logging/logging.dart';
 import 'package:billberrylite/util/restaurant/restaurant_session.dart';
 import 'package:billberrylite/util/common/short_ref.dart';
 import 'package:uuid/uuid.dart';
@@ -184,8 +185,15 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           // fails too, the journal entry stays for startup recovery.
           await RetailCheckoutCommit.finish(entry,
               clearCart: cartStore.clearCartAndSave);
-        } catch (e) {
-          debugPrint('Could not finish sale ${pending.invoiceNumber}: $e');
+        } catch (e, s) {
+          AppLogger.error(
+            module: LogModule.checkout,
+            event: 'SALE_FINISH_FAILED',
+            title: 'Saved sale could not be finished after leaving checkout',
+            error: e,
+            stack: s,
+            extra: {'invoiceNo': pending.invoiceNumber, 'saleId': pending.saleId},
+          );
         }
         }();
     }
@@ -303,6 +311,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       return;
     }
 
+    AppLogger.step('Pay Later sale pressed');
     // Check credit limit
     final customerId = customerStore.selectedCustomer!.customerId;
     final canCredit = await customerStore.canMakeCreditPurchase(
@@ -472,7 +481,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       _committedEntry = entry;
 
       await _finishCommittedSale();
-    } catch (e) {
+    } catch (e, s) {
+      _logSaleFailure(e, s, credit: true);
       if (mounted) {
         NotificationService.instance.showError(
           _committedSale != null
@@ -580,13 +590,40 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     if (mounted) Navigator.of(context).pop(true);
   }
 
+  /// Logs a failed checkout: before the sale was saved (nothing written) or
+  /// after it (saved but not finished; a retry or startup recovery finishes it).
+  void _logSaleFailure(Object e, StackTrace s, {required bool credit}) {
+    final saved = _committedSale;
+    AppLogger.error(
+      module: LogModule.checkout,
+      event: saved != null
+          ? 'SALE_FINISH_FAILED'
+          : (credit ? 'CREDIT_SALE_SAVE_FAILED' : 'SALE_SAVE_FAILED'),
+      title: saved != null
+          ? 'Sale was saved but could not be finished'
+          : (credit
+              ? 'Credit sale could not be saved'
+              : 'Sale could not be saved'),
+      error: e,
+      stack: s,
+      extra: {
+        if (saved != null) 'invoiceNo': saved.invoiceNumber,
+        if (saved != null) 'saleId': saved.saleId,
+        'amount': saved?.grandTotal ?? _bill.grandTotal,
+        'count': cartStore.items.length,
+      },
+    );
+  }
+
   /// Either button pressed again after a failure that happened AFTER the sale
   /// was saved: finish that sale, never create another.
   Future<void> _resumeCommittedSale() async {
     setState(() => _isProcessing = true);
     try {
+      AppLogger.step('Retry finishing saved sale');
       await _finishCommittedSale();
-    } catch (e) {
+    } catch (e, s) {
+      _logSaleFailure(e, s, credit: _committedIsCredit);
       if (mounted) {
         NotificationService.instance.showError(_unfinishedSaleMessage(e));
       }
@@ -672,6 +709,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     if (!await _loyaltyRedemptionStillValid()) return;
     if (!await _balanceWithinCreditLimit()) return;
 
+    AppLogger.step('Complete sale pressed');
     setState(() {
       _isProcessing = true;
     });
@@ -753,6 +791,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         posting: posting,
       );
       await RetailCheckoutCommit.saveSale(entry, sale, saleItems);
+      DataChecks.salePayments(
+        invoiceNo: invoiceNumber,
+        paymentLegs: paymentList,
+        paidAmount: sale.paidAmount,
+        grandTotal: sale.grandTotal ?? bill.grandTotal,
+      );
       // The sale EXISTS from here: a failure below is finished by a retry.
       _committedSale = sale;
       _committedItems = saleItems;
@@ -760,7 +804,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       _committedEntry = entry;
 
       await _finishCommittedSale();
-    } catch (e) {
+    } catch (e, s) {
+      _logSaleFailure(e, s, credit: false);
       if (mounted) {
         NotificationService.instance.showError(
           _committedSale != null

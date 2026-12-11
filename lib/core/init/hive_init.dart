@@ -1,4 +1,5 @@
 
+import 'package:billberrylite/core/logging/logging.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:path_provider/path_provider.dart';
@@ -971,7 +972,14 @@ class HiveInit {
             await box.close();
           }
           await Hive.deleteBoxFromDisk(boxName);
-        } catch (e) {
+        } catch (e, s) {
+          AppLogger.warning(
+            module: LogModule.startup,
+            event: 'BOX_DELETE_FAILED',
+            title: 'Data box could not be deleted during reset',
+            error: e,
+            stack: s,
+          );
         }
       }
 

@@ -1,8 +1,8 @@
+import 'package:billberrylite/core/logging/logging.dart';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
-import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 
 /// Where a restore was started.
@@ -122,8 +122,14 @@ class RestoreRecordStore {
     try {
       return RestoreRecord.fromJson(
           jsonDecode(f.readAsStringSync()) as Map<String, dynamic>);
-    } catch (e) {
-      debugPrint('⚠️ Restore record unreadable: $e');
+    } catch (e, logStack) {
+      AppLogger.warning(
+        module: LogModule.backup,
+        event: 'RECORD_UNREADABLE_RESTORE_FAILED',
+        title: 'Restore record unreadable',
+        error: e,
+        stack: logStack,
+      );
       return RestoreRecord.unreadable();
     }
   }

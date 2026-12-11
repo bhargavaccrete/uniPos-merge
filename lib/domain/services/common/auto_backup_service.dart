@@ -1,3 +1,4 @@
+import 'package:billberrylite/core/logging/logging.dart';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
@@ -49,8 +50,14 @@ class AutoBackupService {
     try {
       final appBox = Hive.box('app_state');
       return appBox.get(_autoBackupEnabledKey, defaultValue: false);
-    } catch (e) {
-      debugPrint('Error checking auto backup status: $e');
+    } catch (e, logStack) {
+      AppLogger.warning(
+        module: LogModule.backup,
+        event: 'AUTO_BACKUP_STATUS_LOAD_FAILED',
+        title: 'Error checking auto backup status',
+        error: e,
+        stack: logStack,
+      );
       return false;
     }
   }
@@ -65,8 +72,14 @@ class AutoBackupService {
         await appBox.put(
             promptSinceKey, DateTime.now().toIso8601String().substring(0, 10));
       }
-    } catch (e) {
-      debugPrint('Error setting auto backup: $e');
+    } catch (e, logStack) {
+      AppLogger.warning(
+        module: LogModule.backup,
+        event: 'AUTO_BACKUP_SETTING_SAVE_FAILED',
+        title: 'Error setting auto backup',
+        error: e,
+        stack: logStack,
+      );
     }
   }
 
@@ -76,8 +89,14 @@ class AutoBackupService {
       final appBox = Hive.box('app_state');
       final today = DateTime.now().toIso8601String().substring(0, 10);
       await appBox.put(_lastBackupDateKey, today);
-    } catch (e) {
-      debugPrint('❌ Failed to mark backup date: $e');
+    } catch (e, logStack) {
+      AppLogger.warning(
+        module: LogModule.backup,
+        event: 'MARK_BACKUP_DATE_FAILED',
+        title: 'Failed to mark backup date',
+        error: e,
+        stack: logStack,
+      );
     }
   }
 
@@ -86,8 +105,14 @@ class AutoBackupService {
     try {
       final appBox = Hive.box('app_state');
       return appBox.get(_lastBackupDateKey);
-    } catch (e) {
-      debugPrint('Error getting last backup date: $e');
+    } catch (e, logStack) {
+      AppLogger.warning(
+        module: LogModule.backup,
+        event: 'LAST_BACKUP_DATE_LOAD_FAILED',
+        title: 'Error getting last backup date',
+        error: e,
+        stack: logStack,
+      );
       return null;
     }
   }
@@ -251,8 +276,14 @@ class AutoBackupService {
       if (open != null && open.readable) protected.add(open.snapshotPath);
       await AutoBackupRetention.prune(File(newest).parent,
           newest: newest, protected: protected);
-    } catch (e) {
-      debugPrint('⚠️ Old daily backups were not pruned: $e');
+    } catch (e, logStack) {
+      AppLogger.warning(
+        module: LogModule.backup,
+        event: 'OLD_DAILY_BACKUPS_FAILED',
+        title: 'Old daily backups were not pruned',
+        error: e,
+        stack: logStack,
+      );
     }
   }
 }

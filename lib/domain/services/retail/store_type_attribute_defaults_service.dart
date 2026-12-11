@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:billberrylite/core/logging/logging.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/constants/retail_store_types.dart';
@@ -32,8 +32,14 @@ class StoreTypeAttributeDefaultsService {
   String? storeTypeKey() {
     try {
       return businessDetailsRepository.get()?.retailStoreType;
-    } catch (e) {
-      debugPrint('StoreTypeAttributeDefaults: no store type available — $e');
+    } catch (e, logStack) {
+      AppLogger.warning(
+        module: LogModule.product,
+        event: 'ATTRIBUTE_DEFAULTS_NO_STORE_TYPE',
+        title: 'No store type available',
+        error: e,
+        stack: logStack,
+      );
       return null;
     }
   }

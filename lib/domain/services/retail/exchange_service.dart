@@ -1,7 +1,7 @@
+import 'package:billberrylite/core/logging/logging.dart';
 import 'package:billberrylite/util/restaurant/restaurant_session.dart';
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
 import 'package:billberrylite/core/di/service_locator.dart';
 import 'package:billberrylite/core/config/tax_feature.dart';
 import 'package:billberrylite/domain/services/retail/store_settings_service.dart';
@@ -440,7 +440,15 @@ class ExchangeService {
           replacementVariantId: replacementVariantId,
           replacementQty: replacementQty,
         );
-      } catch (e) {
+      } catch (e, s) {
+        AppLogger.warning(
+          module: LogModule.exchange,
+          event: 'EXCHANGE_QUOTE_FAILED',
+          title: 'Exchange could not be priced',
+          error: e,
+          stack: s,
+          extra: {'saleId': originalSaleId, 'variantId': returnedVariantId},
+        );
         return ExchangeResult.failure(_message(e));
       }
 
@@ -466,7 +474,15 @@ class ExchangeService {
           stockReason: stockReason,
           stockNotePrefix: groupId,
         );
-      } catch (e) {
+      } catch (e, s) {
+        AppLogger.error(
+          module: LogModule.exchange,
+          event: 'EXCHANGE_RETURN_FAILED',
+          title: 'Return half of the exchange could not be saved',
+          error: e,
+          stack: s,
+          extra: {'saleId': originalSaleId, 'variantId': returnedVariantId},
+        );
         return ExchangeResult.failure(_message(e));
       }
 
@@ -485,11 +501,22 @@ class ExchangeService {
           quote: q,
           paymentMethod: paymentMethod,
         );
-      } catch (e) {
+      } catch (e, s) {
         // The return stands on its own and is correct. Surface the failure
         // rather than trying to unwind it — `findIncomplete` will show this
         // pair as needing attention.
-        debugPrint('Exchange replacement failed for $groupId: $e');
+        AppLogger.error(
+          module: LogModule.exchange,
+          event: 'EXCHANGE_REPLACEMENT_FAILED',
+          title: 'Return saved but the replacement sale could not be created',
+          error: e,
+          stack: s,
+          extra: {
+            'invoiceNo': replacementNumber,
+            'saleId': originalSaleId,
+            'variantId': replacementVariantId,
+          },
+        );
         return ExchangeResult.failure(
           'The return was recorded but the replacement could not be created. '
           'Exchange $groupId is incomplete.',

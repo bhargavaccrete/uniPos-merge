@@ -1,3 +1,4 @@
+import 'package:billberrylite/core/logging/logging.dart';
 import 'package:flutter/material.dart';
 import 'package:billberrylite/presentation/screens/retail/retail_day_guard.dart';
 import 'package:flutter/services.dart';
@@ -240,6 +241,7 @@ class _ExchangeScreenState extends State<ExchangeScreen> {
     );
     if (!confirmed || !mounted) return;
 
+    AppLogger.step('Confirm exchange pressed');
     setState(() => _isProcessing = true);
 
     final result = await _exchangeService.processExchange(

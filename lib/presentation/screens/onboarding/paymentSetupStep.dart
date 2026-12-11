@@ -1,3 +1,4 @@
+import 'package:billberrylite/core/logging/logging.dart';
 import 'dart:async';
 import 'package:billberrylite/presentation/widget/componets/common/wizard_step_header.dart';
 import 'package:flutter/material.dart';
@@ -357,8 +358,14 @@ class _PaymentSetupStepState extends State<PaymentSetupStep> {
     try {
       await _store.init();
       await _applyCountryDefaultsOnce();
-    } catch (e) {
-      debugPrint('PaymentSetupStep: Error during init: $e');
+    } catch (e, logStack) {
+      AppLogger.warning(
+        module: LogModule.settings,
+        event: 'PAYMENT_SETUP_INIT_FAILED',
+        title: 'Error during init',
+        error: e,
+        stack: logStack,
+      );
     }
     if (mounted) setState(() => _isInitialized = true);
   }

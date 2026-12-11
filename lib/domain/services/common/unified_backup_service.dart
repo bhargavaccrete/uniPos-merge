@@ -1,3 +1,4 @@
+import 'package:billberrylite/core/logging/logging.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:archive/archive.dart';
@@ -567,6 +568,12 @@ class UnifiedBackupService {
       return await _noteSaved(await _createZipBackup(data,
           saveToDownloads: true, includeImages: includeImages, daily: daily));
     } catch (e, stackTrace) {
+      AppLogger.warning(
+          module: LogModule.backup,
+          event: 'BACKUP_SAVE_FAILED',
+          title: 'Backup could not be saved to Downloads',
+          error: e,
+          stack: stackTrace);
       debugPrint("❌ Auto-save backup failed: $e");
       debugPrint("Stack trace: $stackTrace");
       lastExportError ??= backupFailureMessage(e);
@@ -670,7 +677,13 @@ class UnifiedBackupService {
 
       debugPrint("✅ Web backup downloaded: $fileName");
       return fileName;
-    } catch (e) {
+    } catch (e, stackTrace) {
+      AppLogger.warning(
+          module: LogModule.backup,
+          event: 'BACKUP_SAVE_FAILED',
+          title: 'Backup could not be downloaded (web)',
+          error: e,
+          stack: stackTrace);
       debugPrint("❌ Web backup failed: $e");
       return null;
     }
@@ -701,6 +714,12 @@ class UnifiedBackupService {
       return await _noteSaved(
           await _createZipBackup(data, customPath: folderPath));
     } catch (e, stackTrace) {
+      AppLogger.warning(
+          module: LogModule.backup,
+          event: 'BACKUP_SAVE_FAILED',
+          title: 'Backup could not be saved to the chosen folder',
+          error: e,
+          stack: stackTrace);
       debugPrint("❌ Custom folder backup failed: $e");
       debugPrint("Stack trace: $stackTrace");
       lastExportError ??= backupFailureMessage(e);
@@ -722,8 +741,14 @@ class UnifiedBackupService {
         }
         if (f.lastModifiedSync().isBefore(cutoff)) f.deleteSync();
       }
-    } catch (e) {
-      debugPrint("⚠️ Old share copies not removed: $e");
+    } catch (e, logStack) {
+      AppLogger.warning(
+        module: LogModule.backup,
+        event: 'OLD_SHARE_COPIES_REMOVE_FAILED',
+        title: 'Old share copies not removed',
+        error: e,
+        stack: logStack,
+      );
     }
   }
 
@@ -747,7 +772,13 @@ class UnifiedBackupService {
       _removeOldShareCopies(cacheDir);
       return await _noteSaved(
           await _createZipBackup(data, customPath: cacheDir.path));
-    } catch (e) {
+    } catch (e, stackTrace) {
+      AppLogger.warning(
+          module: LogModule.backup,
+          event: 'BACKUP_SHARE_FAILED',
+          title: 'Backup could not be shared',
+          error: e,
+          stack: stackTrace);
       debugPrint("❌ exportToShare failed: $e");
       lastExportError ??= backupFailureMessage(e);
       return null;
@@ -787,6 +818,12 @@ class UnifiedBackupService {
       final file = File(picked.files.single.path!);
       return await importFromFilePath(context, file.path);
     } catch (e, stackTrace) {
+      AppLogger.error(
+          module: LogModule.backup,
+          event: 'RESTORE_FAILED',
+          title: 'Backup could not be restored',
+          error: e,
+          stack: stackTrace);
       debugPrint("❌ Import failed: $e");
       debugPrint("Stack trace: $stackTrace");
       return false;
@@ -837,11 +874,23 @@ class UnifiedBackupService {
       await _restoreDecodedBackup(decoded.data, images: decoded.images);
       debugPrint("✅ Web import completed!");
       return true;
-    } on RestoreFailedException catch (e) {
+    } on RestoreFailedException catch (e, stackTrace) {
+      AppLogger.error(
+          module: LogModule.backup,
+          event: 'RESTORE_WRITE_FAILED',
+          title: 'Restore failed while writing data (web)',
+          error: e,
+          stack: stackTrace);
       debugPrint("❌ Web import failed while writing: $e");
       await promptRestartAfterFailedRestore(e);
       return false;
     } catch (e, st) {
+      AppLogger.error(
+          module: LogModule.backup,
+          event: 'RESTORE_FAILED',
+          title: 'Backup could not be restored (web)',
+          error: e,
+          stack: st);
       debugPrint("❌ Web import failed: $e\n$st");
       _showImportError(context, e);
       return false;
@@ -856,6 +905,7 @@ class UnifiedBackupService {
   /// asks for it in the usual dialog.
   static Future<bool> importFromFilePath(BuildContext context, String filePath,
       {String? password, bool fromRecovery = false}) async {
+    AppLogger.step('Restore from backup file started');
     try {
       final file = File(filePath);
       debugPrint("📦 Importing from file: $filePath");
@@ -886,11 +936,23 @@ class UnifiedBackupService {
 
       debugPrint("✅ Import completed successfully!");
       return true;
-    } on RestoreFailedException catch (e) {
+    } on RestoreFailedException catch (e, stackTrace) {
+      AppLogger.error(
+          module: LogModule.backup,
+          event: 'RESTORE_WRITE_FAILED',
+          title: 'Restore failed while writing data',
+          error: e,
+          stack: stackTrace);
       debugPrint("❌ Import failed while writing: $e");
       await promptRestartAfterFailedRestore(e);
       return false;
     } catch (e, stackTrace) {
+      AppLogger.error(
+          module: LogModule.backup,
+          event: 'RESTORE_FAILED',
+          title: 'Backup file could not be restored',
+          error: e,
+          stack: stackTrace);
       debugPrint("❌ Import from file path failed: $e");
       debugPrint("Stack trace: $stackTrace");
       _showImportError(context, e);
@@ -1239,8 +1301,14 @@ class UnifiedBackupService {
       // same box lives below in the `isRetail` branch, under the same key.
       try {
         exportMap["taxes"] = Hive.box<Tax>(HiveBoxNames.tax).values.map((e) => _deepCleanMap(e.toMap()) as Map<String, dynamic>).toList();
-      } catch (e) {
-        debugPrint("⚠️ Tax box not found: $e");
+      } catch (e, logStack) {
+        AppLogger.warning(
+          module: LogModule.backup,
+          event: 'TAX_BOX_MISSING',
+          title: 'Tax box not found',
+          error: e,
+          stack: logStack,
+        );
         exportMap["taxes"] = [];
         _exportFailures.add("taxes");
       }
@@ -1249,8 +1317,14 @@ class UnifiedBackupService {
       try {
         final expenseCatBox = Hive.box<ExpenseCategory>(HiveBoxNames.getExpenseCategoryBox(isRetail));
         exportMap["expenseCategories"] = expenseCatBox.values.map((e) => _deepCleanMap(e.toMap()) as Map<String, dynamic>).toList();
-      } catch (e) {
-        debugPrint("⚠️ Expense category box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Expense category',
+          error: e,
+          stack: logStack,
+        );
         exportMap["expenseCategories"] = [];
         _exportFailures.add("expenseCategories");
       }
@@ -1259,8 +1333,14 @@ class UnifiedBackupService {
       try {
         final expenseBox = Hive.box<Expense>(HiveBoxNames.getExpenseBox(isRetail));
         exportMap["expenses"] = expenseBox.values.map((e) => _deepCleanMap(e.toMap()) as Map<String, dynamic>).toList();
-      } catch (e) {
-        debugPrint("⚠️ Expense box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Expense',
+          error: e,
+          stack: logStack,
+        );
         exportMap["expenses"] = [];
         _exportFailures.add("expenses");
       }
@@ -1268,8 +1348,14 @@ class UnifiedBackupService {
       // Tables
       try {
         exportMap["tables"] = Hive.box<TableModel>("tablesBox").values.map((e) => _deepCleanMap(e.toMap()) as Map<String, dynamic>).toList();
-      } catch (e) {
-        debugPrint("⚠️ Tables box not found: $e");
+      } catch (e, logStack) {
+        AppLogger.warning(
+          module: LogModule.backup,
+          event: 'TABLES_BOX_MISSING',
+          title: 'Tables box not found',
+          error: e,
+          stack: logStack,
+        );
         exportMap["tables"] = [];
         _exportFailures.add("tables");
       }
@@ -1279,8 +1365,14 @@ class UnifiedBackupService {
         final eodBoxName = isRetail ? 'eodBox' : 'restaurant_eodBox';
         final eodBox = Hive.box<EndOfDayReport>(eodBoxName);
         exportMap["eodReports"] = eodBox.values.map((e) => _deepCleanMap(e.toMap()) as Map<String, dynamic>).toList();
-      } catch (e) {
-        debugPrint("⚠️ EOD box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include EOD',
+          error: e,
+          stack: logStack,
+        );
         exportMap["eodReports"] = [];
         _exportFailures.add("eodReports");
       }
@@ -1288,8 +1380,14 @@ class UnifiedBackupService {
       // Current Orders
       try {
         exportMap["orders"] = Hive.box<OrderModel>("orderBox").values.map((e) => _deepCleanMap(e.toMap()) as Map<String, dynamic>).toList();
-      } catch (e) {
-        debugPrint("⚠️ Orders box not found: $e");
+      } catch (e, logStack) {
+        AppLogger.warning(
+          module: LogModule.backup,
+          event: 'ORDERS_BOX_MISSING',
+          title: 'Orders box not found',
+          error: e,
+          stack: logStack,
+        );
         exportMap["orders"] = [];
         _exportFailures.add("orders");
       }
@@ -1298,8 +1396,14 @@ class UnifiedBackupService {
       try {
         exportMap["restaurantCart"] = Hive.box<CartItem>(HiveBoxNames.restaurantCart).values.map((e) => _deepCleanMap(e.toMap()) as Map<String, dynamic>).toList();
         debugPrint("📦 Restaurant Cart exported: ${exportMap["restaurantCart"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Restaurant Cart box not found: $e");
+      } catch (e, logStack) {
+        AppLogger.warning(
+          module: LogModule.backup,
+          event: 'RESTAURANT_CART_BOX_MISSING',
+          title: 'Restaurant Cart box not found',
+          error: e,
+          stack: logStack,
+        );
         exportMap["restaurantCart"] = [];
         _exportFailures.add("restaurantCart");
       }
@@ -1313,8 +1417,14 @@ class UnifiedBackupService {
         }
         exportMap["appCounters"] = [countersMap];
         debugPrint("📦 App Counters exported: ${countersMap.keys.length} entries");
-      } catch (e) {
-        debugPrint("⚠️ App Counters box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include App Counters',
+          error: e,
+          stack: logStack,
+        );
         exportMap["appCounters"] = [];
         _exportFailures.add("appCounters");
       }
@@ -1324,8 +1434,14 @@ class UnifiedBackupService {
         final box = Hive.box<TestBillModel>(HiveBoxNames.testBillBox);
         exportMap["testBillBox"] = box.values.map((TestBillModel e) => _deepCleanMap(e.toMap()) as Map<String, dynamic>).toList();
         debugPrint("📦 Test Bill Box exported: ${exportMap["testBillBox"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Test Bill Box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Test Bill',
+          error: e,
+          stack: logStack,
+        );
         exportMap["testBillBox"] = [];
         _exportFailures.add("testBillBox");
       }
@@ -1337,8 +1453,14 @@ class UnifiedBackupService {
             .map((e) => _deepCleanMap(e.toMap()) as Map<String, dynamic>)
             .toList();
         debugPrint("📦 Shifts exported: ${exportMap["shifts"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Shifts box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Shifts',
+          error: e,
+          stack: logStack,
+        );
         exportMap["shifts"] = [];
         _exportFailures.add("shifts");
       }
@@ -1350,8 +1472,14 @@ class UnifiedBackupService {
             .map((e) => _deepCleanMap(e.toMap()) as Map<String, dynamic>)
             .toList();
         debugPrint("📦 Cash Movements exported: ${exportMap["cashMovements"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Cash Movements box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Cash Movements',
+          error: e,
+          stack: logStack,
+        );
         exportMap["cashMovements"] = [];
         _exportFailures.add("cashMovements");
       }
@@ -1363,8 +1491,14 @@ class UnifiedBackupService {
             .map((e) => _deepCleanMap(e.toMap()) as Map<String, dynamic>)
             .toList();
         debugPrint("📦 Cash Handovers exported: ${exportMap["cashHandovers"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Cash Handovers box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Cash Handovers',
+          error: e,
+          stack: logStack,
+        );
         exportMap["cashHandovers"] = [];
         _exportFailures.add("cashHandovers");
       }
@@ -1379,8 +1513,14 @@ class UnifiedBackupService {
             .map((e) => _deepCleanMap(e.toMap()) as Map<String, dynamic>)
             .toList();
         debugPrint("📦 Customers exported: ${exportMap["customers"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Customers box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Customers',
+          error: e,
+          stack: logStack,
+        );
         exportMap["customers"] = [];
         _exportFailures.add("customers");
       }
@@ -1392,14 +1532,26 @@ class UnifiedBackupService {
         for (final order in pastOrderBox.values) {
           try {
             pastOrdersList.add(_deepCleanMap(order.toMap()) as Map<String, dynamic>);
-          } catch (e) {
-            debugPrint("⚠️ Error converting order ${order.id}: $e");
+          } catch (e, logStack) {
+            AppLogger.warning(
+              module: LogModule.backup,
+              event: 'CONVERTING_ORDER_FAILED',
+              title: 'Error converting order',
+              error: e,
+              stack: logStack,
+            );
           }
         }
         exportMap["pastOrders"] = pastOrdersList;
         debugPrint("📦 Past Orders exported: ${pastOrdersList.length}");
-      } catch (e) {
-        debugPrint("❌ Error exporting past orders: $e");
+      } catch (e, logStack) {
+        AppLogger.warning(
+          module: LogModule.backup,
+          event: 'PAST_ORDERS_EXPORT_FAILED',
+          title: 'Error exporting past orders',
+          error: e,
+          stack: logStack,
+        );
         exportMap["pastOrders"] = [];
         _exportFailures.add("pastOrders");
       }
@@ -1411,8 +1563,14 @@ class UnifiedBackupService {
             .map((e) => _deepCleanMap(e.toMap()) as Map<String, dynamic>)
             .toList();
         debugPrint("📦 Printers exported: ${exportMap["printers"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Printers box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Printers',
+          error: e,
+          stack: logStack,
+        );
         exportMap["printers"] = [];
         _exportFailures.add("printers");
       }
@@ -1424,8 +1582,14 @@ class UnifiedBackupService {
             .map((e) => _deepCleanMap(e.toMap()) as Map<String, dynamic>)
             .toList();
         debugPrint("📦 Sessions exported: ${exportMap["restaurantSessions"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Sessions box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Sessions',
+          error: e,
+          stack: logStack,
+        );
         exportMap["restaurantSessions"] = [];
         _exportFailures.add("restaurantSessions");
       }
@@ -1441,8 +1605,14 @@ class UnifiedBackupService {
         }
         exportMap["dayManagement"] = [dayMgmtMap];
         debugPrint("📦 Day Management exported: ${dayMgmtMap.keys.length} entries");
-      } catch (e) {
-        debugPrint("⚠️ Day Management box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Day Management',
+          error: e,
+          stack: logStack,
+        );
         exportMap["dayManagement"] = [];
         _exportFailures.add("dayManagement");
       }
@@ -1454,8 +1624,14 @@ class UnifiedBackupService {
             .map((e) => _deepCleanMap(e.toMap()) as Map<String, dynamic>)
             .toList();
         debugPrint("📦 Item cancellations exported: ${exportMap["itemCancellations"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Item cancellations box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Item cancellations',
+          error: e,
+          stack: logStack,
+        );
         exportMap["itemCancellations"] = [];
         _exportFailures.add("itemCancellations");
       }
@@ -1467,8 +1643,14 @@ class UnifiedBackupService {
             .map((e) => _deepCleanMap(e.toMap()) as Map<String, dynamic>)
             .toList();
         debugPrint("Attendance exported: ${exportMap["restaurantAttendance"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Attendance box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Attendance',
+          error: e,
+          stack: logStack,
+        );
         exportMap["restaurantAttendance"] = [];
         _exportFailures.add("restaurantAttendance");
       }
@@ -1477,8 +1659,14 @@ class UnifiedBackupService {
       try {
         exportMap["recipes"] = Hive.box<RecipeModel>(HiveBoxNames.restaurantRecipes).values.map((e) => e.toMap()).toList();
         debugPrint("📦 Recipes exported: ${exportMap["recipes"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Recipes box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Recipes',
+          error: e,
+          stack: logStack,
+        );
         exportMap["recipes"] = [];
         _exportFailures.add("recipes");
       }
@@ -1486,8 +1674,14 @@ class UnifiedBackupService {
       try {
         exportMap["recipeProductions"] = Hive.box<RecipeProductionModel>(HiveBoxNames.restaurantRecipeProductions).values.map((e) => e.toMap()).toList();
         debugPrint("📦 Recipe Productions exported: ${exportMap["recipeProductions"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Recipe Productions box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Recipe Productions',
+          error: e,
+          stack: logStack,
+        );
         exportMap["recipeProductions"] = [];
         _exportFailures.add("recipeProductions");
       }
@@ -1502,16 +1696,28 @@ class UnifiedBackupService {
                 .map((e) => _deepCleanMap(e.toMap()) as Map<String, dynamic>)
                 .toList();
         debugPrint("📦 Stock movements exported: ${exportMap["stockMovements"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Stock movements box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Stock movements',
+          error: e,
+          stack: logStack,
+        );
       }
 
       // Restaurant Suppliers, Purchase Orders & GRNs
       try {
         exportMap["restaurantSuppliers"] = Hive.box<RestaurantSupplierModel>(HiveBoxNames.restaurantSuppliers).values.map((e) => e.toMap()).toList();
         debugPrint("📦 Restaurant Suppliers exported: ${exportMap["restaurantSuppliers"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Restaurant Suppliers box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Restaurant Suppliers',
+          error: e,
+          stack: logStack,
+        );
         exportMap["restaurantSuppliers"] = [];
         _exportFailures.add("restaurantSuppliers");
       }
@@ -1519,8 +1725,14 @@ class UnifiedBackupService {
       try {
         exportMap["restaurantPurchaseOrders"] = Hive.box<RestaurantPurchaseOrderModel>(HiveBoxNames.restaurantPurchaseOrders).values.map((e) => e.toMap()).toList();
         debugPrint("📦 Restaurant Purchase Orders exported: ${exportMap["restaurantPurchaseOrders"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Restaurant Purchase Orders box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Restaurant Purchase Orders',
+          error: e,
+          stack: logStack,
+        );
         exportMap["restaurantPurchaseOrders"] = [];
         _exportFailures.add("restaurantPurchaseOrders");
       }
@@ -1528,8 +1740,14 @@ class UnifiedBackupService {
       try {
         exportMap["restaurantPurchaseOrderItems"] = Hive.box<RestaurantPurchaseOrderItemModel>(HiveBoxNames.restaurantPurchaseOrderItems).values.map((e) => e.toMap()).toList();
         debugPrint("📦 Restaurant Purchase Order Items exported: ${exportMap["restaurantPurchaseOrderItems"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Restaurant Purchase Order Items box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Restaurant Purchase Order Items',
+          error: e,
+          stack: logStack,
+        );
         exportMap["restaurantPurchaseOrderItems"] = [];
         _exportFailures.add("restaurantPurchaseOrderItems");
       }
@@ -1537,8 +1755,14 @@ class UnifiedBackupService {
       try {
         exportMap["restaurantGrns"] = Hive.box<RestaurantGRNModel>(HiveBoxNames.restaurantGrns).values.map((e) => e.toMap()).toList();
         debugPrint("📦 Restaurant GRNs exported: ${exportMap["restaurantGrns"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Restaurant GRNs box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Restaurant GRNs',
+          error: e,
+          stack: logStack,
+        );
         exportMap["restaurantGrns"] = [];
         _exportFailures.add("restaurantGrns");
       }
@@ -1546,8 +1770,14 @@ class UnifiedBackupService {
       try {
         exportMap["restaurantGrnItems"] = Hive.box<RestaurantGRNItemModel>(HiveBoxNames.restaurantGrnItems).values.map((e) => e.toMap()).toList();
         debugPrint("📦 Restaurant GRN Items exported: ${exportMap["restaurantGrnItems"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Restaurant GRN Items box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Restaurant GRN Items',
+          error: e,
+          stack: logStack,
+        );
         exportMap["restaurantGrnItems"] = [];
         _exportFailures.add("restaurantGrnItems");
       }
@@ -1557,8 +1787,14 @@ class UnifiedBackupService {
       try {
         exportMap["restaurantSupplierLedger"] = Hive.box<RestaurantSupplierLedgerEntryModel>(HiveBoxNames.restaurantSupplierLedger).values.map((e) => e.toMap()).toList();
         debugPrint("📦 Restaurant Supplier Ledger exported: ${exportMap["restaurantSupplierLedger"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Restaurant Supplier Ledger box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Restaurant Supplier Ledger',
+          error: e,
+          stack: logStack,
+        );
         exportMap["restaurantSupplierLedger"] = [];
         _exportFailures.add("restaurantSupplierLedger");
       }
@@ -1570,8 +1806,14 @@ class UnifiedBackupService {
       try {
         exportMap["restaurantPurchaseReturns"] = Hive.box<RestaurantPurchaseReturnModel>(HiveBoxNames.restaurantPurchaseReturns).values.map((e) => e.toMap()).toList();
         debugPrint("📦 Restaurant Purchase Returns exported: ${exportMap["restaurantPurchaseReturns"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Restaurant Purchase Returns box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Restaurant Purchase Returns',
+          error: e,
+          stack: logStack,
+        );
         exportMap["restaurantPurchaseReturns"] = [];
         _exportFailures.add("restaurantPurchaseReturns");
       }
@@ -1579,8 +1821,14 @@ class UnifiedBackupService {
       try {
         exportMap["restaurantPurchaseReturnItems"] = Hive.box<RestaurantPurchaseReturnItemModel>(HiveBoxNames.restaurantPurchaseReturnItems).values.map((e) => e.toMap()).toList();
         debugPrint("📦 Restaurant Purchase Return Items exported: ${exportMap["restaurantPurchaseReturnItems"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Restaurant Purchase Return Items box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Restaurant Purchase Return Items',
+          error: e,
+          stack: logStack,
+        );
         exportMap["restaurantPurchaseReturnItems"] = [];
         _exportFailures.add("restaurantPurchaseReturnItems");
       }
@@ -1588,8 +1836,14 @@ class UnifiedBackupService {
       try {
         exportMap["restaurantSupplierClaims"] = Hive.box<RestaurantSupplierClaimModel>(HiveBoxNames.restaurantSupplierClaims).values.map((e) => e.toMap()).toList();
         debugPrint("📦 Restaurant Supplier Claims exported: ${exportMap["restaurantSupplierClaims"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Restaurant Supplier Claims box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Restaurant Supplier Claims',
+          error: e,
+          stack: logStack,
+        );
         exportMap["restaurantSupplierClaims"] = [];
         _exportFailures.add("restaurantSupplierClaims");
       }
@@ -1597,8 +1851,14 @@ class UnifiedBackupService {
       try {
         exportMap["restaurantSupplierClaimItems"] = Hive.box<RestaurantSupplierClaimItemModel>(HiveBoxNames.restaurantSupplierClaimItems).values.map((e) => e.toMap()).toList();
         debugPrint("📦 Restaurant Supplier Claim Items exported: ${exportMap["restaurantSupplierClaimItems"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Restaurant Supplier Claim Items box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Restaurant Supplier Claim Items',
+          error: e,
+          stack: logStack,
+        );
         exportMap["restaurantSupplierClaimItems"] = [];
         _exportFailures.add("restaurantSupplierClaimItems");
       }
@@ -1606,8 +1866,14 @@ class UnifiedBackupService {
       try {
         exportMap["restaurantInventoryLosses"] = Hive.box<RestaurantInventoryLossModel>(HiveBoxNames.restaurantInventoryLosses).values.map((e) => e.toMap()).toList();
         debugPrint("📦 Restaurant Inventory Losses exported: ${exportMap["restaurantInventoryLosses"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Restaurant Inventory Losses box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Restaurant Inventory Losses',
+          error: e,
+          stack: logStack,
+        );
         exportMap["restaurantInventoryLosses"] = [];
         _exportFailures.add("restaurantInventoryLosses");
       }
@@ -1615,8 +1881,14 @@ class UnifiedBackupService {
       try {
         exportMap["restaurantStockTakes"] = Hive.box<RestaurantStockTakeModel>(HiveBoxNames.restaurantStockTakes).values.map((e) => e.toMap()).toList();
         debugPrint("📦 Restaurant Stock Takes exported: ${exportMap["restaurantStockTakes"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Restaurant Stock Takes box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Restaurant Stock Takes',
+          error: e,
+          stack: logStack,
+        );
         exportMap["restaurantStockTakes"] = [];
         _exportFailures.add("restaurantStockTakes");
       }
@@ -1624,8 +1896,14 @@ class UnifiedBackupService {
       try {
         exportMap["restaurantStockTakeItems"] = Hive.box<RestaurantStockTakeItemModel>(HiveBoxNames.restaurantStockTakeItems).values.map((e) => e.toMap()).toList();
         debugPrint("📦 Restaurant Stock Take Items exported: ${exportMap["restaurantStockTakeItems"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Restaurant Stock Take Items box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Restaurant Stock Take Items',
+          error: e,
+          stack: logStack,
+        );
         exportMap["restaurantStockTakeItems"] = [];
         _exportFailures.add("restaurantStockTakeItems");
       }
@@ -1642,8 +1920,14 @@ class UnifiedBackupService {
           map.remove('imageBytes');
           return map;
         }).toList();
-      } catch (e) {
-        debugPrint("⚠️ Products box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Products',
+          error: e,
+          stack: logStack,
+        );
         exportMap["products"] = [];
         _exportFailures.add("products");
       }
@@ -1651,8 +1935,14 @@ class UnifiedBackupService {
       // Variants
       try {
         exportMap["variants"] = Hive.box<VarianteModel>(HiveBoxNames.variants).values.map((e) => e.toMap()).toList();
-      } catch (e) {
-        debugPrint("⚠️ Variants box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Variants',
+          error: e,
+          stack: logStack,
+        );
         exportMap["variants"] = [];
         _exportFailures.add("variants");
       }
@@ -1671,8 +1961,14 @@ class UnifiedBackupService {
         }
         exportMap["appCounters"] = [countersMap];
         debugPrint("App Counters exported: ${countersMap.keys.length} entries");
-      } catch (e) {
-        debugPrint("App Counters box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include App Counters',
+          error: e,
+          stack: logStack,
+        );
         exportMap["appCounters"] = [];
         _exportFailures.add("appCounters");
       }
@@ -1680,8 +1976,14 @@ class UnifiedBackupService {
       // Sales
       try {
         exportMap["sales"] = Hive.box<SaleModel>(HiveBoxNames.sales).values.map((e) => e.toMap()).toList();
-      } catch (e) {
-        debugPrint("⚠️ Sales box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Sales',
+          error: e,
+          stack: logStack,
+        );
         exportMap["sales"] = [];
         _exportFailures.add("sales");
       }
@@ -1689,8 +1991,14 @@ class UnifiedBackupService {
       // Sale Items
       try {
         exportMap["saleItems"] = Hive.box<SaleItemModel>(HiveBoxNames.saleItems).values.map((e) => e.toMap()).toList();
-      } catch (e) {
-        debugPrint("⚠️ Sale Items box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Sale Items',
+          error: e,
+          stack: logStack,
+        );
         exportMap["saleItems"] = [];
         _exportFailures.add("saleItems");
       }
@@ -1698,8 +2006,14 @@ class UnifiedBackupService {
       // Customers — shared box (restaurant + retail)
       try {
         exportMap["customers"] = Hive.box<Customer>(HiveBoxNames.customer).values.map((e) => e.toMap()).toList();
-      } catch (e) {
-        debugPrint("⚠️ Customers box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Customers',
+          error: e,
+          stack: logStack,
+        );
         exportMap["customers"] = [];
         _exportFailures.add("customers");
       }
@@ -1707,8 +2021,14 @@ class UnifiedBackupService {
       // Suppliers
       try {
         exportMap["suppliers"] = Hive.box<SupplierModel>(HiveBoxNames.suppliers).values.map((e) => e.toMap()).toList();
-      } catch (e) {
-        debugPrint("⚠️ Suppliers box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Suppliers',
+          error: e,
+          stack: logStack,
+        );
         exportMap["suppliers"] = [];
         _exportFailures.add("suppliers");
       }
@@ -1716,8 +2036,14 @@ class UnifiedBackupService {
       // Supplier balance journal — the history behind each currentBalance.
       try {
         exportMap["supplierLedger"] = Hive.box<SupplierLedgerEntryModel>(HiveBoxNames.supplierLedger).values.map((e) => e.toMap()).toList();
-      } catch (e) {
-        debugPrint("⚠️ Supplier ledger box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Supplier ledger',
+          error: e,
+          stack: logStack,
+        );
         exportMap["supplierLedger"] = [];
         _exportFailures.add("supplierLedger");
       }
@@ -1753,8 +2079,14 @@ class UnifiedBackupService {
                 .values
                 .map((e) => e.toMap())
                 .toList();
-      } catch (e) {
-        debugPrint("⚠️ Damaged-goods boxes error: $e");
+      } catch (e, logStack) {
+        AppLogger.warning(
+          module: LogModule.backup,
+          event: 'DAMAGED_GOODS_BOXES_FAILED',
+          title: 'Damaged-goods boxes error',
+          error: e,
+          stack: logStack,
+        );
         exportMap["purchaseReturns"] = [];
         _exportFailures.add("purchaseReturns");
         exportMap["purchaseReturnItems"] = [];
@@ -1776,8 +2108,14 @@ class UnifiedBackupService {
                 .values
                 .map((e) => _deepCleanMap(e.toMap()) as Map<String, dynamic>)
                 .toList();
-      } catch (e) {
-        debugPrint("⚠️ Stock movements box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Stock movements',
+          error: e,
+          stack: logStack,
+        );
         exportMap["stockMovements"] = [];
         _exportFailures.add("stockMovements");
       }
@@ -1791,8 +2129,14 @@ class UnifiedBackupService {
                 .values
                 .map((e) => _deepCleanMap(e.toMap()) as Map<String, dynamic>)
                 .toList();
-      } catch (e) {
-        debugPrint("⚠️ Cash movements box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Cash movements',
+          error: e,
+          stack: logStack,
+        );
         exportMap["cashMovements"] = [];
         _exportFailures.add("cashMovements");
       }
@@ -1811,8 +2155,14 @@ class UnifiedBackupService {
                 .values
                 .map((e) => e.toMap())
                 .toList();
-      } catch (e) {
-        debugPrint("⚠️ Stock take boxes error: $e");
+      } catch (e, logStack) {
+        AppLogger.warning(
+          module: LogModule.backup,
+          event: 'STOCK_TAKE_BOXES_FAILED',
+          title: 'Stock take boxes error',
+          error: e,
+          stack: logStack,
+        );
         exportMap["stockTakes"] = [];
         _exportFailures.add("stockTakes");
         exportMap["stockTakeItems"] = [];
@@ -1823,8 +2173,14 @@ class UnifiedBackupService {
       try {
         final catBox = Hive.box<String>(HiveBoxNames.retailCategories);
         exportMap["categories"] = catBox.values.map((c) => {'name': c}).toList();
-      } catch (e) {
-        debugPrint("⚠️ Retail Categories box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Retail Categories',
+          error: e,
+          stack: logStack,
+        );
         exportMap["categories"] = [];
         _exportFailures.add("categories");
       }
@@ -1833,8 +2189,14 @@ class UnifiedBackupService {
       try {
         exportMap["cartItems"] = Hive.box<CartItemModel>(HiveBoxNames.cartItems).values.map((e) => e.toMap()).toList();
         debugPrint("📦 Cart Items exported: ${exportMap["cartItems"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Cart Items box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Cart Items',
+          error: e,
+          stack: logStack,
+        );
         exportMap["cartItems"] = [];
         _exportFailures.add("cartItems");
       }
@@ -1845,8 +2207,14 @@ class UnifiedBackupService {
         final eodBox = Hive.box<EndOfDayReport>(eodBoxName);
         exportMap["eodReports"] = eodBox.values.map((e) => e.toMap()).toList();
         debugPrint("📦 Retail EOD Reports exported: ${exportMap["eodReports"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Retail EOD box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Retail EOD',
+          error: e,
+          stack: logStack,
+        );
         exportMap["eodReports"] = [];
         _exportFailures.add("eodReports");
       }
@@ -1856,8 +2224,14 @@ class UnifiedBackupService {
         final expenseCatBox = Hive.box<ExpenseCategory>(HiveBoxNames.getExpenseCategoryBox(isRetail));
         exportMap["expenseCategories"] = expenseCatBox.values.map((e) => e.toMap()).toList();
         debugPrint("📦 Retail Expense Categories exported: ${exportMap["expenseCategories"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Retail Expense category box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Retail Expense category',
+          error: e,
+          stack: logStack,
+        );
         exportMap["expenseCategories"] = [];
         _exportFailures.add("expenseCategories");
       }
@@ -1867,8 +2241,14 @@ class UnifiedBackupService {
         final expenseBox = Hive.box<Expense>(HiveBoxNames.getExpenseBox(isRetail));
         exportMap["expenses"] = expenseBox.values.map((e) => e.toMap()).toList();
         debugPrint("📦 Retail Expenses exported: ${exportMap["expenses"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Retail Expense box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Retail Expense',
+          error: e,
+          stack: logStack,
+        );
         exportMap["expenses"] = [];
         _exportFailures.add("expenses");
       }
@@ -1877,8 +2257,14 @@ class UnifiedBackupService {
       try {
         exportMap["holdSales"] = Hive.box<HoldSaleModel>(HiveBoxNames.holdSales).values.map((e) => e.toMap()).toList();
         debugPrint("📦 Hold Sales exported: ${exportMap["holdSales"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Hold Sales box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Hold Sales',
+          error: e,
+          stack: logStack,
+        );
         exportMap["holdSales"] = [];
         _exportFailures.add("holdSales");
       }
@@ -1886,8 +2272,14 @@ class UnifiedBackupService {
       try {
         exportMap["holdSaleItems"] = Hive.box<HoldSaleItemModel>(HiveBoxNames.holdSaleItems).values.map((e) => e.toMap()).toList();
         debugPrint("📦 Hold Sale Items exported: ${exportMap["holdSaleItems"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Hold Sale Items box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Hold Sale Items',
+          error: e,
+          stack: logStack,
+        );
         exportMap["holdSaleItems"] = [];
         _exportFailures.add("holdSaleItems");
       }
@@ -1896,8 +2288,14 @@ class UnifiedBackupService {
       try {
         exportMap["purchaseOrders"] = Hive.box<PurchaseOrderModel>(HiveBoxNames.purchaseOrders).values.map((e) => e.toMap()).toList();
         debugPrint("📦 Purchase Orders exported: ${exportMap["purchaseOrders"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Purchase Orders box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Purchase Orders',
+          error: e,
+          stack: logStack,
+        );
         exportMap["purchaseOrders"] = [];
         _exportFailures.add("purchaseOrders");
       }
@@ -1905,8 +2303,14 @@ class UnifiedBackupService {
       try {
         exportMap["purchaseOrderItems"] = Hive.box<PurchaseOrderItemModel>(HiveBoxNames.purchaseOrderItems).values.map((e) => e.toMap()).toList();
         debugPrint("📦 Purchase Order Items exported: ${exportMap["purchaseOrderItems"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Purchase Order Items box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Purchase Order Items',
+          error: e,
+          stack: logStack,
+        );
         exportMap["purchaseOrderItems"] = [];
         _exportFailures.add("purchaseOrderItems");
       }
@@ -1915,8 +2319,14 @@ class UnifiedBackupService {
       try {
         exportMap["grns"] = Hive.box<GRNModel>(HiveBoxNames.grns).values.map((e) => e.toMap()).toList();
         debugPrint("📦 GRNs exported: ${exportMap["grns"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ GRNs box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include GRNs',
+          error: e,
+          stack: logStack,
+        );
         exportMap["grns"] = [];
         _exportFailures.add("grns");
       }
@@ -1924,8 +2334,14 @@ class UnifiedBackupService {
       try {
         exportMap["grnItems"] = Hive.box<GRNItemModel>(HiveBoxNames.grnItems).values.map((e) => e.toMap()).toList();
         debugPrint("📦 GRN Items exported: ${exportMap["grnItems"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ GRN Items box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include GRN Items',
+          error: e,
+          stack: logStack,
+        );
         exportMap["grnItems"] = [];
         _exportFailures.add("grnItems");
       }
@@ -1934,8 +2350,14 @@ class UnifiedBackupService {
       try {
         exportMap["bundles"] = Hive.box<RetailBundleModel>(HiveBoxNames.bundles).values.map((e) => e.toMap()).toList();
         debugPrint("📦 Bundles exported: ${exportMap["bundles"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Bundles box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Bundles',
+          error: e,
+          stack: logStack,
+        );
         exportMap["bundles"] = [];
         _exportFailures.add("bundles");
       }
@@ -1943,8 +2365,14 @@ class UnifiedBackupService {
       try {
         exportMap["kitAssemblies"] = Hive.box<RetailKitAssemblyModel>(HiveBoxNames.kitAssemblies).values.map((e) => e.toMap()).toList();
         debugPrint("📦 Kit Assemblies exported: ${exportMap["kitAssemblies"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Kit Assemblies box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Kit Assemblies',
+          error: e,
+          stack: logStack,
+        );
         exportMap["kitAssemblies"] = [];
         _exportFailures.add("kitAssemblies");
       }
@@ -1956,8 +2384,14 @@ class UnifiedBackupService {
       try {
         exportMap["categories"] = Hive.box<Category>(HiveBoxNames.category).values.map((e) => e.toMap()).toList();
         debugPrint("📦 Categories exported: ${exportMap["categories"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Categories box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Categories',
+          error: e,
+          stack: logStack,
+        );
         exportMap["categories"] = [];
         _exportFailures.add("categories");
       }
@@ -1966,8 +2400,14 @@ class UnifiedBackupService {
       try {
         exportMap["paymentEntries"] = Hive.box<PaymentEntryModel>(HiveBoxNames.paymentEntries).values.map((e) => e.toMap()).toList();
         debugPrint("📦 Payment Entries exported: ${exportMap["paymentEntries"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Payment Entries box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Payment Entries',
+          error: e,
+          stack: logStack,
+        );
         exportMap["paymentEntries"] = [];
         _exportFailures.add("paymentEntries");
       }
@@ -1976,8 +2416,14 @@ class UnifiedBackupService {
       try {
         exportMap["creditPayments"] = Hive.box<CreditPaymentModel>(HiveBoxNames.creditPayments).values.map((e) => e.toMap()).toList();
         debugPrint("📦 Credit Payments exported: ${exportMap["creditPayments"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Credit Payments box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Credit Payments',
+          error: e,
+          stack: logStack,
+        );
         exportMap["creditPayments"] = [];
         _exportFailures.add("creditPayments");
       }
@@ -1986,8 +2432,14 @@ class UnifiedBackupService {
       try {
         exportMap["attributes"] = Hive.box<AttributeModel>(HiveBoxNames.attributes).values.map((e) => e.toMap()).toList();
         debugPrint("📦 Attributes exported: ${exportMap["attributes"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Attributes box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Attributes',
+          error: e,
+          stack: logStack,
+        );
         exportMap["attributes"] = [];
         _exportFailures.add("attributes");
       }
@@ -1995,8 +2447,14 @@ class UnifiedBackupService {
       try {
         exportMap["attributeValues"] = Hive.box<AttributeValueModel>(HiveBoxNames.attributeValues).values.map((e) => e.toMap()).toList();
         debugPrint("📦 Attribute Values exported: ${exportMap["attributeValues"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Attribute Values box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Attribute Values',
+          error: e,
+          stack: logStack,
+        );
         exportMap["attributeValues"] = [];
         _exportFailures.add("attributeValues");
       }
@@ -2004,8 +2462,14 @@ class UnifiedBackupService {
       try {
         exportMap["productAttributes"] = Hive.box<ProductAttributeModel>(HiveBoxNames.productAttributes).values.map((e) => e.toMap()).toList();
         debugPrint("📦 Product Attributes exported: ${exportMap["productAttributes"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Product Attributes box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Product Attributes',
+          error: e,
+          stack: logStack,
+        );
         exportMap["productAttributes"] = [];
         _exportFailures.add("productAttributes");
       }
@@ -2017,8 +2481,14 @@ class UnifiedBackupService {
       try {
         exportMap["staffBox"] = Hive.box<StaffModel>(HiveBoxNames.staff).values.map((e) => e.toMap()).toList();
         debugPrint("📦 Staff exported: ${exportMap["staffBox"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Staff box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Staff',
+          error: e,
+          stack: logStack,
+        );
         exportMap["staffBox"] = [];
         _exportFailures.add("staffBox");
       }
@@ -2032,8 +2502,14 @@ class UnifiedBackupService {
             .map((e) => _deepCleanMap(e.toMap()) as Map<String, dynamic>)
             .toList();
         debugPrint("📦 Shifts exported: ${exportMap["shifts"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Shifts box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Shifts',
+          error: e,
+          stack: logStack,
+        );
         exportMap["shifts"] = [];
         _exportFailures.add("shifts");
       }
@@ -2049,8 +2525,14 @@ class UnifiedBackupService {
                 .toList();
         debugPrint(
             "Attendance exported: ${exportMap["restaurantAttendance"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Attendance box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Attendance',
+          error: e,
+          stack: logStack,
+        );
         exportMap["restaurantAttendance"] = [];
         _exportFailures.add("restaurantAttendance");
       }
@@ -2059,8 +2541,14 @@ class UnifiedBackupService {
       try {
         exportMap["taxes"] = Hive.box<Tax>(HiveBoxNames.tax).values.map((e) => _deepCleanMap(e.toMap()) as Map<String, dynamic>).toList();
         debugPrint("📦 Taxes exported: ${exportMap["taxes"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Tax box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Tax',
+          error: e,
+          stack: logStack,
+        );
         exportMap["taxes"] = [];
         _exportFailures.add("taxes");
       }
@@ -2069,8 +2557,14 @@ class UnifiedBackupService {
       try {
         exportMap["billingTabs"] = Hive.box<BillingTabModel>(HiveBoxNames.billingTabs).values.map((e) => e.toMap()).toList();
         debugPrint("📦 Billing Tabs exported: ${exportMap["billingTabs"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Billing Tabs box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Billing Tabs',
+          error: e,
+          stack: logStack,
+        );
         exportMap["billingTabs"] = [];
         _exportFailures.add("billingTabs");
       }
@@ -2084,8 +2578,14 @@ class UnifiedBackupService {
         }
         exportMap["dayManagement"] = [dayMgmtMap];
         debugPrint("📦 Day Management exported: ${dayMgmtMap.keys.length} entries");
-      } catch (e) {
-        debugPrint("⚠️ Day Management box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Day Management',
+          error: e,
+          stack: logStack,
+        );
         exportMap["dayManagement"] = [];
         _exportFailures.add("dayManagement");
       }
@@ -2098,8 +2598,14 @@ class UnifiedBackupService {
             .map((e) => _deepCleanMap(e.toMap()) as Map<String, dynamic>)
             .toList();
         debugPrint("📦 Sessions exported: ${exportMap["restaurantSessions"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Sessions box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Sessions',
+          error: e,
+          stack: logStack,
+        );
         exportMap["restaurantSessions"] = [];
         _exportFailures.add("restaurantSessions");
       }
@@ -2111,8 +2617,14 @@ class UnifiedBackupService {
             .map((e) => _deepCleanMap(e.toMap()) as Map<String, dynamic>)
             .toList();
         debugPrint("📦 Printers exported: ${exportMap["printers"]!.length}");
-      } catch (e) {
-        debugPrint("⚠️ Printers box error: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_SECTION_EXPORT_FAILED',
+          title: 'Backup could not include Printers',
+          error: e,
+          stack: logStack,
+        );
         exportMap["printers"] = [];
         _exportFailures.add("printers");
       }
@@ -2133,8 +2645,14 @@ class UnifiedBackupService {
       }
       exportMap["appConfig"] = [appConfigMap];
       debugPrint("📦 App config exported: ${appConfigMap.keys.length} entries");
-    } catch (e) {
-      debugPrint("⚠️ App config box error: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'BACKUP_SECTION_EXPORT_FAILED',
+        title: 'Backup could not include App config',
+        error: e,
+        stack: logStack,
+      );
       exportMap["appConfig"] = [];
       _exportFailures.add("appConfig");
     }
@@ -2148,8 +2666,14 @@ class UnifiedBackupService {
       }
       exportMap["appState"] = [appStateMap];
       debugPrint("📦 App state exported: ${appStateMap.keys.length} settings");
-    } catch (e) {
-      debugPrint("⚠️ App state box error: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'BACKUP_SECTION_EXPORT_FAILED',
+        title: 'Backup could not include App state',
+        error: e,
+        stack: logStack,
+      );
       exportMap["appState"] = [];
       _exportFailures.add("appState");
     }
@@ -2163,8 +2687,14 @@ class UnifiedBackupService {
       }
       exportMap["storeBox"] = [storeMap];
       debugPrint("📦 Store box exported: ${storeMap.keys.length} entries");
-    } catch (e) {
-      debugPrint("⚠️ Store box error: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'BACKUP_SECTION_EXPORT_FAILED',
+        title: 'Backup could not include Store',
+        error: e,
+        stack: logStack,
+      );
       exportMap["storeBox"] = [];
       _exportFailures.add("storeBox");
     }
@@ -2174,8 +2704,14 @@ class UnifiedBackupService {
       final businessDetailsBox = Hive.box<BusinessDetails>(HiveBoxNames.businessDetailsBox);
       exportMap["businessDetails"] = businessDetailsBox.values.map((e) => e.toMap()).toList();
       debugPrint("📦 Business details exported: ${exportMap["businessDetails"]!.length} items");
-    } catch (e) {
-      debugPrint("⚠️ Business details box error: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'BACKUP_SECTION_EXPORT_FAILED',
+        title: 'Backup could not include Business details',
+        error: e,
+        stack: logStack,
+      );
       exportMap["businessDetails"] = [];
       _exportFailures.add("businessDetails");
     }
@@ -2185,8 +2721,14 @@ class UnifiedBackupService {
       final businessTypeBox = Hive.box<BusinessType>(HiveBoxNames.businessTypeBox);
       exportMap["businessTypes"] = businessTypeBox.values.map((e) => e.toMap()).toList();
       debugPrint("📦 Business types exported: ${exportMap["businessTypes"]!.length} items");
-    } catch (e) {
-      debugPrint("⚠️ Business type box error: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'BACKUP_SECTION_EXPORT_FAILED',
+        title: 'Backup could not include Business type',
+        error: e,
+        stack: logStack,
+      );
       exportMap["businessTypes"] = [];
       _exportFailures.add("businessTypes");
     }
@@ -2196,8 +2738,14 @@ class UnifiedBackupService {
       final taxBox = Hive.box<TaxDetails>(HiveBoxNames.taxBox);
       exportMap["taxDetails"] = taxBox.values.map((e) => e.toMap()).toList();
       debugPrint("📦 Tax details exported: ${exportMap["taxDetails"]!.length} items");
-    } catch (e) {
-      debugPrint("⚠️ Tax details box error: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'BACKUP_SECTION_EXPORT_FAILED',
+        title: 'Backup could not include Tax details',
+        error: e,
+        stack: logStack,
+      );
       exportMap["taxDetails"] = [];
       _exportFailures.add("taxDetails");
     }
@@ -2207,8 +2755,14 @@ class UnifiedBackupService {
       final paymentMethodsBox = Hive.box<pm.PaymentMethod>(HiveBoxNames.paymentMethods);
       exportMap["paymentMethods"] = paymentMethodsBox.values.map((e) => e.toMap()).toList();
       debugPrint("📦 Payment methods exported: ${exportMap["paymentMethods"]!.length} items");
-    } catch (e) {
-      debugPrint("⚠️ Payment methods box error: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'BACKUP_SECTION_EXPORT_FAILED',
+        title: 'Backup could not include Payment methods',
+        error: e,
+        stack: logStack,
+      );
       exportMap["paymentMethods"] = [];
       _exportFailures.add("paymentMethods");
     }
@@ -2236,8 +2790,14 @@ class UnifiedBackupService {
       }
       exportMap["localPrefs"] = localPrefs;
       debugPrint("📦 Local prefs exported: ${localPrefs.length}");
-    } catch (e) {
-      debugPrint("⚠️ Local prefs export error: $e");
+    } catch (e, logStack) {
+      AppLogger.warning(
+        module: LogModule.backup,
+        event: 'LOCAL_PREFS_EXPORT_FAILED',
+        title: 'Local prefs export error',
+        error: e,
+        stack: logStack,
+      );
       exportMap["localPrefs"] = [];
       _exportFailures.add("localPrefs");
     }
@@ -2247,8 +2807,14 @@ class UnifiedBackupService {
       final pwd = await BackupEncryptionService.getStoredPassword();
       exportMap["secureCreds"] =
           (pwd != null && pwd.isNotEmpty) ? [{'backupPassword': pwd}] : [];
-    } catch (e) {
-      debugPrint("⚠️ Secure creds export error: $e");
+    } catch (e, logStack) {
+      AppLogger.warning(
+        module: LogModule.backup,
+        event: 'SECURE_CREDS_EXPORT_FAILED',
+        title: 'Secure creds export error',
+        error: e,
+        stack: logStack,
+      );
       exportMap["secureCreds"] = [];
       _exportFailures.add("secureCreds");
     }
@@ -2304,6 +2870,7 @@ class UnifiedBackupService {
     required String? passwordOverride,
     required bool daily,
   }) async {
+    AppLogger.step(daily ? 'Auto backup started' : 'Backup started');
     try {
       final appDir = await getApplicationDocumentsDirectory();
       final backupDir = Directory('${appDir.path}/temp_backup');
@@ -2342,7 +2909,13 @@ class UnifiedBackupService {
             }
           }
           if (imgCount > 0) debugPrint("📦 Added $imgCount item images to ZIP");
-        } catch (e) {
+        } catch (e, stackTrace) {
+          AppLogger.warning(
+              module: LogModule.backup,
+              event: 'BACKUP_IMAGES_FAILED',
+              title: 'Item images could not be added to the backup',
+              error: e,
+              stack: stackTrace);
           debugPrint("⚠️ Could not add item images: $e");
         }
       } else if (AppConfig.isRetail) {
@@ -2360,7 +2933,13 @@ class UnifiedBackupService {
             }
           }
           if (imgCount > 0) debugPrint("📦 Added $imgCount product images to ZIP");
-        } catch (e) {
+        } catch (e, stackTrace) {
+          AppLogger.warning(
+              module: LogModule.backup,
+              event: 'BACKUP_IMAGES_FAILED',
+              title: 'Product images could not be added to the backup',
+              error: e,
+              stack: stackTrace);
           debugPrint("⚠️ Could not add product images: $e");
         }
       }
@@ -2441,6 +3020,12 @@ class UnifiedBackupService {
     } catch (e, stackTrace) {
       // BKP-6 K3: every failure carries a reason the dialogs can show.
       lastExportError = backupFailureMessage(e);
+      AppLogger.error(
+          module: LogModule.backup,
+          event: 'BACKUP_CREATE_FAILED',
+          title: 'Backup file could not be created',
+          error: e,
+          stack: stackTrace);
       debugPrint("❌ ZIP backup creation failed: $e");
       debugPrint("Stack trace: $stackTrace");
       return null;
@@ -2533,8 +3118,14 @@ class UnifiedBackupService {
           f.deleteSync();
         }
       }
-    } catch (e) {
-      debugPrint("⚠️ Could not remove old temporary backup files: $e");
+    } catch (e, logStack) {
+      AppLogger.warning(
+        module: LogModule.backup,
+        event: 'OLD_TEMPORARY_BACKUP_REMOVE_FAILED',
+        title: 'Could not remove old temporary backup files',
+        error: e,
+        stack: logStack,
+      );
     }
   }
 
@@ -2841,8 +3432,14 @@ class UnifiedBackupService {
         throw StateError('injected failure: $label');
       }
       await step();
-    } catch (e) {
-      debugPrint("⚠️ Post-restore step '$label' did not finish: $e");
+    } catch (e, logStack) {
+      AppLogger.warning(
+        module: LogModule.backup,
+        event: 'POST_STEP_DID_RESTORE_FAILED',
+        title: 'Post-restore step \'\' did not finish',
+        error: e,
+        stack: logStack,
+      );
       r.postRestoreWarnings.add(label);
     }
   }
@@ -2958,9 +3555,14 @@ class UnifiedBackupService {
           box.containsKey(e.key) && _deepEquals(box.get(e.key), e.value));
       if (!ok) debugPrint("❌ ${_workJournalLabel(mode)} not fully put back");
       return ok;
-    } catch (e) {
-      debugPrint("❌ ${_workJournalLabel(mode)} could not be put back "
-          "(${before.length} entries: ${before.keys.join(', ')}): $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_PUT_BACK_FAILED',
+        title: 'Restored data could not be put back',
+        error: e,
+        stack: logStack,
+      );
       return false;
     }
   }
@@ -3136,6 +3738,7 @@ class UnifiedBackupService {
     } on SimulatedProcessKill {
       rethrow; // test only: the process died — no rollback, record stays open
     } catch (e) {
+      AppLogger.step('Restore failed while writing; rolling back');
       debugPrint("❌ Restore failed while writing, rolling back: $e");
       final rolledBack = await _rollback(snapshot, backupMode, journal);
       final journalBack = await _putBackWorkJournal(backupMode, pendingWork);
@@ -3207,8 +3810,14 @@ class UnifiedBackupService {
   static Future<void> _closeRestoreRecord(String docs, String status) async {
     try {
       await RestoreRecordStore.close(docs, status);
-    } catch (e) {
-      debugPrint('⚠️ Could not close the restore record: $e');
+    } catch (e, logStack) {
+      AppLogger.warning(
+        module: LogModule.backup,
+        event: 'RECORD_CLOSE_FAILED',
+        title: 'Could not close the restore record',
+        error: e,
+        stack: logStack,
+      );
     }
   }
 
@@ -3226,8 +3835,14 @@ class UnifiedBackupService {
       if (box.length != entries.length) return false;
       return entries.every(
           (e) => box.containsKey(e.key) && _deepEquals(box.get(e.key), e.value));
-    } catch (e) {
-      debugPrint('❌ Could not put the pending-work journal back: $e');
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'PENDING_WORK_JOURNAL_RESTORE_FAILED',
+        title: 'Could not put the pending-work journal back',
+        error: e,
+        stack: logStack,
+      );
       return false;
     }
   }
@@ -3316,8 +3931,14 @@ class UnifiedBackupService {
             }
           }
         }
-      } catch (e) {
-        debugPrint("⚠️ Could not save the encrypted pre-restore snapshot: $e");
+      } catch (e, logStack) {
+        AppLogger.warning(
+          module: LogModule.backup,
+          event: 'ENCRYPTED_PRE_SNAPSHOT_SAVE_FAILED',
+          title: 'Could not save the encrypted pre-restore snapshot',
+          error: e,
+          stack: logStack,
+        );
         filePath = null;
       }
     }
@@ -3354,8 +3975,14 @@ class UnifiedBackupService {
       return same;
     } on SimulatedProcessKill {
       rethrow; // test only: the process died during the rollback
-    } catch (e) {
-      debugPrint("❌ Rollback failed: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'ROLLBACK_FAILED',
+        title: 'Rollback failed',
+        error: e,
+        stack: logStack,
+      );
       return false;
     }
   }
@@ -3761,8 +4388,14 @@ class UnifiedBackupService {
         }
         debugPrint("📦 Local prefs restored: $n");
       }
-    } catch (e) {
-      debugPrint("⚠️ Local prefs restore error: $e");
+    } catch (e, logStack) {
+      AppLogger.warning(
+        module: LogModule.backup,
+        event: 'LOCAL_PREFS_RESTORE_FAILED',
+        title: 'Local prefs restore error',
+        error: e,
+        stack: logStack,
+      );
       r.unrestoredSettings.add('localPrefs');
     }
 
@@ -3775,8 +4408,14 @@ class UnifiedBackupService {
           debugPrint("📦 Backup password restored");
         }
       }
-    } catch (e) {
-      debugPrint("⚠️ Secure creds restore error: $e");
+    } catch (e, logStack) {
+      AppLogger.warning(
+        module: LogModule.backup,
+        event: 'SECURE_CREDS_RESTORE_FAILED',
+        title: 'Secure creds restore error',
+        error: e,
+        stack: logStack,
+      );
       r.unrestoredSettings.add('secureCreds');
     }
   }
@@ -4078,8 +4717,14 @@ class UnifiedBackupService {
     // ✅ Restore Restaurant Cart
     try {
       await restoreBox("restaurantCart", Hive.box<CartItem>(HiveBoxNames.restaurantCart), (m) => CartItem.fromMap(m));
-    } catch (e) {
-      debugPrint("⚠️ Error restoring restaurant cart: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back restaurant cart',
+        error: e,
+        stack: logStack,
+      );
     }
 
     // ✅ Restore App Counters. Kept when the backup has none: emptying them
@@ -4087,15 +4732,27 @@ class UnifiedBackupService {
     try {
       await _restoreKeyValueBox(data, "appCounters",
           Hive.box(HiveBoxNames.appCounters), r, clearWhenMissing: false);
-    } catch (e) {
-      debugPrint("⚠️ Error restoring app counters: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back app counters',
+        error: e,
+        stack: logStack,
+      );
     }
 
     // ✅ Restore Test Bill Box
     try {
       await restoreBox("testBillBox", Hive.box<TestBillModel>(HiveBoxNames.testBillBox), (m) => TestBillModel.fromMap(m));
-    } catch (e) {
-      debugPrint("⚠️ Error restoring test bill box: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back test bill box',
+        error: e,
+        stack: logStack,
+      );
     }
 
     // ✅ Restore Shifts
@@ -4106,8 +4763,14 @@ class UnifiedBackupService {
         (m) => ShiftModel.fromMap(m),
         (s) => s.id,
       );
-    } catch (e) {
-      debugPrint("⚠️ Error restoring shifts: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back shifts',
+        error: e,
+        stack: logStack,
+      );
     }
 
     // ✅ Restore Cash Movements
@@ -4118,8 +4781,14 @@ class UnifiedBackupService {
         (m) => CashMovementModel.fromMap(m),
         (cm) => cm.id,
       );
-    } catch (e) {
-      debugPrint("⚠️ Error restoring cash movements: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back cash movements',
+        error: e,
+        stack: logStack,
+      );
     }
 
     // ✅ Restore Cash Handovers
@@ -4130,8 +4799,14 @@ class UnifiedBackupService {
         (m) => CashHandoverModel.fromMap(m),
         (ch) => ch.id,
       );
-    } catch (e) {
-      debugPrint("⚠️ Error restoring cash handovers: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back cash handovers',
+        error: e,
+        stack: logStack,
+      );
     }
 
     // ✅ Restore Customers — shared box (restaurant + retail). Retail's
@@ -4145,8 +4820,14 @@ class UnifiedBackupService {
         (m) => Customer.fromMap(m),
         (c) => c.customerId,
       );
-    } catch (e) {
-      debugPrint("⚠️ Error restoring customers: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back customers',
+        error: e,
+        stack: logStack,
+      );
     }
 
     // ✅ Restore Saved Printers
@@ -4157,8 +4838,14 @@ class UnifiedBackupService {
         (m) => SavedPrinterModel.fromMap(m),
         (p) => p.id,
       );
-    } catch (e) {
-      debugPrint("⚠️ Error restoring printers: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back printers',
+        error: e,
+        stack: logStack,
+      );
     }
 
     // ✅ Restore Restaurant Sessions
@@ -4169,16 +4856,28 @@ class UnifiedBackupService {
         (m) => RestaurantSessionModel.fromMap(m),
         (s) => s.sessionId,
       );
-    } catch (e) {
-      debugPrint("⚠️ Error restoring restaurant sessions: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back restaurant sessions',
+        error: e,
+        stack: logStack,
+      );
     }
 
     // ✅ Restore Day Management Box (opening balance, current session)
     try {
       await _restoreKeyValueBox(data, "dayManagement",
           Hive.box(HiveBoxNames.dayManagementBox), r, clearWhenMissing: true);
-    } catch (e) {
-      debugPrint("⚠️ Error restoring day management: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back day management',
+        error: e,
+        stack: logStack,
+      );
     }
 
     // ✅ Restore Item Cancellations
@@ -4189,8 +4888,14 @@ class UnifiedBackupService {
         (m) => ItemCancellationModel.fromMap(m),
         (c) => c.id,
       );
-    } catch (e) {
-      debugPrint("⚠️ Error restoring item cancellations: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back item cancellations',
+        error: e,
+        stack: logStack,
+      );
     }
 
     try {
@@ -4200,8 +4905,14 @@ class UnifiedBackupService {
         (m) => AttendanceModel.fromMap(m),
         (a) => a.id,
       );
-    } catch (e) {
-      debugPrint("⚠️ Error restoring restaurant attendance: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back restaurant attendance',
+        error: e,
+        stack: logStack,
+      );
     }
 
     try {
@@ -4211,8 +4922,14 @@ class UnifiedBackupService {
         (m) => RecipeModel.fromMap(m),
         (r) => r.id,
       );
-    } catch (e) {
-      debugPrint("⚠️ Error restoring recipes: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back recipes',
+        error: e,
+        stack: logStack,
+      );
     }
 
     try {
@@ -4222,8 +4939,14 @@ class UnifiedBackupService {
         (m) => RecipeProductionModel.fromMap(m),
         (p) => p.id,
       );
-    } catch (e) {
-      debugPrint("⚠️ Error restoring recipe productions: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back recipe productions',
+        error: e,
+        stack: logStack,
+      );
     }
 
     // Absent key (older backups) → restoreBoxWithId leaves the box untouched.
@@ -4234,8 +4957,14 @@ class UnifiedBackupService {
         (m) => StockMovementModel.fromMap(m),
         (m) => m.id,
       );
-    } catch (e) {
-      debugPrint("⚠️ Error restoring stock movements: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back stock movements',
+        error: e,
+        stack: logStack,
+      );
     }
 
     // The pending stock journal is cleared by `_restoreDecodedBackup` only
@@ -4248,8 +4977,14 @@ class UnifiedBackupService {
         (m) => RestaurantSupplierModel.fromMap(m),
         (s) => s.supplierId,
       );
-    } catch (e) {
-      debugPrint("⚠️ Error restoring restaurant suppliers: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back restaurant suppliers',
+        error: e,
+        stack: logStack,
+      );
     }
 
     try {
@@ -4259,8 +4994,14 @@ class UnifiedBackupService {
         (m) => RestaurantPurchaseOrderModel.fromMap(m),
         (po) => po.poId,
       );
-    } catch (e) {
-      debugPrint("⚠️ Error restoring restaurant purchase orders: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back restaurant purchase orders',
+        error: e,
+        stack: logStack,
+      );
     }
 
     try {
@@ -4270,8 +5011,14 @@ class UnifiedBackupService {
         (m) => RestaurantPurchaseOrderItemModel.fromMap(m),
         (poi) => poi.poItemId,
       );
-    } catch (e) {
-      debugPrint("⚠️ Error restoring restaurant purchase order items: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back restaurant purchase order items',
+        error: e,
+        stack: logStack,
+      );
     }
 
     try {
@@ -4281,8 +5028,14 @@ class UnifiedBackupService {
         (m) => RestaurantGRNModel.fromMap(m),
         (g) => g.grnId,
       );
-    } catch (e) {
-      debugPrint("⚠️ Error restoring restaurant GRNs: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back restaurant GRNs',
+        error: e,
+        stack: logStack,
+      );
     }
 
     try {
@@ -4292,8 +5045,14 @@ class UnifiedBackupService {
         (m) => RestaurantGRNItemModel.fromMap(m),
         (gi) => gi.grnItemId,
       );
-    } catch (e) {
-      debugPrint("⚠️ Error restoring restaurant GRN items: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back restaurant GRN items',
+        error: e,
+        stack: logStack,
+      );
     }
 
     // Supplier balance journal — restored alongside the suppliers so a
@@ -4306,8 +5065,14 @@ class UnifiedBackupService {
         (m) => RestaurantSupplierLedgerEntryModel.fromMap(m),
         (e) => e.entryId,
       );
-    } catch (e) {
-      debugPrint("⚠️ Error restoring restaurant supplier ledger: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back restaurant supplier ledger',
+        error: e,
+        stack: logStack,
+      );
     }
 
     // Damaged-goods / loss / stock-take chain (typeIds 143-149).
@@ -4319,8 +5084,14 @@ class UnifiedBackupService {
         (m) => RestaurantPurchaseReturnModel.fromMap(m),
         (r) => r.returnId,
       );
-    } catch (e) {
-      debugPrint("⚠️ Error restoring restaurant purchase returns: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back restaurant purchase returns',
+        error: e,
+        stack: logStack,
+      );
     }
 
     try {
@@ -4331,8 +5102,14 @@ class UnifiedBackupService {
         (m) => RestaurantPurchaseReturnItemModel.fromMap(m),
         (ri) => ri.returnItemId,
       );
-    } catch (e) {
-      debugPrint("⚠️ Error restoring restaurant purchase return items: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back restaurant purchase return items',
+        error: e,
+        stack: logStack,
+      );
     }
 
     try {
@@ -4343,8 +5120,14 @@ class UnifiedBackupService {
         (m) => RestaurantSupplierClaimModel.fromMap(m),
         (c) => c.claimId,
       );
-    } catch (e) {
-      debugPrint("⚠️ Error restoring restaurant supplier claims: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back restaurant supplier claims',
+        error: e,
+        stack: logStack,
+      );
     }
 
     try {
@@ -4355,8 +5138,14 @@ class UnifiedBackupService {
         (m) => RestaurantSupplierClaimItemModel.fromMap(m),
         (ci) => ci.claimItemId,
       );
-    } catch (e) {
-      debugPrint("⚠️ Error restoring restaurant supplier claim items: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back restaurant supplier claim items',
+        error: e,
+        stack: logStack,
+      );
     }
 
     try {
@@ -4367,8 +5156,14 @@ class UnifiedBackupService {
         (m) => RestaurantInventoryLossModel.fromMap(m),
         (l) => l.lossId,
       );
-    } catch (e) {
-      debugPrint("⚠️ Error restoring restaurant inventory losses: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back restaurant inventory losses',
+        error: e,
+        stack: logStack,
+      );
     }
 
     try {
@@ -4378,8 +5173,14 @@ class UnifiedBackupService {
         (m) => RestaurantStockTakeModel.fromMap(m),
         (t) => t.takeId,
       );
-    } catch (e) {
-      debugPrint("⚠️ Error restoring restaurant stock takes: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back restaurant stock takes',
+        error: e,
+        stack: logStack,
+      );
     }
 
     try {
@@ -4390,8 +5191,14 @@ class UnifiedBackupService {
         (m) => RestaurantStockTakeItemModel.fromMap(m),
         (ti) => ti.takeItemId,
       );
-    } catch (e) {
-      debugPrint("⚠️ Error restoring restaurant stock take items: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back restaurant stock take items',
+        error: e,
+        stack: logStack,
+      );
     }
   }
 
@@ -4539,8 +5346,14 @@ class UnifiedBackupService {
               "barcode(s); the second variant of each pair will not scan: "
               "${dupes.take(10).join(', ')}");
         }
-      } catch (e) {
-        debugPrint("Duplicate-barcode scan skipped: $e");
+      } catch (e, logStack) {
+        AppLogger.warning(
+          module: LogModule.backup,
+          event: 'DUPLICATE_BARCODE_SCAN_FAILED',
+          title: 'Duplicate-barcode scan skipped',
+          error: e,
+          stack: logStack,
+        );
       }
     }
 
@@ -4549,8 +5362,14 @@ class UnifiedBackupService {
     try {
       await _restoreKeyValueBox(data, "appCounters",
           Hive.box(HiveBoxNames.appCounters), r, clearWhenMissing: false);
-    } catch (e) {
-      debugPrint("Error restoring app counters: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back app counters',
+        error: e,
+        stack: logStack,
+      );
     }
 
     // ✅ Restore Cart Items
@@ -4582,8 +5401,14 @@ class UnifiedBackupService {
             return names.length;
           });
         }
-      } catch (e) {
-        debugPrint("⚠️ Error restoring retail categories: $e");
+      } catch (e, logStack) {
+        AppLogger.error(
+          module: LogModule.backup,
+          event: 'RESTORE_SECTION_FAILED',
+          title: 'Restore could not bring back retail categories',
+          error: e,
+          stack: logStack,
+        );
       }
     }
 
@@ -4642,8 +5467,14 @@ class UnifiedBackupService {
           (e) => e.entryId,
         );
       }
-    } catch (e) {
-      debugPrint("⚠️ Error restoring supplier ledger: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back supplier ledger',
+        error: e,
+        stack: logStack,
+      );
     }
 
     // Purchases/purchaseItems are no longer restored — the standalone Purchase
@@ -4690,8 +5521,14 @@ class UnifiedBackupService {
         (m) => StockMovementModel.fromMap(m),
         (m) => m.id,
       );
-    } catch (e) {
-      debugPrint("⚠️ Error restoring stock movements: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back stock movements',
+        error: e,
+        stack: logStack,
+      );
     }
 
     // Cash drawer movements. A backup from before retail exported them has no
@@ -4715,8 +5552,14 @@ class UnifiedBackupService {
           (cm) => cm.id,
         );
       }
-    } catch (e) {
-      debugPrint("⚠️ Error restoring cash movements: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back cash movements',
+        error: e,
+        stack: logStack,
+      );
     }
 
     // Physical stock count paperwork.
@@ -4738,8 +5581,14 @@ class UnifiedBackupService {
       final eodBox = Hive.box<EndOfDayReport>('eodBox');
       await restoreBoxTyped("eodReports", eodBox, (m) => EndOfDayReport.fromMap(m),
           idOf: (e) => e.reportId); // BKP-2
-    } catch (e) {
-      debugPrint("⚠️ Error restoring EOD reports: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back EOD reports',
+        error: e,
+        stack: logStack,
+      );
     }
 
     // ✅ Restore Expense Categories (uses typed box with registered adapter)
@@ -4747,8 +5596,14 @@ class UnifiedBackupService {
       final expenseCatBox = Hive.box<ExpenseCategory>('expenseCategory');
       await restoreBoxTyped("expenseCategories", expenseCatBox, (m) => ExpenseCategory.fromMap(m),
           idOf: (c) => c.id); // BKP-2
-    } catch (e) {
-      debugPrint("⚠️ Error restoring expense categories: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back expense categories',
+        error: e,
+        stack: logStack,
+      );
     }
 
     // ✅ Restore Expenses (uses typed box with registered adapter)
@@ -4756,62 +5611,116 @@ class UnifiedBackupService {
       final expenseBox = Hive.box<Expense>('expenseBox');
       await restoreBoxTyped("expenses", expenseBox, (m) => Expense.fromMap(m),
           idOf: (e) => e.id); // BKP-2
-    } catch (e) {
-      debugPrint("⚠️ Error restoring expenses: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back expenses',
+        error: e,
+        stack: logStack,
+      );
     }
 
     // ✅ Restore Hold Sales & Hold Sale Items
     try {
       await restoreBoxTyped("holdSales", Hive.box<HoldSaleModel>(HiveBoxNames.holdSales), (m) => HoldSaleModel.fromMap(m),
           idOf: (h) => h.holdSaleId); // BKP-2
-    } catch (e) {
-      debugPrint("⚠️ Error restoring hold sales: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back hold sales',
+        error: e,
+        stack: logStack,
+      );
     }
 
     try {
       await restoreBoxTyped("holdSaleItems", Hive.box<HoldSaleItemModel>(HiveBoxNames.holdSaleItems), (m) => HoldSaleItemModel.fromMap(m),
           idOf: (i) => i.holdSaleItemId); // BKP-2
-    } catch (e) {
-      debugPrint("⚠️ Error restoring hold sale items: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back hold sale items',
+        error: e,
+        stack: logStack,
+      );
     }
 
     // ✅ Restore Purchase Orders & Purchase Order Items (with ID keys)
     try {
       await restoreBoxTypedWithId("purchaseOrders", Hive.box<PurchaseOrderModel>(HiveBoxNames.purchaseOrders), (m) => PurchaseOrderModel.fromMap(m), (po) => po.poId);
-    } catch (e) {
-      debugPrint("⚠️ Error restoring purchase orders: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back purchase orders',
+        error: e,
+        stack: logStack,
+      );
     }
 
     try {
       await restoreBoxTypedWithId("purchaseOrderItems", Hive.box<PurchaseOrderItemModel>(HiveBoxNames.purchaseOrderItems), (m) => PurchaseOrderItemModel.fromMap(m), (poi) => poi.poItemId);
-    } catch (e) {
-      debugPrint("⚠️ Error restoring purchase order items: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back purchase order items',
+        error: e,
+        stack: logStack,
+      );
     }
 
     // ✅ Restore GRNs & GRN Items (with ID keys)
     try {
       await restoreBoxTypedWithId("grns", Hive.box<GRNModel>(HiveBoxNames.grns), (m) => GRNModel.fromMap(m), (g) => g.grnId);
-    } catch (e) {
-      debugPrint("⚠️ Error restoring GRNs: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back GRNs',
+        error: e,
+        stack: logStack,
+      );
     }
 
     try {
       await restoreBoxTypedWithId("grnItems", Hive.box<GRNItemModel>(HiveBoxNames.grnItems), (m) => GRNItemModel.fromMap(m), (gi) => gi.grnItemId);
-    } catch (e) {
-      debugPrint("⚠️ Error restoring GRN items: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back GRN items',
+        error: e,
+        stack: logStack,
+      );
     }
 
     // ✅ Restore Bundles & Kit Assemblies (with ID keys)
     try {
       await restoreBoxTypedWithId("bundles", Hive.box<RetailBundleModel>(HiveBoxNames.bundles), (m) => RetailBundleModel.fromMap(m), (b) => b.id);
-    } catch (e) {
-      debugPrint("⚠️ Error restoring bundles: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back bundles',
+        error: e,
+        stack: logStack,
+      );
     }
 
     try {
       await restoreBoxTypedWithId("kitAssemblies", Hive.box<RetailKitAssemblyModel>(HiveBoxNames.kitAssemblies), (m) => RetailKitAssemblyModel.fromMap(m), (k) => k.id);
-    } catch (e) {
-      debugPrint("⚠️ Error restoring kit assemblies: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back kit assemblies',
+        error: e,
+        stack: logStack,
+      );
     }
 
     // ✅ Restore Categories — shared box (restaurant + retail). Restaurant's
@@ -4820,44 +5729,80 @@ class UnifiedBackupService {
     // one of the two restore functions runs per import.
     try {
       await restoreBoxTypedWithId("categories", Hive.box<Category>(HiveBoxNames.category), (m) => Category.fromMap(m), (c) => c.id);
-    } catch (e) {
-      debugPrint("⚠️ Error restoring categories: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back categories',
+        error: e,
+        stack: logStack,
+      );
     }
 
     // ✅ Restore Payment Entries
     try {
       await restoreBoxTyped("paymentEntries", Hive.box<PaymentEntryModel>(HiveBoxNames.paymentEntries), (m) => PaymentEntryModel.fromMap(m));
-    } catch (e) {
-      debugPrint("⚠️ Error restoring payment entries: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back payment entries',
+        error: e,
+        stack: logStack,
+      );
     }
 
     // ✅ Restore Credit Payments
     try {
       await restoreBoxTyped("creditPayments", Hive.box<CreditPaymentModel>(HiveBoxNames.creditPayments), (m) => CreditPaymentModel.fromMap(m),
           idOf: (c) => c.paymentId); // BKP-2
-    } catch (e) {
-      debugPrint("⚠️ Error restoring credit payments: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back credit payments',
+        error: e,
+        stack: logStack,
+      );
     }
 
     // ✅ Restore Attributes, Attribute Values, Product Attributes (with ID keys)
     try {
       await restoreBoxTypedWithId("attributes", Hive.box<AttributeModel>(HiveBoxNames.attributes), (m) => AttributeModel.fromMap(m), (a) => a.attributeId);
-    } catch (e) {
-      debugPrint("⚠️ Error restoring attributes: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back attributes',
+        error: e,
+        stack: logStack,
+      );
     }
 
     try {
       await restoreBoxTypedWithId("attributeValues", Hive.box<AttributeValueModel>(HiveBoxNames.attributeValues), (m) => AttributeValueModel.fromMap(m), (av) => av.valueId);
-    } catch (e) {
-      debugPrint("⚠️ Error restoring attribute values: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back attribute values',
+        error: e,
+        stack: logStack,
+      );
     }
 
     try {
       await restoreBoxTyped("productAttributes", Hive.box<ProductAttributeModel>(HiveBoxNames.productAttributes), (m) => ProductAttributeModel.fromMap(m),
           // BKP-2: the link's own id — attributeId points at the attribute.
           idOf: (a) => a.id);
-    } catch (e) {
-      debugPrint("⚠️ Error restoring product attributes: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back product attributes',
+        error: e,
+        stack: logStack,
+      );
     }
 
     // Staff — shared box (restaurant + retail). Restaurant's restore of this
@@ -4866,8 +5811,14 @@ class UnifiedBackupService {
     // functions runs per import (chosen by the backup's own origin mode).
     try {
       await restoreBoxTypedWithId("staffBox", Hive.box<StaffModel>(HiveBoxNames.staff), (m) => StaffModel.fromMap(m), (s) => s.id);
-    } catch (e) {
-      debugPrint("⚠️ Error restoring staff: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back staff',
+        error: e,
+        stack: logStack,
+      );
     }
 
     // Shifts + Attendance — shared boxes (restaurant + retail). Restaurant's
@@ -4876,14 +5827,26 @@ class UnifiedBackupService {
     // auto-increment `restoreBoxTyped` — that duplicates rows on re-import.
     try {
       await restoreBoxTypedWithId("shifts", Hive.box<ShiftModel>(HiveBoxNames.shift), (m) => ShiftModel.fromMap(m), (s) => s.id);
-    } catch (e) {
-      debugPrint("⚠️ Error restoring shifts: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back shifts',
+        error: e,
+        stack: logStack,
+      );
     }
 
     try {
       await restoreBoxTypedWithId("restaurantAttendance", Hive.box<AttendanceModel>(HiveBoxNames.attendance), (m) => AttendanceModel.fromMap(m), (a) => a.id);
-    } catch (e) {
-      debugPrint("⚠️ Error restoring attendance: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back attendance',
+        error: e,
+        stack: logStack,
+      );
     }
 
     // Tax — shared box (restaurant + retail). Restaurant's restore of this
@@ -4891,38 +5854,68 @@ class UnifiedBackupService {
     // as Staff above.
     try {
       await restoreBoxTypedWithId("taxes", Hive.box<Tax>(HiveBoxNames.tax), (m) => Tax.fromMap(m), (t) => t.id);
-    } catch (e) {
-      debugPrint("⚠️ Error restoring taxes: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back taxes',
+        error: e,
+        stack: logStack,
+      );
     }
 
     // ✅ Restore Billing Tabs
     try {
       await restoreBoxTyped("billingTabs", Hive.box<BillingTabModel>(HiveBoxNames.billingTabs), (m) => BillingTabModel.fromMap(m),
           idOf: (t) => t.id); // BKP-2
-    } catch (e) {
-      debugPrint("⚠️ Error restoring billing tabs: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back billing tabs',
+        error: e,
+        stack: logStack,
+      );
     }
 
     // ✅ Restore Day Management Box (opening balance)
     try {
       await _restoreKeyValueBox(data, "dayManagement",
           Hive.box(HiveBoxNames.dayManagementBox), r, clearWhenMissing: true);
-    } catch (e) {
-      debugPrint("⚠️ Error restoring day management: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back day management',
+        error: e,
+        stack: logStack,
+      );
     }
 
     // ✅ Restore Day Sessions (shared box, referenced by dayManagement)
     try {
       await restoreBoxTypedWithId("restaurantSessions", Hive.box<RestaurantSessionModel>(HiveBoxNames.restaurantSessions), (m) => RestaurantSessionModel.fromMap(m), (s) => s.sessionId);
-    } catch (e) {
-      debugPrint("⚠️ Error restoring sessions: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back sessions',
+        error: e,
+        stack: logStack,
+      );
     }
 
     // ✅ Restore Saved Printers (shared box)
     try {
       await restoreBoxTypedWithId("printers", Hive.box<SavedPrinterModel>(HiveBoxNames.restaurantPrinters), (m) => SavedPrinterModel.fromMap(m), (p) => p.id);
-    } catch (e) {
-      debugPrint("⚠️ Error restoring printers: $e");
+    } catch (e, logStack) {
+      AppLogger.error(
+        module: LogModule.backup,
+        event: 'RESTORE_SECTION_FAILED',
+        title: 'Restore could not bring back printers',
+        error: e,
+        stack: logStack,
+      );
     }
 
     // Admin credential restores via the generic localPrefs restore (see

@@ -1,3 +1,4 @@
+import 'package:billberrylite/core/logging/logging.dart';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -149,8 +150,14 @@ class _SetupWizardScreenState extends State<SetupWizardScreen>
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setInt('setup_wizard_last_step', step);
-    } catch (e) {
-      debugPrint('SetupWizardScreen: Failed to save wizard step: $e');
+    } catch (e, logStack) {
+      AppLogger.warning(
+        module: LogModule.settings,
+        event: 'WIZARD_STEP_SAVE_FAILED',
+        title: 'Failed to save wizard step',
+        error: e,
+        stack: logStack,
+      );
     }
   }
 

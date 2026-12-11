@@ -1,3 +1,4 @@
+import 'package:billberrylite/core/logging/logging.dart';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -119,8 +120,14 @@ class AutoBackupRetention {
       try {
         f.deleteSync();
         deleted.add(name);
-      } catch (e) {
-        debugPrint('⚠️ Could not remove old automatic backup $name: $e');
+      } catch (e, logStack) {
+        AppLogger.warning(
+          module: LogModule.backup,
+          event: 'OLD_AUTOMATIC_BACKUP_REMOVE_FAILED',
+          title: 'Could not remove old automatic backup',
+          error: e,
+          stack: logStack,
+        );
       }
     }
     if (deleted.isNotEmpty) {

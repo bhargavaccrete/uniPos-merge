@@ -1,3 +1,4 @@
+import 'package:billberrylite/core/logging/logging.dart';
 import 'package:flutter/material.dart';
 import 'package:billberrylite/presentation/screens/retail/retail_day_guard.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -244,6 +245,7 @@ class _SaleReturnScreenState extends State<SaleReturnScreen> {
 
     if (!confirmed || !mounted) return;
 
+    AppLogger.step('Confirm return pressed');
     setState(() => _isProcessing = true);
 
     try {
@@ -276,7 +278,15 @@ class _SaleReturnScreenState extends State<SaleReturnScreen> {
           'Return processed • ${saleRef(returnSaleId)}',
         );
       }
-    } catch (e) {
+    } catch (e, s) {
+      AppLogger.error(
+        module: LogModule.saleReturn,
+        event: 'RETURN_SAVE_FAILED',
+        title: 'Return could not be completed',
+        error: e,
+        stack: s,
+        extra: {'saleId': widget.saleId, 'paymentMethod': _refundMethod},
+      );
       if (!mounted) return;
       setState(() => _isProcessing = false);
       NotificationService.instance.showError('Error processing return: $e');

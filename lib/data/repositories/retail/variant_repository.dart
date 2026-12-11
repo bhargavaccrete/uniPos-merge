@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:billberrylite/core/logging/logging.dart';
 import 'package:hive_ce/hive.dart';
 import '../../models/retail/hive_model/variante_model_201.dart';
 import '../../../domain/services/retail/barcode_generator_service.dart';
@@ -112,9 +112,15 @@ class VariantRepository {
         isTaken: (candidate) => isBarcodeTaken(candidate),
       );
       return variant.copyWith(barcode: code);
-    } catch (e) {
+    } catch (e, logStack) {
       // ignore: avoid_print
-      debugPrint('Barcode generation skipped for ${variant.varianteId}: $e');
+      AppLogger.warning(
+        module: LogModule.product,
+        event: 'BARCODE_GENERATION_FAILED',
+        title: 'Barcode generation skipped',
+        error: e,
+        stack: logStack,
+      );
       return variant;
     }
   }

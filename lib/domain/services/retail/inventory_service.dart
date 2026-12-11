@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:billberrylite/core/logging/logging.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/di/service_locator.dart';
@@ -397,8 +397,14 @@ class RetailInventoryService {
         staffName: authService.currentUsername ?? 'Staff',
         sessionId: await DayManagementService.getCurrentSessionId(),
       ));
-    } catch (e) {
-      debugPrint('Stock movement not recorded ($reason): $e');
+    } catch (e, logStack) {
+      AppLogger.warning(
+        module: LogModule.inventory,
+        event: 'STOCK_MOVEMENT_RECORDED_FAILED',
+        title: 'Stock movement not recorded',
+        error: e,
+        stack: logStack,
+      );
     }
   }
 

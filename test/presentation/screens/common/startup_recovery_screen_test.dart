@@ -148,8 +148,10 @@ void main() {
       'Export exist', (tester) async {
     await pumpScreen(tester,
         failures: [damaged('restaurant_orders')], onRecovered: () async {});
+    // The 4th button only shares the error log; it never opens the till.
     final buttons = find.byWidgetPredicate((w) => w is ButtonStyleButton);
-    expect(buttons, findsNWidgets(3));
+    expect(buttons, findsNWidgets(4));
+    expect(find.byKey(const Key('recoveryShareLog')), findsOneWidget);
     expect(find.byKey(const Key('recoveryRetry')), findsOneWidget);
     expect(find.byKey(const Key('recoveryRestore')), findsOneWidget);
     expect(find.byKey(const Key('recoveryExport')), findsOneWidget);
@@ -327,8 +329,10 @@ void main() {
     expect(restore.onPressed, isNotNull,
         reason: 'C2: available with no damaged box');
     expect(find.byKey(const Key('recoveryExport')), findsOneWidget);
+    // The 4th button only shares the error log; it never opens the till.
+    expect(find.byKey(const Key('recoveryShareLog')), findsOneWidget);
     expect(find.byWidgetPredicate((w) => w is ButtonStyleButton),
-        findsNWidgets(3));
+        findsNWidgets(4));
     for (final word in ['Continue', 'Skip', 'Ignore', 'empty']) {
       expect(find.textContaining(word), findsNothing, reason: word);
     }

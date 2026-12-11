@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:billberrylite/core/logging/logging.dart';
 import 'package:hive_ce/hive.dart';
 
 import '../../../core/constants/hive_box_names.dart';
@@ -262,7 +262,14 @@ class RetailCheckoutCommit {
     final List<RetailCheckoutEntry> entries;
     try {
       entries = pending();
-    } catch (e) {
+    } catch (e, s) {
+      AppLogger.error(
+        module: LogModule.checkout,
+        event: 'SALE_JOURNAL_READ_FAILED',
+        title: 'Unfinished-sale journal could not be read at startup',
+        error: e,
+        stack: s,
+      );
       return {'journal': e};
     }
     if (entries.isEmpty) return failures;
@@ -270,7 +277,15 @@ class RetailCheckoutCommit {
       // Bundles are recognised from the catalogue; an empty one would deduct
       // a bundle's own stock instead of its components.
       await productStore.ensureLoaded();
-    } catch (e) {
+    } catch (e, s) {
+      AppLogger.error(
+        module: LogModule.checkout,
+        event: 'SALE_RECOVERY_FAILED',
+        title: 'Products could not be loaded to finish unfinished sales',
+        error: e,
+        stack: s,
+        extra: {'count': entries.length},
+      );
       for (final entry in entries) {
         failures[entry.saleId] = e;
       }
@@ -297,9 +312,16 @@ class RetailCheckoutCommit {
         final sold = {for (final l in entry.lines) l.cartItemId};
         await finish(entry,
             clearCart: () => retailCartStore.removeSoldLines(entry.tabId, sold));
-      } catch (e) {
+      } catch (e, s) {
         failures[entry.saleId] = e;
-        debugPrint('Retail sale ${entry.invoiceNumber} not finished: $e');
+        AppLogger.error(
+          module: LogModule.checkout,
+          event: 'SALE_RECOVERY_FAILED',
+          title: 'Unfinished sale could not be finished at startup',
+          error: e,
+          stack: s,
+          extra: {'invoiceNo': entry.invoiceNumber, 'saleId': entry.saleId},
+        );
       }
     }
     return failures;
@@ -323,9 +345,15 @@ class RetailCheckoutCommit {
         subjectId: subjectId,
         data: data,
       );
-    } catch (e) {
+    } catch (e, s) {
       // The journal keeps the facts either way.
-      debugPrint('Retail checkout alert failed: $e');
+      AppLogger.warning(
+        module: LogModule.checkout,
+        event: 'SALE_RECOVERY_NOTICE_FAILED',
+        title: 'Recovered-sale notification could not be raised',
+        error: e,
+        stack: s,
+      );
     }
   }
 }

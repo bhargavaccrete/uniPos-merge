@@ -1,6 +1,6 @@
+import 'package:billberrylite/core/logging/logging.dart';
 import 'package:mobx/mobx.dart';
 import 'package:uuid/uuid.dart';
-import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:billberrylite/core/constants/hive_box_names.dart';
 import '../../../data/models/common/shift_model.dart';
@@ -13,7 +13,10 @@ part 'shift_store.g.dart';
 
 class ShiftStore = _ShiftStore with _$ShiftStore;
 
-abstract class _ShiftStore with Store {
+abstract class _ShiftStore with Store, StoreErrorLog {
+  @override
+  LogModule get logModule => LogModule.staff;
+
   final ShiftRepository _repository;
 
   _ShiftStore(this._repository);
@@ -123,8 +126,8 @@ abstract class _ShiftStore with Store {
         }
       }
       shifts = ObservableList.of(enriched);
-    } catch (e) {
-      errorMessage = 'Failed to load shifts: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('SHIFTS_LOAD_FAILED', 'Failed to load shifts', e, s);
     } finally {
       isLoading = false;
     }
@@ -135,8 +138,8 @@ abstract class _ShiftStore with Store {
   Future<void> loadActiveShiftForStaff(String staffId) async {
     try {
       activeShift = await _repository.getOpenShiftForStaff(staffId);
-    } catch (e) {
-      errorMessage = 'Failed to load active shift: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('ACTIVE_SHIFT_LOAD_FAILED', 'Failed to load active shift', e, s);
     }
   }
 
@@ -163,8 +166,8 @@ abstract class _ShiftStore with Store {
       shifts.insert(0, shift);
       activeShift = shift;
       return true;
-    } catch (e) {
-      errorMessage = 'Failed to start shift: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('SHIFT_START_FAILED', 'Failed to start shift', e, s);
       return false;
     }
   }
@@ -197,8 +200,8 @@ abstract class _ShiftStore with Store {
       if (activeShift?.id == shiftId) activeShift = null;
 
       return closed;
-    } catch (e) {
-      errorMessage = 'Failed to close shift: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('SHIFT_CLOSE_FAILED', 'Failed to close shift', e, s);
       return null;
     } finally {
       isLoading = false;
@@ -260,8 +263,8 @@ abstract class _ShiftStore with Store {
       }
 
       return closed;
-    } catch (e) {
-      errorMessage = 'Failed to close stale shift: $e';
+    } catch (e, s) {
+      errorMessage = logFailure('STALE_SHIFT_CLOSE_FAILED', 'Failed to close stale shift', e, s);
       return null;
     } finally {
       isLoading = false;
@@ -293,8 +296,8 @@ abstract class _ShiftStore with Store {
         final outAt = sessionEnd.isBefore(r.clockIn) ? r.clockIn : sessionEnd;
         await attendanceStore.clockOut(r.id, clockOutTime: outAt);
       }
-    } catch (e) {
-      debugPrint('Failed to freeze stale shifts/attendance: $e');
+    } catch (e, s) {
+      AppLogger.warning(module: logModule, event: 'STALE_SHIFTS_ATTENDANCE_FREEZE_FAILED', title: 'Failed to freeze stale shifts/attendance', error: e, stack: s);
     }
   }
 
@@ -344,8 +347,8 @@ abstract class _ShiftStore with Store {
       );
       await _repository.saveShift(updated);
       await loadShifts(); // refresh the in-memory list for the report
-    } catch (e) {
-      debugPrint('Failed to align shift with attendance edit: $e');
+    } catch (e, s) {
+      AppLogger.warning(module: logModule, event: 'SHIFT_ATTENDANCE_ALIGN_FAILED', title: 'Failed to align shift with attendance edit', error: e, stack: s);
     }
   }
 
@@ -366,8 +369,8 @@ abstract class _ShiftStore with Store {
         await closeStaleShiftWithLatestActivity(shift.id);
       }
       // has sales + already closed → leave the real historical shift untouched.
-    } catch (e) {
-      debugPrint('Failed to reconcile shift on attendance delete: $e');
+    } catch (e, s) {
+      AppLogger.warning(module: logModule, event: 'SHIFT_ATTENDANCE_RECONCILE_FAILED', title: 'Failed to reconcile shift on attendance delete', error: e, stack: s);
     }
   }
 

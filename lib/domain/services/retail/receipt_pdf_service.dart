@@ -1,5 +1,5 @@
+import 'package:billberrylite/core/logging/logging.dart';
 import 'dart:typed_data';
-import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -235,7 +235,13 @@ class ReceiptPdfService {
       try {
         fonts.add(pw.Font.ttf(await rootBundle.load(path)));
       } catch (e, s) {
-        debugPrint('Error loading fallback font $path: $e\n$s');
+        AppLogger.warning(
+          module: LogModule.print,
+          event: 'FALLBACK_FONT_LOAD_FAILED',
+          title: 'Error loading fallback font',
+          error: e,
+          stack: s,
+        );
       }
     }
     _cachedFallbackFonts = fonts;
@@ -279,7 +285,13 @@ class ReceiptPdfService {
         _cachedBoldFont = boldTtf;
       }
     } catch (e, s) {
-      debugPrint('Error loading fonts: $e\n$s');
+      AppLogger.warning(
+        module: LogModule.print,
+        event: 'FONTS_LOAD_FAILED',
+        title: 'Error loading fonts',
+        error: e,
+        stack: s,
+      );
       ttf = pw.Font.helvetica();
       boldTtf = pw.Font.helveticaBold();
     }
@@ -312,8 +324,14 @@ class ReceiptPdfService {
       ttf = pw.Font.ttf(fontData);
       final boldFontData = await rootBundle.load("assets/fonts/Poppins-Bold.ttf");
       boldTtf = pw.Font.ttf(boldFontData);
-    } catch (e) {
-      debugPrint('Error loading fonts: $e');
+    } catch (e, logStack) {
+      AppLogger.warning(
+        module: LogModule.print,
+        event: 'FONTS_LOAD_FAILED',
+        title: 'Error loading fonts',
+        error: e,
+        stack: logStack,
+      );
       ttf = pw.Font.helvetica();
       boldTtf = pw.Font.helveticaBold();
     }

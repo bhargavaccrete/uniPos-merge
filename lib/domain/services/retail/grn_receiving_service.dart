@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:billberrylite/core/logging/logging.dart';
 
 import '../../../core/di/service_locator.dart';
 import '../../../data/models/restaurant/db/stock_movement_model.dart';
@@ -92,8 +92,15 @@ class GrnReceivingService {
       try {
         await _complete(grn, await purchaseOrderStore.getGRNItems(grn.grnId));
         done++;
-      } catch (e) {
-        debugPrint('GRN resume failed for ${grn.grnNumber}: $e');
+      } catch (e, s) {
+        AppLogger.error(
+          module: LogModule.purchase,
+          event: 'GRN_RESUME_FAILED',
+          title: 'Interrupted goods receipt could not be finished',
+          error: e,
+          stack: s,
+          extra: {'invoiceNo': grn.grnNumber},
+        );
       } finally {
         _inFlight.remove(grn.grnNumber);
       }

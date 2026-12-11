@@ -1,3 +1,4 @@
+import 'package:billberrylite/core/logging/logging.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'dart:convert';
 import 'dart:typed_data';
@@ -193,8 +194,14 @@ class StoreSettingsService {
     try {
       final businessDetails = _businessDetailsRepo.get();
       return businessDetails?.logo;
-    } catch (e) {
-      debugPrint('Error getting logo from Hive: $e');
+    } catch (e, logStack) {
+      AppLogger.warning(
+        module: LogModule.settings,
+        event: 'LOGO_HIVE_LOAD_FAILED',
+        title: 'Error getting logo from Hive',
+        error: e,
+        stack: logStack,
+      );
       return null;
     }
   }
@@ -212,8 +219,14 @@ class StoreSettingsService {
       final updatedDetails = currentDetails.copyWith(logo: logoBytes);
       await _businessDetailsRepo.save(updatedDetails);
       return true;
-    } catch (e) {
-      debugPrint('Error saving logo to Hive: $e');
+    } catch (e, logStack) {
+      AppLogger.warning(
+        module: LogModule.settings,
+        event: 'LOGO_HIVE_SAVE_FAILED',
+        title: 'Error saving logo to Hive',
+        error: e,
+        stack: logStack,
+      );
       return false;
     }
   }
@@ -231,8 +244,14 @@ class StoreSettingsService {
       final updatedDetails = currentDetails.copyWith(clearLogo: true);
       await _businessDetailsRepo.save(updatedDetails);
       return true;
-    } catch (e) {
-      debugPrint('Error deleting logo from Hive: $e');
+    } catch (e, logStack) {
+      AppLogger.warning(
+        module: LogModule.settings,
+        event: 'LOGO_HIVE_DELETE_FAILED',
+        title: 'Error deleting logo from Hive',
+        error: e,
+        stack: logStack,
+      );
       return false;
     }
   }

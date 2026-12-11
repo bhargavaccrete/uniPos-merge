@@ -16,6 +16,7 @@ import 'package:billberrylite/presentation/widget/componets/common/app_dialog.da
 import 'package:billberrylite/presentation/widget/componets/common/app_status_pill.dart';
 import 'package:billberrylite/presentation/widget/componets/common/app_text_field.dart';
 import 'package:billberrylite/presentation/widget/componets/common/primary_app_bar.dart';
+import 'package:billberrylite/presentation/widget/componets/common/support_log_share.dart';
 import 'package:billberrylite/util/color.dart';
 import 'package:billberrylite/util/common/app_responsive.dart';
 
@@ -749,6 +750,16 @@ class _StartupRecoveryScreenState extends State<StartupRecoveryScreen> {
             ),
           ],
         ],
+        SizedBox(height: AppResponsive.smallSpacing(context)),
+        _button(
+          context,
+          key: const Key('recoveryShareLog'),
+          icon: Icons.bug_report_outlined,
+          label: 'Share Error Log',
+          filled: false,
+          onPressed:
+              _busy ? null : () => SupportLogShare.run(context, useSnackBar: true),
+        ),
       ],
     );
   }

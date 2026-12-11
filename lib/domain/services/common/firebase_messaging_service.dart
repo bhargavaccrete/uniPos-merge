@@ -1,3 +1,4 @@
+import 'package:billberrylite/core/logging/logging.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -111,8 +112,14 @@ class FirebaseMessagingService {
   }) async {
     try {
       await prepare();
-    } catch (e) {
-      debugPrint('⚠️ Push preparation failed (listeners still wired): $e');
+    } catch (e, logStack) {
+      AppLogger.warning(
+        module: LogModule.app,
+        event: 'PUSH_PREPARATION_LISTENERS_FAILED',
+        title: 'Push preparation failed (listeners still wired)',
+        error: e,
+        stack: logStack,
+      );
     }
     listen();
     unawaited(fetchToken().then(onToken).catchError((Object e) {
@@ -120,8 +127,14 @@ class FirebaseMessagingService {
     }));
     try {
       await handleInitialMessage();
-    } catch (e) {
-      debugPrint('⚠️ Initial notification not read: $e');
+    } catch (e, logStack) {
+      AppLogger.warning(
+        module: LogModule.app,
+        event: 'INITIAL_NOTIFICATION_READ_FAILED',
+        title: 'Initial notification not read',
+        error: e,
+        stack: logStack,
+      );
     }
   }
 

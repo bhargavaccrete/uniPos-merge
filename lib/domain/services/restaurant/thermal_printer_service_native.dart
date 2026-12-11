@@ -1,3 +1,4 @@
+import 'package:billberrylite/core/logging/logging.dart';
 import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
@@ -84,7 +85,15 @@ class ThermalPrinterService {
       debugPrint('[USB] printData SENT OK');
       return true;
     } catch (e, s) {
-      debugPrint('[USB] printData FAILED: $e\n$s');
+      AppLogger.error(
+        module: LogModule.print,
+        event: 'PRINTER_SEND_FAILED',
+        title: 'Could not send to the USB / Bluetooth printer',
+        error: e,
+        stack: s,
+        category: 'PRINTER',
+        extra: {'printerType': device.connectionType},
+      );
       rethrow;
     }
   }
@@ -104,8 +113,16 @@ class ThermalPrinterService {
       });
       debugPrint('[BT-SPP] $address → $outcome');
       return outcome == 'ok';
-    } catch (e) {
-      debugPrint('[BT-SPP] $address → error $e');
+    } catch (e, s) {
+      AppLogger.error(
+        module: LogModule.print,
+        event: 'PRINTER_SEND_FAILED',
+        title: 'Could not send to the built-in / classic Bluetooth printer',
+        error: e,
+        stack: s,
+        category: 'PRINTER',
+        extra: {'printerType': 'bluetooth_classic'},
+      );
       return false;
     }
   }
@@ -153,6 +170,17 @@ class ThermalPrinterService {
       socket.add(Uint8List.fromList(bytes));
       await socket.flush();
       return true;
+    } catch (e, s) {
+      AppLogger.error(
+        module: LogModule.print,
+        event: 'PRINTER_SEND_FAILED',
+        title: 'Could not send to the WiFi printer',
+        error: e,
+        stack: s,
+        category: 'PRINTER',
+        extra: {'printerType': 'wifi'},
+      );
+      rethrow;
     } finally {
       await socket?.close();
     }

@@ -1,3 +1,4 @@
+import 'package:billberrylite/core/logging/logging.dart';
 import 'package:billberrylite/presentation/widget/componets/common/wizard_step_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -95,8 +96,14 @@ class _StoreDetailsStepState extends State<StoreDetailsStep> {
       cities = (country.isNotEmpty && state.isNotEmpty)
           ? await _location.cities(country, state)
           : <String>[];
-    } catch (e) {
-      debugPrint('Country list load failed: $e');
+    } catch (e, logStack) {
+      AppLogger.warning(
+        module: LogModule.settings,
+        event: 'COUNTRY_LIST_LOAD_FAILED',
+        title: 'Country list load failed',
+        error: e,
+        stack: logStack,
+      );
       return;
     }
     if (!mounted) return;

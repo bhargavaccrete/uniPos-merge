@@ -1,3 +1,4 @@
+import 'package:billberrylite/core/logging/logging.dart';
 import 'dart:convert';
 import 'package:cryptography/cryptography.dart';
 import 'package:flutter/foundation.dart';
@@ -96,8 +97,14 @@ class ManifestService {
         planCode: m['plancode'] as String?,
         planName: m['planname'] as String?,
       );
-    } catch (e) {
-      if (kDebugMode) debugPrint('── MANIFEST parse error: $e');
+    } catch (e, logStack) {
+      AppLogger.warning(
+        module: LogModule.licence,
+        event: 'MANIFEST_PARSE_FAILED',
+        title: 'MANIFEST parse error',
+        error: e,
+        stack: logStack,
+      );
       return null;
     }
   }

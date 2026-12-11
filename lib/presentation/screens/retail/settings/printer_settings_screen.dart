@@ -1,3 +1,4 @@
+import 'package:billberrylite/core/logging/logging.dart';
 import 'dart:io';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:billberrylite/core/plan/mode_keys.dart';
@@ -810,9 +811,15 @@ class _PrinterSettingsScreenState extends State<PrinterSettingsScreen> {
             if (await oldFile.exists()) {
               await oldFile.delete();
             }
-          } catch (e) {
+          } catch (e, logStack) {
             // Ignore error if old file can't be deleted
-            debugPrint('Error deleting old logo: $e');
+            AppLogger.warning(
+              module: LogModule.settings,
+              event: 'OLD_LOGO_DELETE_FAILED',
+              title: 'Error deleting old logo',
+              error: e,
+              stack: logStack,
+            );
           }
         }
 
@@ -856,8 +863,14 @@ class _PrinterSettingsScreenState extends State<PrinterSettingsScreen> {
           if (await logoFile.exists()) {
             await logoFile.delete();
           }
-        } catch (e) {
-          debugPrint('Error deleting logo file: \$e');
+        } catch (e, logStack) {
+          AppLogger.warning(
+            module: LogModule.settings,
+            event: 'LOGO_FILE_DELETE_FAILED',
+            title: 'Error deleting logo file',
+            error: e,
+            stack: logStack,
+          );
         }
       }
 

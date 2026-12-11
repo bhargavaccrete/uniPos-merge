@@ -1,7 +1,7 @@
+import 'package:billberrylite/core/logging/logging.dart';
 import 'dart:convert';
 
 import 'package:billberrylite/util/restaurant/restaurant_session.dart';
-import 'package:flutter/foundation.dart';
 import 'package:billberrylite/core/di/service_locator.dart';
 import 'package:billberrylite/data/models/retail/hive_model/credit_payment_model_218.dart';
 import 'package:billberrylite/data/models/retail/hive_model/sale_item_model_204.dart';
@@ -373,8 +373,20 @@ class ReturnService {
             note: 'Customer return $creditNoteNumber',
             source: InventoryLossSource.saleReturn,
           );
-        } catch (e) {
-          debugPrint('Return write-off not recorded: $e');
+        } catch (e, s) {
+          AppLogger.error(
+            module: LogModule.saleReturn,
+            event: 'RETURN_WRITE_OFF_FAILED',
+            title: 'Damaged returned item could not be written off',
+            error: e,
+            stack: s,
+            extra: {
+              'productId': line.source.productId,
+              'variantId': line.source.varianteId,
+              'qty': line.qty,
+              'invoiceNo': creditNoteNumber,
+            },
+          );
         }
         continue;
       }
@@ -631,8 +643,15 @@ class ReturnService {
         reason: 'Sale Refund',
         note: 'Return $returnSaleId',
       );
-    } catch (e) {
-      debugPrint('Cash refund movement not recorded: $e');
+    } catch (e, s) {
+      AppLogger.error(
+        module: LogModule.saleReturn,
+        event: 'REFUND_CASH_MOVEMENT_FAILED',
+        title: 'Cash refund was not recorded in the cash drawer',
+        error: e,
+        stack: s,
+        extra: {'saleId': returnSaleId, 'amount': amount},
+      );
     }
   }
 

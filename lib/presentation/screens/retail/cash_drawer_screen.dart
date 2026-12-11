@@ -1,3 +1,4 @@
+import 'package:billberrylite/core/logging/logging.dart';
 import 'package:flutter/material.dart';
 import 'package:billberrylite/util/retail/cash_drawer_ledger.dart';
 import 'package:flutter/services.dart';
@@ -184,9 +185,15 @@ class _CashDrawerScreenState extends State<CashDrawerScreen>
           .toList();
 
       _buildLog(dayStart, saleEntries, refundEntries, expenseEntries);
-    } catch (e) {
+    } catch (e, logStack) {
       // Never leave the screen stuck on the spinner — show whatever loaded.
-      debugPrint('Cash Drawer load failed: $e');
+      AppLogger.warning(
+        module: LogModule.cashDrawer,
+        event: 'CASH_DRAWER_LOAD_FAILED',
+        title: 'Cash Drawer load failed',
+        error: e,
+        stack: logStack,
+      );
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }

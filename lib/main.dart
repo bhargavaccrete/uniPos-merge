@@ -12,6 +12,12 @@ import 'package:billberrylite/core/init/hive_safe_open.dart';
 import 'package:billberrylite/core/init/mode_services.dart';
 import 'package:billberrylite/core/init/release_logging.dart';
 import 'package:billberrylite/core/init/crash_reporting.dart';
+import 'package:billberrylite/core/logging/logging.dart';
+import 'package:billberrylite/core/logging/error_capture.dart';
+import 'package:billberrylite/core/logging/log_route_observer.dart';
+import 'package:billberrylite/domain/services/common/device_id_service.dart';
+import 'package:billberrylite/presentation/widget/componets/common/app_error_view.dart';
+import 'package:billberrylite/presentation/widget/componets/common/support_log_share.dart';
 import 'package:billberrylite/core/plan/plan_gate.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:billberrylite/data/repositories/business_type_repository.dart';
@@ -70,6 +76,15 @@ void _main() async {
       return false;
     };
 
+    // On-device error log (see docs/modules/logging.md). After Crashlytics:
+    // ErrorCapture chains the handlers above, so both still receive errors.
+    // Gives up after 2 s and never blocks startup.
+    await AppLogger.init();
+    LogContext.businessModeProvider = () => AppConfig.businessMode.name;
+    LogContext.planProvider = () => PlanGate.planLabel;
+    LogContext.deviceIdProvider = DeviceIdService.getDeviceId;
+    ErrorCapture.install(errorView: (_) => const AppErrorView());
+
     // Poppins is bundled locally (assets/fonts/, registered in pubspec.yaml)
     // so GoogleFonts.poppins() must never try to fetch it over the network —
     // this app needs to work fully offline.
@@ -93,6 +108,15 @@ void _main() async {
       // Reported after the Recovery screen is up (non-fatal).
       CrashReporting.recordError(blocked, StackTrace.current,
           fatal: false, reason: 'hive_startup_blocked');
+      AppLogger.error(
+        module: LogModule.startup,
+        event: 'DATA_OPEN_BLOCKED',
+        title: 'App data could not be opened safely; Recovery screen shown',
+        error: blocked,
+        stack: StackTrace.current,
+        category: 'STORAGE',
+        toCrashlytics: false,
+      );
       return;
     } catch (e, stackTrace) {
       debugPrint('🔴🔴🔴 INITIALIZATION ERROR 🔴🔴🔴');
@@ -100,6 +124,14 @@ void _main() async {
       debugPrint('Stack trace: $stackTrace');
       CrashReporting.recordError(e, stackTrace,
           fatal: false, reason: 'startup_init_failed');
+      AppLogger.error(
+        module: LogModule.startup,
+        event: 'STARTUP_FAILED',
+        title: 'App could not start',
+        error: e,
+        stack: stackTrace,
+        toCrashlytics: false,
+      );
       runApp(ErrorApp(error: e.toString()));
       return;
     }
@@ -117,6 +149,13 @@ void _main() async {
     debugPrint('Error: $error');
     debugPrint('Stack trace: $stackTrace');
     CrashReporting.recordError(error, stackTrace, fatal: true);
+    AppLogger.fatal(
+      module: LogModule.app,
+      event: 'UNCAUGHT_ERROR',
+      title: 'Unhandled error in background work',
+      error: error,
+      stack: stackTrace,
+    );
   });
 }
 
@@ -162,6 +201,14 @@ Future<void> _startAfterRecovery() async {
   } catch (e, stackTrace) {
     CrashReporting.recordError(e, stackTrace,
         fatal: false, reason: 'startup_after_recovery_failed');
+    AppLogger.error(
+      module: LogModule.startup,
+      event: 'STARTUP_AFTER_RECOVERY_FAILED',
+      title: 'App could not start after recovery',
+      error: e,
+      stack: stackTrace,
+      toCrashlytics: false,
+    );
     runApp(ErrorApp(error: e.toString()));
     return;
   }
@@ -321,6 +368,17 @@ class ErrorApp extends StatelessWidget {
                   ),
                 ),
                 SizedBox(height: 24),
+                // Support: the error log, so the shop can send it without
+                // the app starting.
+                Builder(
+                  builder: (context) => OutlinedButton.icon(
+                    onPressed: () =>
+                        SupportLogShare.run(context, useSnackBar: true),
+                    icon: const Icon(Icons.bug_report_outlined),
+                    label: const Text('Share error log'),
+                  ),
+                ),
+                SizedBox(height: 16),
                 Text(
                   'Check the console logs for detailed error information',
                   style: TextStyle(
@@ -346,6 +404,7 @@ class BillBerryApp extends StatelessWidget {
     return MaterialApp(
       navigatorKey: navigatorKey,
       scaffoldMessengerKey: rootScaffoldMessengerKey,
+      navigatorObservers: [LogRouteObserver()],
       title: 'Bill Berry Lite',
       debugShowCheckedModeBanner: false,
 

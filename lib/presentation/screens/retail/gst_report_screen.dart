@@ -1,3 +1,4 @@
+import 'package:billberrylite/core/logging/logging.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -95,6 +96,7 @@ class _GstReportScreenState extends State<GstReportScreen>
       final data = await _reportService.getGstSummaryReport(
         startDate: start,
         endDate: end,
+        includeHsn: true,
       );
       if (!mounted) return;
 
@@ -120,8 +122,14 @@ class _GstReportScreenState extends State<GstReportScreen>
         for (final row in (data['byHsn'] as List).cast<Map<String, dynamic>>())
           _HsnGstSummary.fromMap(row),
       ];
-    } catch (e) {
-      debugPrint('Error loading GST report: $e');
+    } catch (e, logStack) {
+      AppLogger.warning(
+        module: LogModule.report,
+        event: 'GST_REPORT_LOAD_FAILED',
+        title: 'Error loading GST report',
+        error: e,
+        stack: logStack,
+      );
     }
     if (!mounted) return;
     setState(() => _isLoading = false);

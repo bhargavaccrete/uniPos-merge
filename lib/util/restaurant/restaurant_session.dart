@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/config/app_config.dart';
+import '../../core/logging/logging.dart';
 import '../../data/models/common/staffModel_310.dart';
 
 /// Tracks who is currently logged in to the restaurant POS.
@@ -132,6 +133,8 @@ class RestaurantSession {
     await prefs.remove(staffIdKey);
     _isLoggedIn = true;
     _staffId = null;
+    LogContext.set(userId: 'admin', role: 'admin');
+    AppLogger.step('Login: admin');
     loginTypeNotifier.value = 'admin';
     staffRoleNotifier.value = null;
     staffNameNotifier.value = null;
@@ -149,6 +152,8 @@ class RestaurantSession {
     await prefs.setString(staffIdKey, staff.id);
     _isLoggedIn = true;
     _staffId = staff.id;
+    LogContext.set(userId: staff.id, role: staff.isCashier);
+    AppLogger.step('Login: staff ${staff.id}');
     loginTypeNotifier.value = 'staff';
     staffRoleNotifier.value = staff.isCashier;
     staffNameNotifier.value = name;
@@ -169,6 +174,8 @@ class RestaurantSession {
   }
 
   static Future<void> clearSession() async {
+    AppLogger.step('Logout');
+    LogContext.clear();
     _inactivityTimer?.cancel();
     sessionExpiredNotifier.value = false;
     _isLoggedIn = false;
