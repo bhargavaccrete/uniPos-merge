@@ -74,7 +74,7 @@ class _StockAlertsScreenState extends State<StockAlertsScreen> {
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      '≤${_alertStore.threshold}',
+                      'Alert at ${_alertStore.threshold}',
                       style: GoogleFonts.poppins(
                         fontSize: AppResponsive.bodyFontSize(context),
                         color: Colors.white,
@@ -195,120 +195,126 @@ class _StockAlertsScreenState extends State<StockAlertsScreen> {
       alertIcon = Icons.warning_amber;
       alertLabel = 'CRITICAL';
     } else {
-      alertColor = AppColors.warning;
+      // Deeper amber than `warning`: the stock number is drawn in this
+      // colour, and the light yellow is hard to read on white.
+      alertColor = AppColors.accent;
       alertIcon = Icons.info_outline;
       alertLabel = 'LOW STOCK';
     }
 
     final variantInfo = _buildVariantDescription(item);
+    final barcode = item['barcode']?.toString() ?? '';
+    final reorderPoint = (item['reorderPoint'] as num?)?.toDouble() ??
+        _alertStore.threshold.toDouble();
 
+    // White card, neutral border, severity shown once by a thin left stripe,
+    // the pill and the stock number — not a coloured border, shadow and tint
+    // on every row, which turned a list of low items all orange.
     return Container(
-      margin: EdgeInsets.only(bottom: AppResponsive.mediumSpacing(context)),
+      margin: EdgeInsets.only(bottom: AppResponsive.smallSpacing(context)),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.white,
         borderRadius: BorderRadius.circular(
           AppResponsive.borderRadius(context),
         ),
-        border: Border.all(
-          color: alertColor,
-          width: isOutOfStock || isCritical ? 2 : 1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: alertColor.withValues(alpha: 0.1),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        border: Border.all(color: AppColors.divider),
       ),
-      child: Padding(
-        padding: AppResponsive.cardPadding(context),
+      child: IntrinsicHeight(
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Alert Icon
-            Container(
-              padding: EdgeInsets.all(AppResponsive.mediumSpacing(context)),
-              decoration: BoxDecoration(
-                color: alertColor.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(
-                  AppResponsive.smallBorderRadius(context),
-                ),
-              ),
-              child: Icon(
-                alertIcon,
-                color: alertColor,
-                size: AppResponsive.largeIconSize(context),
-              ),
-            ),
-            SizedBox(width: AppResponsive.largeSpacing(context)),
-            // Product Info
+            Container(width: 4, color: alertColor),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    item['productName'] ?? 'Unknown Product',
-                    style: GoogleFonts.poppins(
-                      fontSize: AppResponsive.bodyFontSize(context),
-                      fontWeight: FontWeight.w600,
+              child: Padding(
+                padding: AppResponsive.cardPadding(context),
+                child: Row(
+                  children: [
+                    Icon(
+                      alertIcon,
+                      color: alertColor,
+                      size: AppResponsive.iconSize(context),
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  if (variantInfo.isNotEmpty) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      variantInfo,
-                      style: GoogleFonts.poppins(
-                        fontSize: AppResponsive.captionFontSize(context),
-                        color: AppColors.textSecondary,
+                    SizedBox(width: AppResponsive.mediumSpacing(context)),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item['productName'] ?? 'Unknown Product',
+                            style: GoogleFonts.poppins(
+                              fontSize: AppResponsive.bodyFontSize(context),
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textPrimary,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          if (variantInfo.isNotEmpty) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              variantInfo,
+                              style: GoogleFonts.poppins(
+                                fontSize: AppResponsive.smallFontSize(context),
+                                color: AppColors.textSecondary,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                          if (barcode.isNotEmpty) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              barcode,
+                              style: GoogleFonts.poppins(
+                                fontSize: AppResponsive.captionFontSize(context),
+                                color: AppColors.textSecondary.withValues(alpha: 0.75),
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 6),
+                          AppStatusPill(
+                            label: alertLabel,
+                            color: alertColor,
+                            dense: true,
+                          ),
+                        ],
                       ),
                     ),
+                    SizedBox(width: AppResponsive.smallSpacing(context)),
+                    Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          formatQty(stock),
+                          style: GoogleFonts.poppins(
+                            fontSize: AppResponsive.headingFontSize(context),
+                            fontWeight: FontWeight.w700,
+                            color: alertColor,
+                            height: 1.1,
+                          ),
+                        ),
+                        Text(
+                          'left',
+                          style: GoogleFonts.poppins(
+                            fontSize: AppResponsive.captionFontSize(context),
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'alert at ${formatQty(reorderPoint)}',
+                          style: GoogleFonts.poppins(
+                            fontSize: AppResponsive.captionFontSize(context),
+                            color: AppColors.textSecondary.withValues(alpha: 0.75),
+                          ),
+                        ),
+                      ],
+                    ),
                   ],
-                  const SizedBox(height: 6),
-                  // Same pill the damaged-goods and purchase-return reports
-                  // use, so a severity badge looks the same wherever it appears.
-                  AppStatusPill(
-                    label: alertLabel,
-                    color: alertColor,
-                    dense: true,
-                  ),
-                ],
+                ),
               ),
-            ),
-            // Stock Quantity
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: AppResponsive.largeSpacing(context),
-                    vertical: AppResponsive.smallSpacing(context),
-                  ),
-                  decoration: BoxDecoration(
-                    color: alertColor.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(
-                      AppResponsive.smallBorderRadius(context),
-                    ),
-                  ),
-                  child: Text(
-                    formatQty(stock),
-                    style: GoogleFonts.poppins(
-                      fontSize: AppResponsive.headingFontSize(context),
-                      fontWeight: FontWeight.bold,
-                      color: alertColor,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'in stock',
-                  style: GoogleFonts.poppins(
-                    fontSize: AppResponsive.captionFontSize(context),
-                    color: alertColor.withValues(alpha: 0.7),
-                  ),
-                ),
-              ],
             ),
           ],
         ),
@@ -331,10 +337,6 @@ class _StockAlertsScreenState extends State<StockAlertsScreen> {
     if (label.isNotEmpty) {
       parts.add(label);
     }
-    if (item['barcode'] != null && item['barcode'].toString().isNotEmpty) {
-      parts.add('Barcode: ${item['barcode']}');
-    }
-
     return parts.join(' | ');
   }
 }

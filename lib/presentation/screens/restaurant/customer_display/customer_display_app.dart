@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -14,7 +16,7 @@ void runCustomerDisplay() {
   runApp(const _CustomerDisplayApp());
 }
 
-/// "Clean POS" look: light page, primary-blue brand bar, white cards.
+/// "Clean POS" look: one light page colour edge to edge, white cards.
 class _Palette {
   static const Color page = Color(0xFFF6F8FC);
   static const Color primary = AppColors.primary;
@@ -57,6 +59,9 @@ class _CustomerDisplayScreenState extends State<_CustomerDisplayScreen> {
     mode: CustomerDisplayMode.idle,
   );
   Uint8List? _logo;
+  // The logo with its edge-connected white background made transparent, so
+  // it sits on the page instead of showing as a white block.
+  ui.Image? _logoImage;
   String _storeName = '';
 
   @override
@@ -71,11 +76,41 @@ class _CustomerDisplayScreenState extends State<_CustomerDisplayScreen> {
   void _apply(Object? raw) {
     if (raw is! Map || !mounted) return;
     final next = CustomerDisplaySnapshot.fromMap(raw);
+    final logo = next.logo;
+    if (logo != null && !_sameBytes(logo, _logo)) _prepareLogo(logo);
     setState(() {
       _snapshot = next;
-      if (next.logo != null) _logo = next.logo;
+      if (logo != null) _logo = logo;
       if (next.storeName.isNotEmpty) _storeName = next.storeName;
     });
+  }
+
+  static bool _sameBytes(Uint8List a, Uint8List? b) {
+    if (b == null || a.length != b.length) return false;
+    for (var i = 0; i < a.length; i += 97) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
+
+  Future<void> _prepareLogo(Uint8List bytes) async {
+    try {
+      final codec = await ui.instantiateImageCodec(bytes, targetHeight: 240);
+      final src = (await codec.getNextFrame()).image;
+      final data = await src.toByteData(format: ui.ImageByteFormat.rawRgba);
+      if (data == null) return;
+      final w = src.width, h = src.height;
+      final px = await compute(_clearEdgeBackground, (
+        data.buffer.asUint8List(),
+        w,
+        h,
+      ));
+      ui.decodeImageFromPixels(px, w, h, ui.PixelFormat.rgba8888, (img) {
+        if (mounted) setState(() => _logoImage = img);
+      });
+    } catch (_) {
+      // Falls back to the logo as uploaded.
+    }
   }
 
   @override
@@ -88,7 +123,12 @@ class _CustomerDisplayScreenState extends State<_CustomerDisplayScreen> {
           final Widget body;
           switch (_snapshot.mode) {
             case CustomerDisplayMode.idle:
-              body = _IdleView(snapshot: _snapshot, unit: unit);
+              body = _IdleView(
+                snapshot: _snapshot,
+                logo: _logo,
+                logoImage: _logoImage,
+                unit: unit,
+              );
             case CustomerDisplayMode.cart:
               body = _CartView(snapshot: _snapshot, unit: unit);
             case CustomerDisplayMode.paid:
@@ -96,8 +136,9 @@ class _CustomerDisplayScreenState extends State<_CustomerDisplayScreen> {
           }
           return Column(
             children: [
-              // Brand bar stays put on every screen.
-              _BrandBar(logo: _logo, storeName: _storeName, unit: unit),
+              // No blue brand bar: the page colour runs to the top edge, and
+              // the store logo sits above the welcome text instead.
+              SizedBox(height: MediaQuery.paddingOf(context).top),
               Expanded(
                 child: AnimatedSwitcher(
                   duration: const Duration(milliseconds: 450),
@@ -128,79 +169,20 @@ class _CustomerDisplayScreenState extends State<_CustomerDisplayScreen> {
   }
 }
 
-// ── Brand bar ──────────────────────────────────────────────────────────────
-
-class _BrandBar extends StatelessWidget {
-  final Uint8List? logo;
-  final String storeName;
-  final double unit;
-
-  const _BrandBar({
-    required this.logo,
-    required this.storeName,
-    required this.unit,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final logoSize = unit * 2.2;
-    return Container(
-      width: double.infinity,
-      color: _Palette.primary,
-      padding: EdgeInsets.fromLTRB(
-        unit * 1.2,
-        MediaQuery.paddingOf(context).top + unit * 0.6,
-        unit * 1.2,
-        unit * 0.6,
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: logoSize,
-            height: logoSize,
-            padding: EdgeInsets.all(unit * 0.15),
-            decoration: BoxDecoration(
-              color: _Palette.card,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            alignment: Alignment.center,
-            child: logo != null
-                ? Image.memory(logo!, fit: BoxFit.contain)
-                : Text(
-                    storeName.isNotEmpty ? storeName[0].toUpperCase() : '',
-                    style: TextStyle(
-                      fontSize: unit * 1.1,
-                      fontWeight: FontWeight.w800,
-                      color: _Palette.primary,
-                    ),
-                  ),
-          ),
-          SizedBox(width: unit * 0.6),
-          Expanded(
-            child: Text(
-              storeName,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: unit * 1.15,
-                fontWeight: FontWeight.w700,
-                color: Colors.white,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 // ── Idle: host character, welcome and accepted payments ───────────────────
 
 class _IdleView extends StatelessWidget {
   final CustomerDisplaySnapshot snapshot;
+  final Uint8List? logo;
+  final ui.Image? logoImage;
   final double unit;
 
-  const _IdleView({required this.snapshot, required this.unit});
+  const _IdleView({
+    required this.snapshot,
+    required this.logo,
+    required this.logoImage,
+    required this.unit,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -218,33 +200,32 @@ class _IdleView extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _HostAvatar(
-              female: female,
-              mood: _Mood.idle,
-              diameter: unit * 13,
-            ),
+            _HostAvatar(female: female, mood: _Mood.idle, diameter: unit * 13),
             SizedBox(width: unit * 2.4),
             ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: unit * 22),
+              constraints: BoxConstraints(maxWidth: unit * 24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text.rich(
-                    TextSpan(
-                      style: welcomeStyle,
-                      children: name.isEmpty
-                          ? const [TextSpan(text: 'Welcome!')]
-                          : [
-                              const TextSpan(text: 'Welcome to '),
-                              TextSpan(
-                                text: name,
-                                style: const TextStyle(
-                                  color: _Palette.primary,
-                                ),
-                              ),
-                            ],
-                    ),
+                  // Logo centred over the welcome line, no box around it.
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (logo != null) ...[
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxHeight: unit * 3.8,
+                            maxWidth: unit * 12,
+                          ),
+                          child: logoImage != null
+                              ? RawImage(image: logoImage, fit: BoxFit.contain)
+                              : Image.memory(logo!, fit: BoxFit.contain),
+                        ),
+                        SizedBox(height: unit * 1.0),
+                      ],
+                      _welcomeLine(context, name, welcomeStyle),
+                    ],
                   ),
                   SizedBox(height: unit * 0.6),
                   Text(
@@ -276,6 +257,60 @@ class _IdleView extends StatelessWidget {
       ),
     );
   }
+
+  /// "Welcome to <name>" on one line when it fits (a little shrink allowed);
+  /// a long name instead goes on its own line under "Welcome to", both
+  /// centred under the logo, and shrinks only if it still does not fit.
+  Widget _welcomeLine(BuildContext context, String name, TextStyle style) {
+    final nameStyle = style.copyWith(color: _Palette.primary);
+    if (name.isEmpty) return Text('Welcome!', style: style);
+    final maxWidth = unit * 24;
+    final painter = TextPainter(
+      text: TextSpan(
+        style: style,
+        children: [
+          const TextSpan(text: 'Welcome to '),
+          TextSpan(text: name, style: nameStyle),
+        ],
+      ),
+      maxLines: 1,
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final oneLineWidth = painter.width;
+    painter.dispose();
+
+    if (oneLineWidth * 0.8 <= maxWidth) {
+      return FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text.rich(
+          TextSpan(
+            style: style,
+            children: [
+              const TextSpan(text: 'Welcome to '),
+              TextSpan(text: name, style: nameStyle),
+            ],
+          ),
+          maxLines: 1,
+          softWrap: false,
+        ),
+      );
+    }
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          'Welcome to',
+          style: style.copyWith(fontSize: style.fontSize! * 0.6),
+        ),
+        SizedBox(height: unit * 0.2),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(name, style: nameStyle, maxLines: 1, softWrap: false),
+        ),
+      ],
+    );
+  }
 }
 
 class _PayChip extends StatelessWidget {
@@ -286,7 +321,10 @@ class _PayChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: unit * 0.8, vertical: unit * 0.3),
+      padding: EdgeInsets.symmetric(
+        horizontal: unit * 0.8,
+        vertical: unit * 0.3,
+      ),
       decoration: BoxDecoration(
         color: _Palette.card,
         borderRadius: BorderRadius.circular(99),
@@ -318,7 +356,10 @@ class _PoweredByFooter extends StatelessWidget {
     final name = storeName.trim();
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: unit * 1.2, vertical: unit * 0.5),
+      padding: EdgeInsets.symmetric(
+        horizontal: unit * 1.2,
+        vertical: unit * 0.5,
+      ),
       decoration: const BoxDecoration(
         color: _Palette.card,
         border: Border(top: BorderSide(color: _Palette.line)),
@@ -350,7 +391,6 @@ class _PoweredByFooter extends StatelessWidget {
     );
   }
 }
-
 
 // ── Cart: item list + totals (+ UPI QR at settle) ──────────────────────────
 
@@ -563,6 +603,7 @@ class _HostCard extends StatelessWidget {
     );
   }
 }
+
 class _UpiQrCard extends StatelessWidget {
   final Uint8List qr;
   final String caption;
@@ -1022,7 +1063,6 @@ class _ConfettiPainter extends CustomPainter {
   bool shouldRepaint(_ConfettiPainter old) => old.t != t;
 }
 
-
 // ── Host character (Ava / Arjun) ───────────────────────────────────────────
 
 enum _Mood { idle, cart, paid }
@@ -1161,10 +1201,9 @@ class _HostPainter extends CustomPainter {
 
   static Path _parse(String d) {
     final path = Path();
-    final tokens = RegExp(r'[MLQZ]|-?\d+\.?\d*')
-        .allMatches(d)
-        .map((m) => m[0]!)
-        .toList();
+    final tokens = RegExp(
+      r'[MLQZ]|-?\d+\.?\d*',
+    ).allMatches(d).map((m) => m[0]!).toList();
     var i = 0;
     var cmd = 'M';
     double n() => double.parse(tokens[i++]);
@@ -1193,59 +1232,104 @@ class _HostPainter extends CustomPainter {
       c.drawPath(_p(d), Paint()..color = color);
 
   void _line(Canvas c, String d, Color color, double w) => c.drawPath(
-        _p(d),
-        Paint()
-          ..color = color
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = w
-          ..strokeCap = StrokeCap.round,
-      );
+    _p(d),
+    Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = w
+      ..strokeCap = StrokeCap.round,
+  );
 
-  void _arm(
+  /// One arm: sleeve from [shoulder] bent at [elbow] to [wrist], a darker
+  /// cuff, then the hand. [handAngle] is where the fingers point (0 = up,
+  /// positive = clockwise). [thumbRight] puts the thumb on the hand's right.
+  void _limb(
     Canvas c,
     Offset shoulder,
-    Offset tip,
-    double angle, {
-    bool open = false,
+    Offset elbow,
+    Offset wrist,
+    double handAngle, {
+    required bool thumbRight,
   }) {
-    c.save();
-    c.translate(shoulder.dx, shoulder.dy);
-    c.rotate(angle);
-    c.drawLine(
-      Offset.zero,
-      tip,
-      Paint()
-        ..color = _navy
-        ..strokeWidth = 19
-        ..strokeCap = StrokeCap.round,
+    final sleeve = Paint()
+      ..color = _navy
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 17
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    c.drawPath(
+      Path()
+        ..moveTo(shoulder.dx, shoulder.dy)
+        ..quadraticBezierTo(elbow.dx, elbow.dy, wrist.dx, wrist.dy),
+      sleeve,
     );
-    final dir = tip / tip.distance;
-    final side = Offset(-dir.dy, dir.dx);
-    final hand = tip + dir * 4.5;
-    final skin = Paint()..color = _skin;
-    if (open) {
-      // Raised hand: palm plus four fingers and a thumb, so it reads as a wave.
-      final finger = Paint()
-        ..color = _skin
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 4.4
-        ..strokeCap = StrokeCap.round;
-      // Four fingers fanned out from the palm; middle two are the longest.
-      const fan = [-26.0, -9.0, 9.0, 26.0];
-      const reach = [12.0, 15.0, 15.0, 12.0];
-      for (var i = 0; i < 4; i++) {
-        final a = fan[i] * math.pi / 180;
-        final d = Offset(
-          dir.dx * math.cos(a) - dir.dy * math.sin(a),
-          dir.dx * math.sin(a) + dir.dy * math.cos(a),
-        );
-        c.drawLine(hand + dir * 3, hand + dir * 3 + d * reach[i], finger);
-      }
-      // Thumb on the side facing the body.
-      final inner = tip.dx > 0 ? -side : side;
-      c.drawLine(hand + inner * 5, hand + inner * 12 + dir * 6, finger);
+    // Cuff: the last bit of sleeve in the darker shade.
+    final along = wrist - elbow;
+    final dir = along / along.distance;
+    c.drawLine(
+      wrist - dir * 5,
+      wrist,
+      Paint()
+        ..color = _navyDark
+        ..strokeWidth = 17.5
+        ..strokeCap = StrokeCap.butt,
+    );
+    _hand(c, wrist + dir * 2, handAngle, thumbRight: thumbRight);
+  }
+
+  /// Cartoon hand drawn pointing up at the origin, then turned to [angle]:
+  /// a rounded palm, four fingers (middle two longest) and a thumb, with a
+  /// thin outline in the shade colour so it reads against the uniform.
+  void _hand(Canvas c, Offset at, double angle, {required bool thumbRight}) {
+    c.save();
+    c.translate(at.dx, at.dy);
+    c.rotate(angle);
+    final shape = Path()
+      ..addRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(-7.5, -15, 15, 15),
+          const Radius.circular(6),
+        ),
+      );
+    const xs = [-5.6, -1.9, 1.9, 5.6];
+    const len = [8.5, 10.5, 10.0, 7.5];
+    for (var i = 0; i < 4; i++) {
+      shape.addRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(xs[i] - 1.9, -13 - len[i], 3.8, len[i] + 2),
+          const Radius.circular(1.9),
+        ),
+      );
     }
-    c.drawCircle(hand, open ? 8.5 : 7.5, skin);
+    final side = thumbRight ? 1.0 : -1.0;
+    final thumb = Path()
+      ..addRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(-2, -11, 4, 11),
+          const Radius.circular(2),
+        ),
+      );
+    final thumbAt = Matrix4.identity()
+      ..translate(side * 6.5, -4.0)
+      ..rotateZ(side * 0.75);
+    shape.addPath(thumb, Offset.zero, matrix4: thumbAt.storage);
+    c.drawPath(
+      shape,
+      Paint()
+        ..color = _shade
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.2
+        ..strokeJoin = StrokeJoin.round,
+    );
+    c.drawPath(shape, Paint()..color = _skin);
+    // Finger gaps, so the four fingers read as fingers, not a mitten.
+    final gap = Paint()
+      ..color = _shade
+      ..strokeWidth = 0.9
+      ..strokeCap = StrokeCap.round;
+    for (final x in const [-3.75, 0.0, 3.75]) {
+      c.drawLine(Offset(x, -20), Offset(x, -14), gap);
+    }
     c.restore();
   }
 
@@ -1254,27 +1338,20 @@ class _HostPainter extends CustomPainter {
     canvas.save();
     canvas.scale(size.width / 200);
 
+    final paid = mood == _Mood.paid;
     final bob = math.sin(t * 2 * math.pi) * 1.5;
-    final jump = mood == _Mood.paid && enter < 1
-        ? math.max(0.0, math.sin(enter * 4 * math.pi)) * 12
+    // Paid: two happy hops, then a steady dance beat (4 per loop, ~1.15 s).
+    final hop = paid && enter < 1
+        ? math.max(0.0, math.sin(enter * 4 * math.pi)) * 10
         : 0.0;
-    canvas.translate(0, bob - jump);
-
-    final ease = Curves.easeOutBack.transform((enter * 3).clamp(0.0, 1.0));
-    final double rightArm;
-    final double leftArm;
-    switch (mood) {
-      case _Mood.idle:
-        // Welcome: hands stay at rest (see the draw switch below).
-        rightArm = 0;
-        leftArm = 0;
-      case _Mood.cart:
-        rightArm = _rad(-4) * ease;
-        leftArm = 0;
-      case _Mood.paid:
-        // Mirror images: both forearms point the same angle off vertical.
-        rightArm = _rad(-150) * ease;
-        leftArm = _rad(150) * ease;
+    final beat = paid ? math.sin(t * 2 * math.pi * 4) : 0.0;
+    final groove = paid ? beat.abs() * 3 : 0.0;
+    canvas.translate(0, bob - hop - groove);
+    if (paid) {
+      // Sway side to side from the hips.
+      canvas.translate(100, 230);
+      canvas.rotate(_rad(3.5) * beat);
+      canvas.translate(-100, -230);
     }
 
     if (female) {
@@ -1300,93 +1377,77 @@ class _HostPainter extends CustomPainter {
       _fill(canvas, 'M78 156 L96 180 L88 182 L68 162 Z', _blue);
       _fill(canvas, 'M122 156 L104 180 L112 182 L132 162 Z', _blue);
     }
-    // Name badge
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        const Rect.fromLTWH(128, 188, 24, 12),
-        const Radius.circular(3),
-      ),
-      Paint()..color = Colors.white,
-    );
-    canvas.drawRect(
-      const Rect.fromLTWH(132, 192, 12, 2),
-      Paint()..color = _blue,
-    );
-    canvas.drawRect(
-      const Rect.fromLTWH(132, 196, 16, 2),
-      Paint()..color = const Color(0xFF98A2B3),
-    );
+    // Name badge — only when the arms are up; at rest the right forearm
+    // crosses that spot and left a cut-off white sliver.
+    if (paid) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(128, 188, 24, 12),
+          const Radius.circular(3),
+        ),
+        Paint()..color = Colors.white,
+      );
+      canvas.drawRect(
+        const Rect.fromLTWH(132, 192, 12, 2),
+        Paint()..color = _blue,
+      );
+      canvas.drawRect(
+        const Rect.fromLTWH(132, 196, 16, 2),
+        Paint()..color = const Color(0xFF98A2B3),
+      );
+    }
 
     if (female) {
-      _fill(canvas, 'M68 108 Q54 138 58 176 Q68 182 74 170 Q72 142 78 118 Z',
-          _hair);
-      _fill(canvas, 'M132 108 Q146 138 142 176 Q132 182 126 170 Q128 142 122 118 Z',
-          _hair);
+      _fill(
+        canvas,
+        'M68 108 Q54 138 58 176 Q68 182 74 170 Q72 142 78 118 Z',
+        _hair,
+      );
+      _fill(
+        canvas,
+        'M132 108 Q146 138 142 176 Q132 182 126 170 Q128 142 122 118 Z',
+        _hair,
+      );
     }
 
     _head(canvas);
 
-    switch (mood) {
-      case _Mood.idle:
-      case _Mood.cart:
-        // Relaxed: both hands rest in front of the body, fully in the circle.
-        _restingHands(canvas);
-      case _Mood.paid:
-        // Both raised arms are drawn in front of the body, so they match.
-        _arm(canvas, const Offset(46, 174), const Offset(-9, 19), leftArm,
-            open: true);
-        _arm(canvas, const Offset(154, 174), const Offset(9, 19), rightArm,
-            open: true);
-    }
+    _arms(canvas, beat);
     canvas.restore();
   }
 
-  /// Relaxed pose: forearms come in at the waist with fingers pointing toward
-  /// the centre. [leftOnly] draws just the left hand (the right arm is then
-  /// busy doing something else).
-  void _restingHands(Canvas c, {bool leftOnly = false}) {
-    final sleeve = Paint()
-      ..color = const Color(0xFF14397A)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 19
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    final skin = Paint()..color = _skin;
-    for (final mirror in leftOnly ? const [false] : const [false, true]) {
-      Offset pt(double x, double y) => Offset(mirror ? 200 - x : x, y);
-      final shoulder = pt(46, 174);
-      final elbow = pt(46, 196);
-      final hand = pt(80, 200);
-      c.drawPath(
-        Path()
-          ..moveTo(shoulder.dx, shoulder.dy)
-          ..lineTo(elbow.dx, elbow.dy)
-          ..lineTo(hand.dx, hand.dy),
-        sleeve,
+  /// Both arms. At rest the hands meet in front of the waist; when paid they
+  /// rise from that pose into a "V" and pump in turn with the beat, palms
+  /// waving. Mirrored, so left and right always match.
+  void _arms(Canvas c, double beat) {
+    final up = mood == _Mood.paid
+        ? Curves.easeOutBack.transform((enter * 2.5).clamp(0.0, 1.0))
+        : 0.0;
+    final wave = mood == _Mood.paid ? math.sin(t * 2 * math.pi * 8) : 0.0;
+    for (final right in const [false, true]) {
+      final m = right ? -1.0 : 1.0; // mirror around x = 100
+      Offset pt(double x, double y) => Offset(100 + (x - 100) * m, y);
+      // Alternate arms: one pumps up while the other dips.
+      final pump = (right ? -beat : beat) * up;
+      final restElbow = pt(44, 198);
+      final restWrist = pt(78, 202);
+      final upElbow = pt(30, 146 + pump * 4);
+      final upWrist = pt(38 + pump * 3, 108 - pump * 6);
+      final elbow = Offset.lerp(restElbow, upElbow, up)!;
+      final wrist = Offset.lerp(restWrist, upWrist, up)!;
+      // Fingers toward the centre at rest; up and slightly out when raised.
+      final restAngle = _rad(100) * m;
+      final upAngle = _rad(-12 + wave * 16) * m;
+      final angle = restAngle + (upAngle - restAngle) * up;
+      _limb(
+        c,
+        pt(50, 172),
+        elbow,
+        wrist,
+        angle,
+        // Thumb faces up at rest and toward the head when raised.
+        thumbRight: up < 0.5 ? right : !right,
       );
-      final dir = (hand - elbow) / (hand - elbow).distance;
-      final side = Offset(-dir.dy, dir.dx);
-      final finger = Paint()
-        ..color = _skin
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 3.6
-        ..strokeCap = StrokeCap.round;
-      for (var i = -1; i <= 2; i++) {
-        final base = hand + side * ((i - 0.5) * 4.2);
-        c.drawLine(base + dir * 3, base + dir * 11.5, finger);
-      }
-      // Thumb on top of the hand, pointing toward the centre.
-      const up = Offset(0, -1);
-      c.drawLine(
-        hand + up * 5,
-        hand + up * 8 + dir * 9,
-        Paint()
-          ..color = _skin
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 4.4
-          ..strokeCap = StrokeCap.round,
-      );
-      c.drawCircle(hand, 7.5, skin);
     }
   }
 
@@ -1432,8 +1493,12 @@ class _HostPainter extends CustomPainter {
         'Q78 94 68 110 Z',
         _hair,
       );
-      _line(canvas, 'M84 65 Q100 59 118 67',
-          Colors.white.withValues(alpha: 0.18), 3);
+      _line(
+        canvas,
+        'M84 65 Q100 59 118 67',
+        Colors.white.withValues(alpha: 0.18),
+        3,
+      );
     } else {
       _fill(
         canvas,
@@ -1445,21 +1510,28 @@ class _HostPainter extends CustomPainter {
     }
 
     // Brows
-    _line(canvas, 'M80 94 Q88 88 96 92 M104 92 Q112 88 120 94', _hair,
-        female ? 2.4 : 3.4);
+    _line(
+      canvas,
+      'M80 94 Q88 88 96 92 M104 92 Q112 88 120 94',
+      _hair,
+      female ? 2.4 : 3.4,
+    );
 
     // Eyes
     final happy = mood == _Mood.paid;
     if (happy) {
-      _line(canvas, 'M82 106 Q88 98 94 106 M106 106 Q112 98 118 106', _ink,
-          3.2);
+      _line(
+        canvas,
+        'M82 106 Q88 98 94 106 M106 106 Q112 98 118 106',
+        _ink,
+        3.2,
+      );
       if (female) {
         _line(canvas, 'M82 106 L79.5 103 M118 106 L120.5 103', _ink, 2);
       }
     } else {
       final blink = (t > 0.94 && t < 0.98) ? 0.1 : 1.0;
-      final glance =
-          mood == _Mood.cart ? const Offset(-2, 1) : Offset.zero;
+      final glance = mood == _Mood.cart ? const Offset(-2, 1) : Offset.zero;
       for (final side in const [-1.0, 1.0]) {
         canvas.save();
         canvas.translate(100 + side * 12, 104);
@@ -1498,19 +1570,26 @@ class _HostPainter extends CustomPainter {
         Offset(x, 117),
         5.5,
         Paint()
-          ..color = const Color(0xFFF29C9C)
-              .withValues(alpha: female ? 0.3 : 0.15),
+          ..color = const Color(
+            0xFFF29C9C,
+          ).withValues(alpha: female ? 0.3 : 0.15),
       );
     }
 
     // Mouth
     if (happy) {
       _fill(canvas, 'M87 121 Q100 143 113 121 Z', const Color(0xFF8A2E3E));
-      _fill(canvas, 'M90 122 Q100 127 110 122 L109 125 Q100 130 91 125 Z',
-          Colors.white);
+      _fill(
+        canvas,
+        'M90 122 Q100 127 110 122 L109 125 Q100 130 91 125 Z',
+        Colors.white,
+      );
     } else if (female) {
-      _fill(canvas, 'M90 123 Q100 129 110 123 Q100 135 90 123 Z',
-          const Color(0xFFD9506A));
+      _fill(
+        canvas,
+        'M90 123 Q100 129 110 123 Q100 135 90 123 Z',
+        const Color(0xFFD9506A),
+      );
     } else {
       _line(canvas, 'M89 122 Q100 132 111 122', const Color(0xFF8A3B2E), 3);
     }
@@ -1523,4 +1602,40 @@ class _HostPainter extends CustomPainter {
       old.enter != enter ||
       old.mood != mood ||
       old.female != female;
+}
+
+/// Makes the logo's background transparent: near-white pixels connected to
+/// the image edge (flood fill), so white inside the logo — letters, inner
+/// shapes — stays. Leaves logos without a light edge untouched.
+Uint8List _clearEdgeBackground((Uint8List, int, int) input) {
+  final (px, w, h) = input;
+  bool light(int i) =>
+      px[i + 3] > 0 && px[i] >= 232 && px[i + 1] >= 232 && px[i + 2] >= 232;
+  final seen = Uint8List(w * h);
+  final stack = <int>[];
+  void push(int x, int y) {
+    final k = y * w + x;
+    if (seen[k] == 1) return;
+    seen[k] = 1;
+    if (light(k * 4)) stack.add(k);
+  }
+
+  for (var x = 0; x < w; x++) {
+    push(x, 0);
+    push(x, h - 1);
+  }
+  for (var y = 0; y < h; y++) {
+    push(0, y);
+    push(w - 1, y);
+  }
+  while (stack.isNotEmpty) {
+    final k = stack.removeLast();
+    px[k * 4 + 3] = 0;
+    final x = k % w, y = k ~/ w;
+    if (x > 0) push(x - 1, y);
+    if (x < w - 1) push(x + 1, y);
+    if (y > 0) push(x, y - 1);
+    if (y < h - 1) push(x, y + 1);
+  }
+  return px;
 }

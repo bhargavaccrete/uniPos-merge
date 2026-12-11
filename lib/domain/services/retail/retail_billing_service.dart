@@ -40,6 +40,14 @@ class RetailBillLine {
   /// GST rate as a PERCENT (18 for 18%), matching `CartItemModel.gstRate`.
   final double gstRatePercent;
 
+  /// GST by price only: the rate this line would carry at its full price,
+  /// when the discounts moved it to [gstRatePercent]. Null otherwise.
+  final double? priceGstRateBefore;
+
+  /// GST by price only: value of one pair/piece after every discount — what
+  /// decided [gstRatePercent]. Null for fixed-rate lines.
+  final double? priceGstUnitValue;
+
   const RetailBillLine({
     required this.item,
     required this.originalAmount,
@@ -50,7 +58,12 @@ class RetailBillLine {
     required this.cgstAmount,
     required this.sgstAmount,
     required this.gstRatePercent,
+    this.priceGstRateBefore,
+    this.priceGstUnitValue,
   });
+
+  /// True when discounts moved this line to a different GST rate.
+  bool get isPriceGstAdjusted => priceGstRateBefore != null;
 
   /// What this line contributes to the grand total.
   double get total => taxableAmount + gstAmount;
@@ -109,6 +122,10 @@ class RetailBill {
     required this.lines,
     required this.isTaxInclusive,
   });
+
+  /// Lines whose GST rate the discounts moved (GST by price).
+  List<RetailBillLine> get priceGstAdjustedLines =>
+      lines.where((l) => l.isPriceGstAdjusted).toList();
 
   /// Total quantity across all lines.
   double get totalItems => lines.fold(0.0, (s, l) => s + l.item.qty);
@@ -176,37 +193,71 @@ class RetailBillingService {
   }) {
     if (items.isEmpty) return RetailBill.empty;
 
-    final calc = CartCalculationService.fromLines(
-      lines: items
-          .map((i) => CalcLine(
-                price: i.price,
-                quantity: i.qty,
+    CartCalculationService run(List<double> ratesPercent) =>
+        CartCalculationService.fromLines(
+          lines: [
+            for (int i = 0; i < items.length; i++)
+              CalcLine(
+                price: items[i].price,
+                quantity: items[i].qty,
                 // Per-line discount, already resolved to currency on the cart
                 // row. The engine caps it at the line.
-                lineDiscount: i.lineDiscountAmount ?? 0,
+                lineDiscount: items[i].lineDiscountAmount ?? 0,
                 // CartItemModel.gstRate is a PERCENT (18); the engine expects a
                 // FRACTION (0.18). Getting this wrong is a 100x error.
-                taxRate: (i.gstRate ?? 0) / 100.0,
-              ))
-          .toList(),
-      discountType: discountType,
-      discountValue: discountValue,
-      loyaltyRedemption: loyaltyRedemption,
-      isTaxInclusive: isTaxInclusive,
-      // Retail's money math must not depend on a restaurant toggle that is
-      // commented out of the settings UI (staticswitch.dart:83) yet still has a
-      // persisted key — a stale `true` would route retail down the per-item
-      // branch. Default it explicitly.
-      discountOnItems: discountOnItems ?? false,
-      // Retail has no service or delivery charge — that is restaurant-only.
-      serviceChargePercentage: 0,
-      deliveryCharge: 0,
-      isDeliveryOrder: false,
-    );
+                taxRate: ratesPercent[i] / 100.0,
+              ),
+          ],
+          discountType: discountType,
+          discountValue: discountValue,
+          loyaltyRedemption: loyaltyRedemption,
+          isTaxInclusive: isTaxInclusive,
+          // Retail's money math must not depend on a restaurant toggle that is
+          // commented out of the settings UI (staticswitch.dart:83) yet still
+          // has a persisted key — a stale `true` would route retail down the
+          // per-item branch. Default it explicitly.
+          discountOnItems: discountOnItems ?? false,
+          // Retail has no service or delivery charge — that is restaurant-only.
+          serviceChargePercentage: 0,
+          deliveryCharge: 0,
+          isDeliveryOrder: false,
+        );
+
+    // Pass 1 at the lines' own rates. Pass 2 only when GST by price moves a
+    // rate once the bill discount and loyalty are shared out (decisions R1–R3).
+    // The shares are by net value, not tax, so pass 2 cannot move them again.
+    final rates = [for (final i in items) i.gstRate ?? 0.0];
+    var calc = run(rates);
+    final priceGst = [for (final i in items) GstService.priceGstFor(i.productId)];
+    final unitValues = List<double?>.filled(items.length, null);
+    if (priceGst.any((p) => p != null)) {
+      var changed = false;
+      for (int i = 0; i < items.length; i++) {
+        final p = priceGst[i];
+        if (p == null) continue;
+        final unit = _priceGstUnitValue(
+            calc.lineResults[i], items[i].qty, p.pieces, isTaxInclusive);
+        unitValues[i] = unit;
+        final rate = p.rule.rateFor(unit, isTaxInclusive: isTaxInclusive);
+        if (rate != rates[i]) {
+          rates[i] = rate;
+          changed = true;
+        }
+      }
+      if (changed) calc = run(rates);
+    }
 
     final lines = <RetailBillLine>[];
     for (int i = 0; i < items.length; i++) {
       final r = calc.lineResults[i];
+      final p = priceGst[i];
+      double? rateBefore;
+      if (p != null) {
+        final fullUnit =
+            (items[i].originalPrice ?? items[i].price) / p.pieces;
+        final full = p.rule.rateFor(fullUnit, isTaxInclusive: isTaxInclusive);
+        if (full != rates[i]) rateBefore = full;
+      }
       final gst = _r2(r.gstAmount);
       final halves = TaxSplit.halves(gst);
       lines.add(RetailBillLine(
@@ -219,6 +270,8 @@ class RetailBillingService {
         cgstAmount: halves.cgst,
         sgstAmount: halves.sgst,
         gstRatePercent: _r2(r.taxRate * 100.0),
+        priceGstRateBefore: rateBefore,
+        priceGstUnitValue: unitValues[i] == null ? null : _r2(unitValues[i]!),
       ));
     }
 
@@ -239,6 +292,20 @@ class RetailBillingService {
       lines: List.unmodifiable(lines),
       isTaxInclusive: isTaxInclusive,
     );
+  }
+
+  /// One pair/piece's value after every discount and loyalty: the pre-tax
+  /// base when prices exclude tax, the amount paid when they include it (then
+  /// compared with the limit plus low-rate tax, R4).
+  static double _priceGstUnitValue(
+    CalcLineResult r,
+    double qty,
+    int pieces,
+    bool isTaxInclusive,
+  ) {
+    final value = isTaxInclusive ? r.taxableAmount + r.gstAmount : r.taxableAmount;
+    final units = qty * pieces;
+    return units > 0 ? value / units : value;
   }
 
   /// Points a customer can redeem on [billBefore] (the bill WITHOUT

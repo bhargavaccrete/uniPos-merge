@@ -234,7 +234,7 @@ class EscPosReceiptBuilder {
     final cols = _columnsForPaper(paperWidth);
     final bytes = <int>[];
     final sale = receiptData.sale;
-    final currency = CurrencyHelper.currentSymbol;
+    final currency = printableCurrency(CurrencyHelper.currentSymbol);
 
     // Initialize printer
     bytes.addAll(_init);
@@ -579,6 +579,9 @@ class EscPosReceiptBuilder {
     if (receiptData.taxEnabled && isTaxInclusive) {
       bytes.addAll(_text('All prices include ${TaxLabelRule.name}'));
     }
+    if (receiptData.taxEnabled && receiptHasGstByPrice(receiptData.items)) {
+      bytes.addAll(_text(kGstByPriceFootnote));
+    }
     // Custom footer / "Thank You" message — owner-editable in Print
     // Customization. Multi-line via \n; blank prints nothing.
     final footer = PrintSettings.footerMessage.trim();
@@ -676,13 +679,16 @@ class EscPosReceiptBuilder {
     b.addAll(_text('DURATION: ${_fmtDuration(shiftEnd.difference(shiftStart))}'));
     b.addAll(_divider(cols));
 
-    // ── ORDER TYPES ──
-    for (final o in orderTypes) {
-      b.addAll(_text(_formatTotalRow(o.name.toUpperCase(), _fmt(o.amount), cols)));
+    // ── ORDER TYPES ── restaurant only; retail has none, and an empty block
+    // printed a meaningless "TOTAL (ORDER TYPE) 0.00".
+    if (orderTypes.isNotEmpty) {
+      for (final o in orderTypes) {
+        b.addAll(_text(_formatTotalRow(o.name.toUpperCase(), _fmt(o.amount), cols)));
+      }
+      final orderTypeTotal = orderTypes.fold<double>(0, (s, o) => s + o.amount);
+      b.addAll(_text(_formatTotalRow('TOTAL (ORDER TYPE)', _fmt(orderTypeTotal), cols)));
+      b.addAll(_divider(cols));
     }
-    final orderTypeTotal = orderTypes.fold<double>(0, (s, o) => s + o.amount);
-    b.addAll(_text(_formatTotalRow('TOTAL (ORDER TYPE)', _fmt(orderTypeTotal), cols)));
-    b.addAll(_divider(cols));
 
     // ── SALES ──
     b.addAll(_text(_formatTotalRow('TOTAL SALE:', _fmt(totalSale), cols)));
@@ -728,7 +734,7 @@ class EscPosReceiptBuilder {
     // ── FINAL AMOUNT ──
     b.addAll(_boldOn);
     b.addAll(_sizeDoubleHeight);
-    b.addAll(_text(_formatTotalRow('FINAL AMOUNT:', '$currencySymbol ${_fmt(finalAmount)}', cols)));
+    b.addAll(_text(_formatTotalRow('FINAL AMOUNT:', _fmt(finalAmount), cols)));
     b.addAll(_sizeNormal);
     b.addAll(_boldOff);
     b.addAll(_divider(cols));
@@ -790,6 +796,24 @@ class EscPosReceiptBuilder {
         .toStringAsFixed(2)
         .replaceAll(RegExp(r'0+$'), '')
         .replaceAll(RegExp(r'\.$'), '');
+  }
+
+  /// A currency symbol the printer's built-in font can show. Text tickets send
+  /// one byte per character, so "₹" (U+20B9) arrived as byte 0xB9 and printed
+  /// as a stray "¹" before the amount. Non-ASCII symbols become their code.
+  static String printableCurrency(String symbol) {
+    if (symbol.codeUnits.every((c) => c < 0x80)) return symbol;
+    const codes = {
+      '₹': 'Rs.',
+      '€': 'EUR',
+      '£': 'GBP',
+      '¥': 'JPY',
+      'د.إ': 'AED',
+      '﷼': 'SAR',
+      '৳': 'BDT',
+      '₨': 'Rs.',
+    };
+    return codes[symbol.trim()] ?? '';
   }
 
   static List<int> _text(String text) {

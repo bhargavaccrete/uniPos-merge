@@ -47,13 +47,15 @@ class SaleItemModelAdapter extends TypeAdapter<SaleItemModel> {
       lineDiscountAmount: (fields[27] as num?)?.toDouble(),
       lineDiscountReason: fields[28] as String?,
       lineDiscountNote: fields[29] as String?,
+      gstByPrice: fields[30] as bool?,
+      gstRateBeforeDiscount: (fields[31] as num?)?.toDouble(),
     );
   }
 
   @override
   void write(BinaryWriter writer, SaleItemModel obj) {
     writer
-      ..writeByte(30)
+      ..writeByte(32)
       ..writeByte(0)
       ..write(obj.saleItemId)
       ..writeByte(1)
@@ -113,7 +115,11 @@ class SaleItemModelAdapter extends TypeAdapter<SaleItemModel> {
       ..writeByte(28)
       ..write(obj.lineDiscountReason)
       ..writeByte(29)
-      ..write(obj.lineDiscountNote);
+      ..write(obj.lineDiscountNote)
+      ..writeByte(30)
+      ..write(obj.gstByPrice)
+      ..writeByte(31)
+      ..write(obj.gstRateBeforeDiscount);
   }
 
   @override

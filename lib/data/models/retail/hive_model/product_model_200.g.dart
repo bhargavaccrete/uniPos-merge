@@ -37,13 +37,15 @@ class ProductModelAdapter extends TypeAdapter<ProductModel> {
       imageBytes: fields[17] as Uint8List?,
       stockMode: fields[18] as String?,
       allowOrderWhenOutOfStock: fields[19] as bool?,
+      gstByPrice: fields[20] as bool?,
+      piecesPerUnit: (fields[21] as num?)?.toInt(),
     );
   }
 
   @override
   void write(BinaryWriter writer, ProductModel obj) {
     writer
-      ..writeByte(20)
+      ..writeByte(22)
       ..writeByte(0)
       ..write(obj.productId)
       ..writeByte(1)
@@ -83,7 +85,11 @@ class ProductModelAdapter extends TypeAdapter<ProductModel> {
       ..writeByte(18)
       ..write(obj.stockMode)
       ..writeByte(19)
-      ..write(obj.allowOrderWhenOutOfStock);
+      ..write(obj.allowOrderWhenOutOfStock)
+      ..writeByte(20)
+      ..write(obj.gstByPrice)
+      ..writeByte(21)
+      ..write(obj.piecesPerUnit);
   }
 
   @override

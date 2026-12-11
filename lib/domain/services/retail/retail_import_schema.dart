@@ -60,6 +60,10 @@ enum RetailImportColumn {
   mrp,
   stock,
   minStock,
+  // ── Product-level, added last so no existing column moves ──
+  /// yes / no: GST picked by price per unit (India footwear / clothing).
+  /// Blank keeps the shop's default.
+  gstByPrice,
 }
 
 /// Where each column sat in the original 21-column template — FROZEN.
@@ -126,6 +130,7 @@ const Map<RetailImportColumn, String> kRetailImportHeaders = {
   RetailImportColumn.mrp: 'MRP',
   RetailImportColumn.stock: 'Stock',
   RetailImportColumn.minStock: 'Min Stock',
+  RetailImportColumn.gstByPrice: 'GST by Price',
 };
 
 /// Display label for one header cell.
@@ -142,6 +147,24 @@ String retailImportHeaderLabel(RetailImportColumn column) => switch (column) {
   RetailImportColumn.taxRate => '${TaxLabelRule.name} Rate',
   _ => kRetailImportHeaders[column]!,
 };
+
+/// Yes / No cell for the "GST by Price" column; null for blank or unreadable.
+bool? parseGstByPrice(String raw) {
+  switch (raw.trim().toLowerCase()) {
+    case 'yes':
+    case 'y':
+    case 'true':
+    case '1':
+      return true;
+    case 'no':
+    case 'n':
+    case 'false':
+    case '0':
+      return false;
+    default:
+      return null;
+  }
+}
 
 /// The ordered header row, for the template builder.
 List<String> get kRetailImportHeaderRow =>
@@ -163,6 +186,8 @@ const Map<String, RetailImportColumn> _headerAliases = {
   'quantity': RetailImportColumn.stock,
   'minimumstock': RetailImportColumn.minStock,
   'reorderpoint': RetailImportColumn.minStock,
+  'taxbyprice': RetailImportColumn.gstByPrice,
+  'pricebasedgst': RetailImportColumn.gstByPrice,
   'uom': RetailImportColumn.unit,
   'unitofmeasure': RetailImportColumn.unit,
   'expiry': RetailImportColumn.expiryDate,
@@ -375,6 +400,9 @@ class RetailImportGroup {
   final String taxLabel;
   final String? hsnCode;
 
+  /// "GST by Price" column: true / false, or null when blank (shop default).
+  final bool? gstByPrice;
+
   /// Canonical [kItemUnits] value. Product-level and applied to every variant —
   /// see `add_product_screen.dart:522-543`, which force-writes the screen's one
   /// value onto all of them on save. A per-variant column would be flattened by
@@ -397,6 +425,7 @@ class RetailImportGroup {
     this.taxLabel = '',
     this.hsnCode,
     this.expiryDate,
+    this.gstByPrice,
   });
 
   /// Derived from [unit], never imported independently, so "decimal quantity on
@@ -676,6 +705,16 @@ class RetailImportParser {
     );
     final taxLabel = headers.cell(parent.cells, RetailImportColumn.taxRate);
     final hsnCode = headers.cell(parent.cells, RetailImportColumn.hsnCode);
+    final rawByPrice =
+        headers.cell(parent.cells, RetailImportColumn.gstByPrice);
+    final gstByPrice = parseGstByPrice(rawByPrice);
+    if (rawByPrice.isNotEmpty && gstByPrice == null) {
+      notice(
+        parent.rowNumber,
+        retailImportHeaderLabel(RetailImportColumn.gstByPrice),
+        'Use Yes or No — "$rawByPrice" ignored, the shop default applies.',
+      );
+    }
 
     final rawUnit = headers.cell(parent.cells, RetailImportColumn.unit);
     var unit = 'piece';
@@ -734,6 +773,7 @@ class RetailImportParser {
       warnIfDifferent(RetailImportColumn.expiryDate, rawExpiry);
       warnIfDifferent(RetailImportColumn.taxRate, taxLabel);
       warnIfDifferent(RetailImportColumn.hsnCode, hsnCode);
+      warnIfDifferent(RetailImportColumn.gstByPrice, rawByPrice);
     }
 
     // ── Variant rows ─────────────────────────────────────────────────────────
@@ -923,6 +963,7 @@ class RetailImportParser {
       description: description.isEmpty ? null : description,
       taxLabel: taxLabel,
       hsnCode: hsnCode.isEmpty ? null : hsnCode,
+      gstByPrice: gstByPrice,
       unit: unit,
       expiryDate: expiryDate,
       variants: variants,

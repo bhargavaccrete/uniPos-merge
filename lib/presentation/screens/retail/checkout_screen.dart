@@ -17,6 +17,7 @@ import 'package:billberrylite/core/plan/retail_entitlement_keys.dart';
 import 'package:billberrylite/data/models/common/customer_model_125.dart';
 import 'package:billberrylite/data/models/retail/hive_model/sale_model_203.dart';
 import 'package:billberrylite/domain/services/retail/gst_service.dart';
+import 'package:billberrylite/presentation/widget/componets/common/money_scope.dart';
 import 'package:billberrylite/domain/services/retail/retail_billing_service.dart';
 import 'package:billberrylite/domain/services/retail/retail_checkout_commit.dart';
 import 'package:billberrylite/domain/services/retail/store_settings_service.dart';
@@ -874,6 +875,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   _buildBillingDetailsCard(),
                   SizedBox(height: AppResponsive.extraLargeSpacing(context)),
 
+                  // Items whose GST the discount moved (GST by price)
+                  _buildPriceGstNotice(),
+
                   // Per-rate GST slabs (hidden when tax is off or zero)
                   _buildGstBreakdownCard(),
 
@@ -1583,6 +1587,61 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     );
   }
 
+  /// Informational only: which items the discount moved to another GST rate
+  /// (footwear / clothing by price). The total does not change for it — the
+  /// customer pays the same; only the tax inside moves.
+  Widget _buildPriceGstNotice() {
+    final adjusted = _bill.priceGstAdjustedLines;
+    if (adjusted.isEmpty) return const SizedBox.shrink();
+    final style = GoogleFonts.poppins(
+      fontSize: AppResponsive.smallFontSize(context),
+      color: AppColors.info,
+    );
+    final count = adjusted.length;
+    return Container(
+      width: double.infinity,
+      margin: EdgeInsets.only(bottom: AppResponsive.mediumSpacing(context)),
+      padding: AppResponsive.cardPadding(context),
+      decoration: BoxDecoration(
+        color: AppColors.info.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(
+          AppResponsive.smallBorderRadius(context),
+        ),
+        border: Border.all(color: AppColors.info.withValues(alpha: 0.3)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.sell_outlined,
+                size: AppResponsive.smallIconSize(context),
+                color: AppColors.info,
+              ),
+              SizedBox(width: AppResponsive.smallSpacing(context)),
+              Expanded(
+                child: Text(
+                  '$_taxName adjusted for $count item${count == 1 ? '' : 's'}',
+                  style: style.copyWith(fontWeight: FontWeight.w600),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: AppResponsive.smallSpacing(context)),
+          for (final l in adjusted)
+            Text(
+              '${l.item.productName}: '
+              '${formatMoney(l.priceGstUnitValue ?? 0)}/unit after discount, '
+              '${GstService.formatGstRate(l.priceGstRateBefore!)} → '
+              '${GstService.formatGstRate(l.gstRatePercent)}',
+              style: style,
+            ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildGstBreakdownCard() {
     if (!TaxFeature.enabled) {
       return const SizedBox.shrink();
@@ -1593,6 +1652,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     if (breakdown.isEmpty || _totalGstAmount == 0) {
       return const SizedBox.shrink();
     }
+    // With one rate the totals card below already shows the same CGST / SGST
+    // amounts, so this card only repeated them. It earns its place when the
+    // bill mixes rates (e.g. 5% shoes and 18% socks).
+    final ratesWithGst =
+        breakdown.values.where((d) => d.totalGstAmount != 0).length;
+    if (ratesWithGst < 2) return const SizedBox.shrink();
 
     return Container(
       margin: EdgeInsets.only(bottom: AppResponsive.extraLargeSpacing(context)),

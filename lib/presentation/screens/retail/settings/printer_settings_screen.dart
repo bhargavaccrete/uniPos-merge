@@ -1,5 +1,3 @@
-import 'package:billberrylite/core/logging/logging.dart';
-import 'dart:io';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:billberrylite/core/plan/mode_keys.dart';
 import 'package:billberrylite/core/plan/plan_enforcement.dart';
@@ -10,11 +8,11 @@ import 'package:billberrylite/util/color.dart';
 import 'package:billberrylite/util/common/app_responsive.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:path/path.dart' as path;
 import '../../../../data/models/retail/printer_settings_model.dart';
 import '../../../../domain/services/restaurant/notification_service.dart';
 import '../../../../domain/services/retail/retail_printer_settings_service.dart';
+import '../../../../domain/services/retail/store_settings_service.dart';
+import 'dart:typed_data';
 
 class PrinterSettingsScreen extends StatefulWidget {
   const PrinterSettingsScreen({super.key});
@@ -25,7 +23,13 @@ class PrinterSettingsScreen extends StatefulWidget {
 
 class _PrinterSettingsScreenState extends State<PrinterSettingsScreen> {
   final _printerService = RetailPrinterSettingsService();
+  // The logo is the store logo (Store Information / setup) — the one every
+  // receipt reads. This card used to keep its own copy as a file path that no
+  // receipt ever read, so it showed empty after setup and changing it here
+  // did nothing on the bill.
+  final _storeSettings = StoreSettingsService();
   late RetailPrinterSettings _settings;
+  Uint8List? _logoBytes;
 
   final _footerController = TextEditingController();
 
@@ -37,7 +41,10 @@ class _PrinterSettingsScreenState extends State<PrinterSettingsScreen> {
 
   Future<void> _loadSettings() async {
     await _printerService.initialize();
+    final logo = await _storeSettings.getStoreLogo();
+    if (!mounted) return;
     setState(() {
+      _logoBytes = logo;
       _settings = _printerService.settings;
       _footerController.text = _settings.footerText;
     });
@@ -597,8 +604,7 @@ class _PrinterSettingsScreenState extends State<PrinterSettingsScreen> {
   /// The logo image itself. Its on/off toggle lives in the Store Information
   /// group below, matching restaurant.
   Widget _buildLogoCard(BuildContext context, bool isTablet) {
-    final hasLogo =
-        _settings.logoPath != null && File(_settings.logoPath!).existsSync();
+    final hasLogo = _logoBytes != null && _logoBytes!.isNotEmpty;
 
     return _card(
       child: Padding(
@@ -618,10 +624,7 @@ class _PrinterSettingsScreenState extends State<PrinterSettingsScreen> {
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: hasLogo
-                      ? Image.file(
-                          File(_settings.logoPath!),
-                          fit: BoxFit.contain,
-                        )
+                      ? Image.memory(_logoBytes!, fit: BoxFit.contain)
                       : Icon(
                           Icons.storefront_outlined,
                           color: AppColors.textSecondary,
@@ -794,43 +797,12 @@ class _PrinterSettingsScreenState extends State<PrinterSettingsScreen> {
           return;
         }
 
-        // Get app's documents directory
-        final Directory appDir = await getApplicationDocumentsDirectory();
-        final String logoDir = '${appDir.path}/logos';
-
-        // Create logos directory if it doesn't exist
-        final Directory logosDirectory = Directory(logoDir);
-        if (!await logosDirectory.exists()) {
-          await logosDirectory.create(recursive: true);
+        final saved = await _storeSettings.setStoreLogo(bytes);
+        if (!saved) {
+          NotificationService.instance.showError('Logo could not be saved');
+          return;
         }
-
-        // Delete old logo file if exists
-        if (_settings.logoPath != null) {
-          try {
-            final File oldFile = File(_settings.logoPath!);
-            if (await oldFile.exists()) {
-              await oldFile.delete();
-            }
-          } catch (e, logStack) {
-            // Ignore error if old file can't be deleted
-            AppLogger.warning(
-              module: LogModule.settings,
-              event: 'OLD_LOGO_DELETE_FAILED',
-              title: 'Error deleting old logo',
-              error: e,
-              stack: logStack,
-            );
-          }
-        }
-
-        // Copy new image to permanent location
-        final String fileName = 'store_logo${path.extension(image.path)}';
-        final String newPath = '$logoDir/$fileName';
-        final File newFile = await File(image.path).copy(newPath);
-
-        // Save new logo path
-        await _printerService.setLogoPath(newFile.path);
-        _loadSettings();
+        await _loadSettings();
 
         if (mounted) {
           NotificationService.instance.showSuccess('Logo updated successfully');
@@ -856,26 +828,8 @@ class _PrinterSettingsScreenState extends State<PrinterSettingsScreen> {
     );
 
     if (confirmed) {
-      // Delete the logo file if it exists
-      if (_settings.logoPath != null) {
-        try {
-          final File logoFile = File(_settings.logoPath!);
-          if (await logoFile.exists()) {
-            await logoFile.delete();
-          }
-        } catch (e, logStack) {
-          AppLogger.warning(
-            module: LogModule.settings,
-            event: 'LOGO_FILE_DELETE_FAILED',
-            title: 'Error deleting logo file',
-            error: e,
-            stack: logStack,
-          );
-        }
-      }
-
-      await _printerService.setLogoPath(null);
-      _loadSettings();
+      await _storeSettings.deleteStoreLogo();
+      await _loadSettings();
       if (mounted) {
         NotificationService.instance.showSuccess('Logo removed');
       }

@@ -1020,7 +1020,7 @@ void main() {
         kRetailImportHeaderRow,
         hasLength(RetailImportColumn.values.length),
       );
-      expect(kRetailImportHeaderRow, hasLength(25));
+      expect(kRetailImportHeaderRow, hasLength(26));
       expect(kRetailImportHeaders.keys, containsAll(RetailImportColumn.values));
     });
 

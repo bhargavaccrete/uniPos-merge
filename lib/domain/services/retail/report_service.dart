@@ -1366,8 +1366,15 @@ class ReportService {
   /// [includeHsn] adds `byHsn` (the GST screen's By HSN tab and its export).
   /// Off by default so every other caller gets exactly the shape the report
   /// equivalence goldens pin.
+  ///
+  /// [includePriceGst] adds `priceGstAdjusted`: how many lines a discount
+  /// moved to a lower GST-by-price rate, and the GST that changed by (signed,
+  /// so a credit note nets out). Off by default for the same reason.
   Future<Map<String, dynamic>> getGstSummaryReport(
-      {DateTime? startDate, DateTime? endDate, bool includeHsn = false}) async {
+      {DateTime? startDate,
+      DateTime? endDate,
+      bool includeHsn = false,
+      bool includePriceGst = false}) async {
     final window = await _salesInWindow(startDate, endDate);
     final lines = <({SaleItemModel item, int sign})>[];
     for (final item in saleItemRepository.saleItemsInStorageOrder()) {
@@ -1393,11 +1400,19 @@ class ReportService {
     // B-4: signed UNITS, so a credit note subtracts. `lineCount` below counts
     // rows and cannot do that.
     double totalQuantity = 0;
+    var priceGstLines = 0;
+    double priceGstDifference = 0;
 
     for (final (:item, :sign) in lines) {
       final rate = item.gstRate ?? 0;
       final taxable = (item.taxableAmount ?? 0) * sign;
       final gst = (item.gstAmount ?? 0) * sign;
+
+      final before = item.gstRateBeforeDiscount;
+      if (before != null) {
+        if (sign > 0) priceGstLines++;
+        priceGstDifference += taxable * (before - rate) / 100;
+      }
 
       totalTaxable += taxable;
       totalGst += gst;
@@ -1515,6 +1530,11 @@ class ReportService {
           if (byTax != 0) return byTax;
           return (a['productId'] as String).compareTo(b['productId'] as String);
         })),
+      if (includePriceGst)
+        'priceGstAdjusted': {
+          'lineCount': priceGstLines,
+          'gstDifference': double.parse(priceGstDifference.toStringAsFixed(2)),
+        },
       // HSN ascending, then rate; lines with no HSN last so they stand out.
       if (includeHsn)
         'byHsn': (byHsn.values.map(_reconciledSplit).toList()

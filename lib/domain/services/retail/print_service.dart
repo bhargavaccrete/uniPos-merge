@@ -795,66 +795,6 @@ class PrintService {
             ),
             const SizedBox(height: 16),
 
-            // Direct Thermal Printer — only shown when a receipt printer is saved.
-            // This is the fastest path: one tap → ESC/POS bytes → printer.
-            // No PDF rendering, no system dialog.
-            if (printerStore.hasDefaultReceiptPrinter)
-              _buildOptionTile(
-                icon: Icons.print,
-                title: 'Print to ${printerStore.defaultReceiptPrinter!.name}',
-                subtitle: 'Direct thermal print (${printerStore.defaultReceiptPrinter!.type.toUpperCase()})',
-                onTap: () async {
-                  Navigator.pop(sheetContext);
-                  // Build the ReceiptData needed by the ESC/POS builder
-                  final receiptData = ReceiptData(
-                    sale: sale,
-                    items: items,
-                    customer: customer,
-                    storeName: storeName,
-                    storeAddress: storeAddress,
-                    storePhone: storePhone,
-                    storeEmail: storeEmail,
-                    gstNumber: TaxIdRule.numberForRecord(sale.storeGstNumber, gstNumber),
-                    taxEnabled: TaxFeature.forRecord(sale.taxEnabled),
-                    orderType: orderType,
-                    billNumber: billNumber,
-                    kotNumbers: kotNumbers,
-                    itemTotal: itemTotal,
-                    loyaltyPointsDiscount: loyaltyPointsDiscount,
-                    serviceCharge: serviceCharge,
-                    isDeliveryOrder: isDeliveryOrder,
-                    paymentBreakdown: paymentBreakdown,
-                    isTaxInclusive: isTaxInclusive,
-                    roundOff: roundOff,
-                  );
-                  final printer = printerStore.defaultReceiptPrinter!;
-                  // Raster the thermal PDF first: the PDF renderer is the only
-                  // path that reads RETAIL's own toggles (via _getRetailSettings)
-                  // — EscPosReceiptBuilder reads restaurant's PrintSettings map,
-                  // so a text ticket would ignore every retail setting. Text
-                  // stays as the fallback when rasterizing fails.
-                  final bytes = await rasterizeThermalReceipt(
-                        receiptData,
-                        paperWidth: printer.paperSize,
-                      ) ??
-                      EscPosReceiptBuilder.buildReceiptTicket(
-                        receiptData: receiptData,
-                        paperWidth: printer.paperSize,
-                      );
-                  final success = await printerStore.sendBytes(bytes, printer);
-                  // NotificationService, not ScaffoldMessenger — the sheet that
-                  // owned the context is already gone by the time the printer
-                  // answers, which silently swallowed the result.
-                  if (success) {
-                    NotificationService.instance
-                        .showSuccess('Receipt sent to ${printer.name}');
-                  } else {
-                    NotificationService.instance.showError(
-                        'Print failed: ${printerStore.errorMessage ?? "Unknown error"}');
-                  }
-                },
-              ),
-
             // Print A4 Invoice — hidden until the A4 layout has been tested on
             // a real A4 printer. Flip [_a4InvoiceEnabled] to bring it back.
             if (_a4InvoiceEnabled)
@@ -889,12 +829,77 @@ class PrintService {
               },
             ),
 
-            // Print Thermal Receipt
+            // One Print row. With an active receipt printer (Settings ›
+            // Connect Printer) it prints straight to it — ESC/POS bytes, no
+            // system dialog; the Android print dialog cannot reach a Bluetooth
+            // thermal printer, which is why "Thermal" used to print nothing.
+            // Without one it falls back to the PDF print preview.
             _buildOptionTile(
-              icon: Icons.receipt_long_outlined,
-              title: 'Print Receipt (Thermal)',
-              subtitle: 'For 80mm thermal printers',
-              onTap: () {
+              icon: Icons.print,
+              title: 'Print Receipt',
+              subtitle: printerStore.hasDefaultReceiptPrinter
+                  ? '${printerStore.defaultReceiptPrinter!.name} · '
+                      '${printerStore.defaultReceiptPrinter!.paperSize}mm'
+                  : 'No printer connected — opens print preview',
+              onTap: () async {
+                if (printerStore.hasDefaultReceiptPrinter) {
+                  Navigator.pop(sheetContext);
+                  // Same logo and UPI QR as Share / preview — without them the
+                  // printed bill had no logo while the shared PDF did.
+                  final logoBytes = await _loadStoreLogo();
+                  final upi = await _loadUpiConfig();
+                  final receiptData = ReceiptData(
+                    sale: sale,
+                    items: items,
+                    customer: customer,
+                    storeName: storeName,
+                    storeAddress: storeAddress,
+                    storePhone: storePhone,
+                    storeEmail: storeEmail,
+                    gstNumber: TaxIdRule.numberForRecord(sale.storeGstNumber, gstNumber),
+                    taxEnabled: TaxFeature.forRecord(sale.taxEnabled),
+                    orderType: orderType,
+                    billNumber: billNumber,
+                    kotNumbers: kotNumbers,
+                    itemTotal: itemTotal,
+                    loyaltyPointsDiscount: loyaltyPointsDiscount,
+                    serviceCharge: serviceCharge,
+                    isDeliveryOrder: isDeliveryOrder,
+                    paymentBreakdown: paymentBreakdown,
+                    isTaxInclusive: isTaxInclusive,
+                    roundOff: roundOff,
+                    logoBytes: logoBytes,
+                    upiId: upi.id,
+                    upiPayeeName: upi.payee,
+                    upiQrImageBytes: upi.qr,
+                  );
+                  final printer = printerStore.defaultReceiptPrinter!;
+                  // Raster the thermal PDF first: the PDF renderer is the only
+                  // path that reads RETAIL's own toggles (via _getRetailSettings)
+                  // — EscPosReceiptBuilder reads restaurant's PrintSettings map,
+                  // so a text ticket would ignore every retail setting. Text
+                  // stays as the fallback when rasterizing fails.
+                  final bytes = await rasterizeThermalReceipt(
+                        receiptData,
+                        paperWidth: printer.paperSize,
+                      ) ??
+                      EscPosReceiptBuilder.buildReceiptTicket(
+                        receiptData: receiptData,
+                        paperWidth: printer.paperSize,
+                      );
+                  final success = await printerStore.sendBytes(bytes, printer);
+                  // NotificationService, not ScaffoldMessenger — the sheet that
+                  // owned the context is already gone by the time the printer
+                  // answers, which silently swallowed the result.
+                  if (success) {
+                    NotificationService.instance
+                        .showSuccess('Receipt sent to ${printer.name}');
+                  } else {
+                    NotificationService.instance.showError(
+                        'Print failed: ${printerStore.errorMessage ?? "Unknown error"}');
+                  }
+                  return;
+                }
                 Navigator.pop(sheetContext);
                 showPrintPreview(
                   context: context,

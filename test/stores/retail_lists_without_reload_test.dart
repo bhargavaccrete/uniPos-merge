@@ -189,5 +189,38 @@ void main() {
       expect(await snapshot(store), await fresh());
       expect(store.savedPrinters.map((p) => p.id), ['p2']);
     });
+
+    test('saving the same Bluetooth printer twice keeps one record', () async {
+      final store = PrinterStore(PrinterRepository(), ThermalPrinterService());
+      await store.loadSavedPrinters();
+      final device =
+          DiscoveredPrinter(name: 'BluetoothPrint', address: '66:11:22:33:44:55');
+
+      await store.saveBluetoothPrinter(
+          device: device, name: 'BluetoothPrint', assignRole: 'receipt');
+      await store.saveBluetoothPrinter(
+          device: device, name: 'BluetoothPrint', assignRole: 'receipt');
+
+      expect(store.savedPrinters, hasLength(1));
+      expect(store.defaultReceiptPrinter?.id, store.savedPrinters.single.id);
+    });
+
+    test('copies already saved are cleaned up, keeping the active one',
+        () async {
+      final repo = PrinterRepository();
+      await repo.savePrinter(SavedPrinterModel(
+          id: 'old', name: 'BT', type: 'bluetooth', address: 'AA:BB'));
+      await repo.savePrinter(SavedPrinterModel(
+          id: 'active', name: 'BT', type: 'bluetooth', address: 'AA:BB'));
+      await repo.savePrinter(SavedPrinterModel(
+          id: 'other', name: 'Wifi', type: 'wifi', address: '10.0.0.9'));
+      await repo.setDefaultPrinter('active', 'receipt');
+
+      final store = PrinterStore(repo, ThermalPrinterService());
+      await store.loadSavedPrinters();
+
+      expect(store.savedPrinters.map((p) => p.id).toSet(), {'active', 'other'});
+      expect(store.defaultReceiptPrinter?.id, 'active');
+    });
   });
 }

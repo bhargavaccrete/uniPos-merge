@@ -38,6 +38,11 @@ class RetailStoreType {
   /// offered. Read only through `FoodLicenseRule.appliesFor`.
   final bool mayNeedFoodLicense;
 
+  /// New products start with GST chosen by price per unit (India: footwear per
+  /// pair, clothing per piece). A default only — the owner can switch any
+  /// product back to a fixed rate. See `PriceGstRule`.
+  final bool gstByPriceByDefault;
+
   const RetailStoreType({
     required this.key,
     required this.name,
@@ -46,6 +51,7 @@ class RetailStoreType {
     this.defaultAttributeNames = const [],
     this.defaultAttributeValues = const {},
     this.mayNeedFoodLicense = false,
+    this.gstByPriceByDefault = false,
   });
 }
 
@@ -63,6 +69,7 @@ class RetailStoreTypes {
     description: 'Clothing and apparel',
     iconName: 'apparel',
     defaultAttributeNames: ['Size', 'Color', 'Material', 'Pattern'],
+    gstByPriceByDefault: true,
   );
 
   static const RetailStoreType footwear = RetailStoreType(
@@ -70,6 +77,7 @@ class RetailStoreTypes {
     name: 'Footwear Store',
     description: 'Shoes, sandals and slippers',
     iconName: 'footwear',
+    gstByPriceByDefault: true,
     defaultAttributeNames: ['Size', 'Color', 'Material', 'Sole Type'],
     defaultAttributeValues: {
       'Size': ['UK 5', 'UK 6', 'UK 7', 'UK 8', 'UK 9', 'UK 10', 'UK 11'],

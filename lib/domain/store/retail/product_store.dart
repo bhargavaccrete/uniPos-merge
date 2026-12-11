@@ -236,6 +236,20 @@ abstract class _ProductStore with Store, StoreErrorLog {
     return updated;
   }
 
+  /// Switches GST by price on or off for [productIds]. Their fixed tax is kept,
+  /// so switching back (or a country change) restores it. Returns how many
+  /// products changed.
+  Future<int> setGstByPrice(Iterable<String> productIds, bool on) async {
+    var updated = 0;
+    for (final id in productIds) {
+      final product = getProductById(id);
+      if (product == null || product.usesGstByPrice == on) continue;
+      await updateProduct(product.copyWith(gstByPrice: on));
+      updated++;
+    }
+    return updated;
+  }
+
   /// Removes any named tax from the products and their variants; they then
   /// bill at the default GST rate from Tax Settings.
   Future<int> clearTaxFromProducts(Iterable<String> productIds) async {

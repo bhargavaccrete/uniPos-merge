@@ -147,6 +147,16 @@ class SaleItemModel extends HiveObject {
   @HiveField(29)
   final String? lineDiscountNote;
 
+  /// The rate was picked from the price per unit (India footwear / clothing),
+  /// not fixed on the product. Null = fixed rate, as on every older line.
+  @HiveField(30)
+  final bool? gstByPrice;
+
+  /// GST by price only: the rate at full price, when discounts moved this
+  /// line to [gstRate]. For the GST report's "adjusted by price" count.
+  @HiveField(31)
+  final double? gstRateBeforeDiscount;
+
   SaleItemModel({
     required this.saleItemId,
     required this.saleId,
@@ -178,7 +188,12 @@ class SaleItemModel extends HiveObject {
     this.lineDiscountAmount,
     this.lineDiscountReason,
     this.lineDiscountNote,
+    this.gstByPrice,
+    this.gstRateBeforeDiscount,
   });
+
+  /// True when a discount moved this line's GST rate (GST by price).
+  bool get isGstAdjustedByPrice => gstRateBeforeDiscount != null;
 
   /// True when this line sold with a discount of its own.
   bool get hasLineDiscount =>
@@ -328,6 +343,8 @@ class SaleItemModel extends HiveObject {
     double? lineDiscountAmount,
     String? lineDiscountReason,
     String? lineDiscountNote,
+    bool? gstByPrice,
+    double? gstRateBeforeDiscount,
   }) {
     final halves = TaxSplit.halves(gstAmount);
     final cgst = halves.cgst;
@@ -364,6 +381,8 @@ class SaleItemModel extends HiveObject {
       lineDiscountAmount: lineDiscountAmount,
       lineDiscountReason: lineDiscountReason,
       lineDiscountNote: lineDiscountNote,
+      gstByPrice: gstByPrice,
+      gstRateBeforeDiscount: gstRateBeforeDiscount,
     );
   }
 
@@ -403,6 +422,8 @@ class SaleItemModel extends HiveObject {
       'lineDiscountAmount': lineDiscountAmount,
       'lineDiscountReason': lineDiscountReason,
       'lineDiscountNote': lineDiscountNote,
+      'gstByPrice': gstByPrice,
+      'gstRateBeforeDiscount': gstRateBeforeDiscount,
     };
   }
 
@@ -445,6 +466,9 @@ class SaleItemModel extends HiveObject {
       lineDiscountAmount: (map['lineDiscountAmount'] as num?)?.toDouble(),
       lineDiscountReason: map['lineDiscountReason'] as String?,
       lineDiscountNote: map['lineDiscountNote'] as String?,
+      gstByPrice: map['gstByPrice'] as bool?,
+      gstRateBeforeDiscount:
+          (map['gstRateBeforeDiscount'] as num?)?.toDouble(),
     );
   }
 }

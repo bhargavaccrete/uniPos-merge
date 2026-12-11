@@ -12,6 +12,7 @@ import 'package:billberrylite/core/plan/retail_entitlement_keys.dart';
 import 'package:billberrylite/core/config/tax_feature.dart';
 import 'package:billberrylite/presentation/screens/retail/eod_screen.dart';
 import 'package:billberrylite/core/config/tax_label_rule.dart';
+import 'package:billberrylite/domain/services/retail/gst_service.dart';
 import 'package:billberrylite/presentation/widget/componets/common/app_dialog.dart';
 import 'package:billberrylite/presentation/widget/componets/retail/expiry_date_field.dart';
 import 'package:billberrylite/domain/services/retail/expiry_status.dart';
@@ -2462,6 +2463,16 @@ class _RetailPosScreenState extends State<RetailPosScreen> {
               fontSize: AppResponsive.smallFontSize(context),
               fontWeight: FontWeight.w600,
               color: AppColors.danger,
+            ),
+          ),
+        // The rate this line earned from its price after discount; changes as
+        // the price or discount is edited.
+        if (retailCartStore.isGstByPrice(item.productId))
+          Text(
+            'GST ${GstService.formatGstRate(item.gstRate ?? 0)} · by price',
+            style: GoogleFonts.poppins(
+              fontSize: AppResponsive.smallFontSize(context),
+              color: AppColors.textSecondary,
             ),
           ),
       ],

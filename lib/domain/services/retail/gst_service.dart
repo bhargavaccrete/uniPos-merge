@@ -3,6 +3,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../util/common/tax_split.dart';
 import '../../../data/models/retail/hive_model/product_model_200.dart';
 import '../../../data/models/retail/hive_model/variante_model_201.dart';
+import 'price_gst_rule.dart';
+import '../../../core/config/tax_feature.dart';
+import '../../../core/config/tax_label_rule.dart';
+import '../../../core/di/service_locator.dart';
+import '../../../data/repositories/business_details_repository.dart';
+import '../../store/retail/product_store.dart';
 
 /// GST Calculation Service
 /// Priority: Variant GST > Product GST > Default (0%). GST/HSN live on the
@@ -11,6 +17,10 @@ import '../../../data/models/retail/hive_model/variante_model_201.dart';
 class GstService {
   static const String _taxInclusiveKey = 'gst_tax_inclusive';
   static const String _defaultGstRateKey = 'gst_default_rate';
+  static const String _priceLimitKey = 'gst_price_rule_limit';
+  static const String _priceLowRateKey = 'gst_price_rule_low_rate';
+  static const String _priceHighRateKey = 'gst_price_rule_high_rate';
+  static const String _priceReviewShownKey = 'gst_price_review_shown';
 
   /// Get effective GST rate for a variant
   /// Priority: Variant > Product > Default (0%)
@@ -182,13 +192,72 @@ class GstService {
     await prefs.setDouble(_defaultGstRateKey, rate);
   }
 
+  /// The price-based GST rule (footwear / clothing). Unset keys fall back to
+  /// India's 2025 figures, so a shop that never opens the setting is correct.
+  Future<PriceGstRule> getPriceRule() async {
+    final prefs = await SharedPreferences.getInstance();
+    const d = PriceGstRule.india2025;
+    final rule = PriceGstRule(
+      limit: prefs.getDouble(_priceLimitKey) ?? d.limit,
+      lowRate: prefs.getDouble(_priceLowRateKey) ?? d.lowRate,
+      highRate: prefs.getDouble(_priceHighRateKey) ?? d.highRate,
+    );
+    return currentPriceRule = rule.isValid ? rule : d;
+  }
+
+  /// The last rule read or saved, for the synchronous bill engine
+  /// (`RetailBillingService.compute` runs inside `build()`). Loaded with the
+  /// cart's tax mode at start-up; India's 2025 figures until then.
+  static PriceGstRule currentPriceRule = PriceGstRule.india2025;
+
+  /// The rule and pieces-per-unit for [productId] when its GST is by price,
+  /// else null. Safe before DI is wired (tests, early boot): reads as null.
+  static ({PriceGstRule rule, int pieces})? priceGstFor(String productId) {
+    if (!locator.isRegistered<ProductStore>() ||
+        !locator.isRegistered<BusinessDetailsRepository>()) {
+      return null;
+    }
+    final product = productStore.getProductById(productId);
+    if (!priceGstApplies(product)) return null;
+    return (rule: currentPriceRule, pieces: product!.effectivePiecesPerUnit);
+  }
+
+  /// True when [product] takes its GST from the price per unit. India only and
+  /// only with tax on; anywhere else the product's fixed rate stands.
+  static bool priceGstApplies(ProductModel? product) =>
+      TaxFeature.enabled &&
+      TaxLabelRule.isIndia &&
+      (product?.usesGstByPrice ?? false);
+
+  /// The one-time "review your products for GST by price" prompt for shops
+  /// that existed before the feature. True once it has been shown.
+  Future<bool> wasPriceGstReviewShown() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_priceReviewShownKey) ?? false;
+  }
+
+  Future<void> markPriceGstReviewShown() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_priceReviewShownKey, true);
+  }
+
+  Future<void> setPriceRule(PriceGstRule rule) async {
+    if (!rule.isValid) return;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setDouble(_priceLimitKey, rule.limit);
+    await prefs.setDouble(_priceLowRateKey, rule.lowRate);
+    await prefs.setDouble(_priceHighRateKey, rule.highRate);
+    currentPriceRule = rule;
+  }
+
   /// Round to 2 decimal places
   double _round(double value) {
     return double.parse(value.toStringAsFixed(2));
   }
 
   /// Get common GST rates in India
-  static List<double> get commonGstRates => [0, 5, 12, 18, 28];
+  /// India's slabs from 22 Sep 2025.
+  static List<double> get commonGstRates => [0, 5, 18, 40];
 
   /// Format GST rate for display
   static String formatGstRate(double rate) {

@@ -66,6 +66,8 @@ class CheckoutSaleLines {
             line.lineDiscountAmount > 0 ? line.lineDiscountAmount : null,
         lineDiscountReason: cartItem.lineDiscountReason,
         lineDiscountNote: cartItem.lineDiscountNote,
+        gstByPrice: line.priceGstUnitValue != null ? true : null,
+        gstRateBeforeDiscount: line.priceGstRateBefore,
       );
     }).toList();
   }

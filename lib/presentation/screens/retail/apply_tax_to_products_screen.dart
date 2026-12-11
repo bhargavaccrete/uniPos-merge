@@ -15,9 +15,14 @@ import 'package:billberrylite/util/common/app_responsive.dart';
 /// Bulk-assigns one named tax rate to many products — retail's counterpart of
 /// restaurant's `ApplyTaxScreen`. Mainly for a shop that turned tax on after
 /// setup, when every product created in the meantime has no rate.
+///
+/// [RetailApplyTaxScreen.priceGst] reuses the same list to switch products to
+/// GST by price (India footwear / clothing) or back to their fixed rate.
 class RetailApplyTaxScreen extends StatefulWidget {
-  final Tax tax;
-  const RetailApplyTaxScreen({super.key, required this.tax});
+  /// Null in GST-by-price mode.
+  final Tax? tax;
+  const RetailApplyTaxScreen({super.key, required Tax this.tax});
+  const RetailApplyTaxScreen.priceGst({super.key}) : tax = null;
 
   @override
   State<RetailApplyTaxScreen> createState() => _RetailApplyTaxScreenState();
@@ -30,7 +35,8 @@ class _RetailApplyTaxScreenState extends State<RetailApplyTaxScreen> {
   String? _categoryId; // null = all categories
   bool _isWorking = false;
 
-  double get _rate => widget.tax.taxperecentage ?? 0;
+  bool get _byPrice => widget.tax == null;
+  double get _rate => widget.tax?.taxperecentage ?? 0;
 
   @override
   void initState() {
@@ -62,6 +68,7 @@ class _RetailApplyTaxScreenState extends State<RetailApplyTaxScreen> {
   String _fmt(double v) => v % 1 == 0 ? v.toStringAsFixed(0) : v.toString();
 
   String _taxLabel(ProductModel p) {
+    if (_byPrice && p.usesGstByPrice) return 'GST by price';
     if (p.taxId != null) {
       for (final t in taxStore.taxes) {
         if (t.id == p.taxId) {
@@ -84,15 +91,26 @@ class _RetailApplyTaxScreenState extends State<RetailApplyTaxScreen> {
     if (_selectedIds.isEmpty || _isWorking) return;
     setState(() => _isWorking = true);
     try {
+      final tax = widget.tax;
+      if (tax == null) {
+        final count =
+            await productStore.setGstByPrice(_selectedIds.toList(), true);
+        if (!mounted) return;
+        setState(() => _selectedIds.clear());
+        NotificationService.instance.showSuccess(
+          'GST by price set on $count product(s).',
+        );
+        return;
+      }
       final count = await productStore.applyTaxToProducts(
         _selectedIds.toList(),
-        taxId: widget.tax.id,
+        taxId: tax.id,
         rate: _rate,
       );
       if (!mounted) return;
       setState(() => _selectedIds.clear());
       NotificationService.instance.showSuccess(
-        '${widget.tax.taxname} (${_fmt(_rate)}%) applied to $count product(s).',
+        '${tax.taxname} (${_fmt(_rate)}%) applied to $count product(s).',
       );
     } finally {
       if (mounted) setState(() => _isWorking = false);
@@ -101,6 +119,21 @@ class _RetailApplyTaxScreenState extends State<RetailApplyTaxScreen> {
 
   Future<void> _clear() async {
     if (_selectedIds.isEmpty || _isWorking) return;
+    if (_byPrice) {
+      setState(() => _isWorking = true);
+      try {
+        final count =
+            await productStore.setGstByPrice(_selectedIds.toList(), false);
+        if (!mounted) return;
+        setState(() => _selectedIds.clear());
+        NotificationService.instance.showSuccess(
+          '$count product(s) back to their fixed rate.',
+        );
+      } finally {
+        if (mounted) setState(() => _isWorking = false);
+      }
+      return;
+    }
     final confirmed = await showAppConfirmDialog(
       context: context,
       title: 'Clear tax?',
@@ -131,7 +164,7 @@ class _RetailApplyTaxScreenState extends State<RetailApplyTaxScreen> {
     return Scaffold(
       backgroundColor: AppColors.surfaceLight,
       appBar: buildPrimaryAppBar(
-        title: 'Apply ${widget.tax.taxname}',
+        title: _byPrice ? 'GST by Price' : 'Apply ${widget.tax!.taxname}',
         actions: [
           Observer(
             builder: (_) {
@@ -177,7 +210,9 @@ class _RetailApplyTaxScreenState extends State<RetailApplyTaxScreen> {
 
           final visible = _visible(all);
           final hasTaxedSelection = all.any(
-            (p) => _selectedIds.contains(p.productId) && _hasTax(p),
+            (p) =>
+                _selectedIds.contains(p.productId) &&
+                (_byPrice ? p.usesGstByPrice : _hasTax(p)),
           );
 
           return Column(
@@ -282,7 +317,7 @@ class _RetailApplyTaxScreenState extends State<RetailApplyTaxScreen> {
 
   Widget _buildProductRow(BuildContext context, ProductModel product) {
     final selected = _selectedIds.contains(product.productId);
-    final taxed = _hasTax(product);
+    final taxed = _byPrice ? product.usesGstByPrice : _hasTax(product);
     final variantCount = productStore.variantCountFor(product.productId);
     return Container(
       margin: EdgeInsets.only(bottom: AppResponsive.smallSpacing(context)),
@@ -368,9 +403,8 @@ class _RetailApplyTaxScreenState extends State<RetailApplyTaxScreen> {
                     size: AppResponsive.smallIconSize(context),
                   ),
                   label: Text(
-                    _selectedIds.isEmpty
-                        ? 'Apply ${_fmt(_rate)}%'
-                        : 'Apply ${_fmt(_rate)}% (${_selectedIds.length})',
+                    '${_byPrice ? 'By price' : 'Apply ${_fmt(_rate)}%'}'
+                    '${_selectedIds.isEmpty ? '' : ' (${_selectedIds.length})'}',
                     style: labelStyle,
                   ),
                 ),
@@ -394,7 +428,10 @@ class _RetailApplyTaxScreenState extends State<RetailApplyTaxScreen> {
                     Icons.remove_circle_outline_rounded,
                     size: AppResponsive.smallIconSize(context),
                   ),
-                  label: Text('Clear Tax', style: labelStyle),
+                  label: Text(
+                    _byPrice ? 'Fixed rate' : 'Clear Tax',
+                    style: labelStyle,
+                  ),
                 ),
               ),
             ],

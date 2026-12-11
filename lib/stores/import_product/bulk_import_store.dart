@@ -15,6 +15,8 @@ import 'package:billberrylite/domain/services/retail/retail_import_schema.dart';
 import 'package:billberrylite/domain/store/retail/attribute_store.dart';
 import 'package:billberrylite/core/di/service_locator.dart';
 import 'package:billberrylite/core/config/tax_feature.dart';
+import 'package:billberrylite/core/config/tax_label_rule.dart';
+import 'package:billberrylite/core/constants/retail_store_types.dart';
 import 'package:billberrylite/presentation/screens/retail/import_product/retail_import_template_builder.dart';
 import 'package:uuid/uuid.dart';
 
@@ -454,11 +456,23 @@ abstract class _BulkImportStore with Store, StoreErrorLog {
   int _variantsAdded = 0;
   int _variantsSkippedInGroup = 0;
 
+  /// The "GST by Price" cell when filled; blank follows the same default as
+  /// Add Product — on for a footwear / clothing shop in India with tax on.
+  bool _gstByPriceFor(RetailImportGroup group) {
+    if (!TaxFeature.enabled || !TaxLabelRule.isIndia) return false;
+    return group.gstByPrice ??
+        (RetailStoreTypes.byKey(
+              businessDetailsRepository.get()?.retailStoreType,
+            )?.gstByPriceByDefault ??
+            false);
+  }
+
   Future<_GroupResult> _processGroup(RetailImportGroup group) async {
     _variantsSkippedInGroup = 0;
 
     final existing = _findProductByName(group.name);
     if (existing != null) return _appendToExistingProduct(existing, group);
+
 
     // Bulk import is an entrance like any other: it may not exceed the plan's
     // product cap just because it writes in a loop.
@@ -482,6 +496,7 @@ abstract class _BulkImportStore with Store, StoreErrorLog {
       createdAt: now,
       updateAt: now,
       productType: group.hasVariants ? 'variable' : 'simple',
+      gstByPrice: _gstByPriceFor(group) ? true : null,
     );
 
     await productStore.addProduct(product);

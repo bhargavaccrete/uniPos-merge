@@ -39,6 +39,10 @@ import 'package:billberrylite/presentation/widget/componets/common/money_scope.d
 import 'package:billberrylite/util/common/quantity_format.dart';
 import 'package:billberrylite/data/models/retail/hive_model/sale_model_203.dart';
 import 'package:billberrylite/domain/services/common/start_of_day_backup_prompt.dart';
+import 'package:billberrylite/core/config/tax_feature.dart';
+import 'package:billberrylite/core/config/tax_label_rule.dart';
+import 'package:billberrylite/core/constants/retail_store_types.dart';
+import 'package:billberrylite/presentation/screens/retail/apply_tax_to_products_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -60,6 +64,7 @@ class _HomeScreenState extends State<HomeScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await shiftCheck;
       if (mounted) await StartOfDayBackupPrompt.show(context);
+      if (mounted) await _offerPriceGstReview();
     });
   }
 
@@ -104,6 +109,40 @@ class _HomeScreenState extends State<HomeScreen> {
       await RestaurantSession.saveShiftSession(shiftStore.activeShift!.id);
       NotificationService.instance.showSuccess('Shift started');
     }
+  }
+
+  /// Once per install: a footwear / clothing shop in India that already has
+  /// fixed-rate products is told GST by price exists and offered the list to
+  /// switch them. Admin only — staff cannot edit products.
+  Future<void> _offerPriceGstReview() async {
+    if (!RestaurantSession.isAdmin) return;
+    if (!TaxFeature.enabled || !TaxLabelRule.isIndia) return;
+    final type = RetailStoreTypes.byKey(
+      businessDetailsRepository.get()?.retailStoreType,
+    );
+    if (!(type?.gstByPriceByDefault ?? false)) return;
+    if (await gstService.wasPriceGstReviewShown()) return;
+    final fixed =
+        productStore.products.where((p) => !p.usesGstByPrice).length;
+    if (fixed == 0 || !mounted) return;
+    await gstService.markPriceGstReviewShown();
+    if (!mounted) return;
+    final review = await showAppConfirmDialog(
+      context: context,
+      title: 'GST by price is available',
+      message:
+          'Footwear and clothing up to ₹2,500 per pair/piece are taxed at 5%, '
+          'above at 18%. $fixed product(s) still use a fixed rate. Review them '
+          'now? You can also do this later in Settings › Tax.',
+      confirmLabel: 'Review',
+      cancelLabel: 'Later',
+      icon: Icons.sell_outlined,
+    );
+    if (!review || !mounted) return;
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const RetailApplyTaxScreen.priceGst()),
+    );
   }
 
   Future<void> _loadStoreName() async {

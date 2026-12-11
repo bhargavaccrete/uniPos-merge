@@ -18,6 +18,7 @@ import '../../../domain/services/common/notification_service.dart';
 import '../../../util/common/country_state_city_data.dart';
 import '../../../util/color.dart';
 import '../../../util/common/app_responsive.dart';
+import '../../../core/constants/retail_store_types.dart';
 
 /// Store Details Step
 class StoreDetailsStep extends StatefulWidget {
@@ -600,10 +601,55 @@ class _StoreDetailsStepState extends State<StoreDetailsStep> {
   /// persists `retailStoreType`.
   Widget _buildStoreTypeField(BuildContext context) {
     return Observer(
-      builder: (_) => RetailStoreTypeField(
-        value: widget.store.selectedRetailStoreType,
-        onChanged: widget.store.selectRetailStoreType,
-      ),
+      builder: (_) {
+        final type =
+            RetailStoreTypes.byKey(widget.store.selectedRetailStoreType);
+        // Footwear / clothing GST depends on price in India — say so where the
+        // shop picks what it sells, so the "By price" default is no surprise.
+        // Only once India is actually picked — an empty country must not
+        // read as India here, or the note shows before the country is chosen.
+        // Read from the store so the Observer redraws when it changes.
+        final showGstNote = (type?.gstByPriceByDefault ?? false) &&
+            widget.store.country.trim().toLowerCase() == 'india';
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            RetailStoreTypeField(
+              value: widget.store.selectedRetailStoreType,
+              onChanged: widget.store.selectRetailStoreType,
+            ),
+            if (showGstNote) ...[
+              SizedBox(height: AppResponsive.smallSpacing(context)),
+              Container(
+                width: double.infinity,
+                padding: AppResponsive.cardPadding(context),
+                decoration: BoxDecoration(
+                  color: AppColors.info.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(
+                    AppResponsive.smallBorderRadius(context),
+                  ),
+                ),
+                child: Text(
+                  // Worded for the type picked: a shoe shop sells pairs, a
+                  // garment shop pieces.
+                  type?.key == RetailStoreTypes.footwear.key
+                      ? 'Footwear is taxed by price: up to ₹2,500 per pair → '
+                          '5%, above → 18%. Bill Berry picks the rate for you '
+                          'at billing, after discount.'
+                      : 'Clothing is taxed by price: up to ₹2,500 per piece → '
+                          '5%, above → 18%. Bill Berry picks the rate for you '
+                          'at billing, after discount.',
+                  style: GoogleFonts.poppins(
+                    fontSize: AppResponsive.smallFontSize(context),
+                    color: AppColors.info,
+                  ),
+                ),
+              ),
+            ],
+          ],
+        );
+      },
     );
   }
 

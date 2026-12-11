@@ -37,6 +37,12 @@ import 'package:uuid/uuid.dart';
 import '../../../core/di/service_locator.dart';
 import '../../../core/config/tariff_code_rule.dart';
 import '../../../core/config/tax_feature.dart';
+import '../../../core/config/tax_label_rule.dart';
+import '../../../core/constants/retail_store_types.dart';
+import 'package:billberrylite/domain/services/retail/gst_service.dart';
+import 'package:billberrylite/domain/services/retail/price_gst_rule.dart';
+import 'package:billberrylite/domain/services/retail/retail_billing_service.dart';
+import 'package:billberrylite/presentation/widget/componets/common/money_scope.dart';
 import 'package:billberrylite/core/plan/plan_guard.dart';
 import 'package:billberrylite/core/plan/retail_entitlement_keys.dart';
 
@@ -237,6 +243,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
   final _brandController = TextEditingController();
   final _descriptionController = TextEditingController();
   final _hsnCodeController = TextEditingController();
+  final _piecesPerUnitController = TextEditingController();
   String? _selectedTaxId;
   // Once the user manually picks a tax, an HSN-based suggestion should never
   // silently overwrite that choice again for this product.
@@ -341,6 +348,11 @@ class _AddProductScreenState extends State<AddProductScreen> {
   /// `Items.allowOrderWhenOutOfStock`; the only escape from the cart's
   /// zero-stock refusal.
   bool _allowOrderWhenOutOfStock = false;
+
+  /// GST by price per unit (India footwear/clothing) instead of a fixed rate.
+  bool _gstByPrice = false;
+  PriceGstRule _priceRule = PriceGstRule.india2025;
+  bool _taxInclusive = false;
   final Map<String, List<BundleComponentModel>> _bundleComponentsByVariant = {};
 
   /// Existing bundle row id/createdAt per variant key, reused across saves
@@ -359,6 +371,11 @@ class _AddProductScreenState extends State<AddProductScreen> {
     if (product == null) {
       // Add first variant by default
       _addVariant();
+      _gstByPrice = _priceGstOffered &&
+          (RetailStoreTypes.byKey(
+                businessDetailsRepository.get()?.retailStoreType,
+              )?.gstByPriceByDefault ??
+              false);
     } else {
       _nameController.text = product.productName;
       _brandController.text = product.brandName ?? '';
@@ -371,6 +388,10 @@ class _AddProductScreenState extends State<AddProductScreen> {
       _imageBytes = product.imageBytes;
       _stockMode = product.effectiveStockMode;
       _allowOrderWhenOutOfStock = product.sellsWhenOutOfStock;
+      _gstByPrice = product.usesGstByPrice;
+      if (product.effectivePiecesPerUnit > 1) {
+        _piecesPerUnitController.text = '${product.effectivePiecesPerUnit}';
+      }
       // Unit of measure lives on the variants; they always agree, so the first
       // one speaks for the product. Absent/legacy variants read as pieces.
       final firstVariant = productStore
@@ -408,6 +429,26 @@ class _AddProductScreenState extends State<AddProductScreen> {
     attributeStore.loadAttributes();
     taxStore.loadTaxes();
     _loadSimpleFields();
+    _loadPriceRule();
+  }
+
+  /// India only: the choice is meaningless where tax is not split by price.
+  bool get _priceGstOffered => TaxFeature.enabled && TaxLabelRule.isIndia;
+
+  /// Pairs / pieces in one sold unit; blank or invalid reads as 1.
+  int get _piecesPerUnit {
+    final n = int.tryParse(_piecesPerUnitController.text.trim()) ?? 1;
+    return n < 1 ? 1 : n;
+  }
+
+  Future<void> _loadPriceRule() async {
+    final rule = await gstService.getPriceRule();
+    final inclusive = await RetailBillingService.loadTaxInclusive();
+    if (!mounted) return;
+    setState(() {
+      _priceRule = rule;
+      _taxInclusive = inclusive;
+    });
   }
 
   Future<void> _loadSimpleFields() async {
@@ -467,6 +508,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
     _brandController.dispose();
     _descriptionController.dispose();
     _hsnCodeController.dispose();
+    _piecesPerUnitController.dispose();
     _defaultPriceController.dispose();
     _defaultCostController.dispose();
     _defaultMrpController.dispose();
@@ -604,6 +646,8 @@ class _AddProductScreenState extends State<AddProductScreen> {
       stockMode: _stockMode == 'standard' ? null : _stockMode,
       allowOrderWhenOutOfStock: _allowOrderWhenOutOfStock,
       clearStockMode: _stockMode == 'standard',
+      gstByPrice: _priceGstOffered ? _gstByPrice : null,
+      piecesPerUnit: _piecesPerUnit,
     );
 
     await productStore.updateProduct(updated);
@@ -879,6 +923,8 @@ class _AddProductScreenState extends State<AddProductScreen> {
       imageBytes: _imageBytes,
       stockMode: _stockMode == 'standard' ? null : _stockMode,
       allowOrderWhenOutOfStock: _allowOrderWhenOutOfStock,
+      gstByPrice: _priceGstOffered && _gstByPrice ? true : null,
+      piecesPerUnit: _piecesPerUnit > 1 ? _piecesPerUnit : null,
     );
 
     await productStore.addProduct(product);
@@ -1164,7 +1210,14 @@ class _AddProductScreenState extends State<AddProductScreen> {
                 ),
                 if (TaxFeature.enabled) ...[
                   SizedBox(height: AppResponsive.mediumSpacing(context)),
-                  _buildTaxDropdown(),
+                  if (_priceGstOffered) ...[
+                    _buildGstModeChoice(),
+                    SizedBox(height: AppResponsive.smallSpacing(context)),
+                  ],
+                  if (_priceGstOffered && _gstByPrice)
+                    _buildPriceGstPreview()
+                  else
+                    _buildTaxDropdown(),
                 ],
                 SizedBox(height: AppResponsive.largeSpacing(context)),
 
@@ -2561,6 +2614,190 @@ class _AddProductScreenState extends State<AddProductScreen> {
             ),
           );
         },
+      ),
+    );
+  }
+
+  Widget _buildGstModeChoice() {
+    Widget option(bool byPrice, String label) {
+      final selected = _gstByPrice == byPrice;
+      return Expanded(
+        child: InkWell(
+          onTap: () => setState(() => _gstByPrice = byPrice),
+          borderRadius: BorderRadius.circular(
+            AppResponsive.borderRadius(context),
+          ),
+          child: Container(
+            padding: EdgeInsets.symmetric(
+              vertical: AppResponsive.smallSpacing(context) * 1.5,
+            ),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: selected
+                  ? AppColors.primary.withValues(alpha: 0.06)
+                  : AppColors.white,
+              borderRadius: BorderRadius.circular(
+                AppResponsive.borderRadius(context),
+              ),
+              border: Border.all(
+                color: selected ? AppColors.primary : AppColors.divider,
+                width: selected ? 1.5 : 1,
+              ),
+            ),
+            child: Text(
+              label,
+              style: GoogleFonts.poppins(
+                fontSize: AppResponsive.bodyFontSize(context),
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                color: selected ? AppColors.primary : AppColors.textSecondary,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Row(
+      children: [
+        option(false, 'Fixed rate'),
+        SizedBox(width: AppResponsive.smallSpacing(context)),
+        option(true, 'By price'),
+      ],
+    );
+  }
+
+  /// Each variant's price and the rate it gets today. Rebuilds as prices are
+  /// typed, so the owner sees a size cross the limit.
+  Widget _buildPriceGstPreview() {
+    final rule = _priceRule;
+    final product = widget.product;
+    final listen = Listenable.merge([
+      _piecesPerUnitController,
+      for (final v in _variants) v.priceController,
+    ]);
+    return ListenableBuilder(
+      listenable: listen,
+      builder: (context, _) {
+        final rows = <({String label, double? price})>[
+          if (product != null)
+            for (final v in productStore.variantsFor(product.productId))
+              (label: v.displayName, price: v.effectivePrice)
+          else ...[
+            for (var i = 0; i < _variants.length; i++)
+              (
+                label: _manualVariantLabel(_variants[i], i),
+                price: double.tryParse(_variants[i].priceController.text.trim()),
+              ),
+            for (final v in _generatedVariants)
+              (label: v.displayName, price: v.sellingPrice),
+          ],
+        ];
+        final small = GoogleFonts.poppins(
+          fontSize: AppResponsive.smallFontSize(context),
+          color: AppColors.textSecondary,
+        );
+        return Container(
+          width: double.infinity,
+          padding: AppResponsive.cardPadding(context),
+          decoration: BoxDecoration(
+            color: AppColors.white,
+            borderRadius: BorderRadius.circular(
+              AppResponsive.borderRadius(context),
+            ),
+            border: Border.all(color: AppColors.divider),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Up to ${formatMoney(rule.thresholdFor(isTaxInclusive: _taxInclusive))}'
+                ' per unit → ${GstService.formatGstRate(rule.lowRate)}'
+                ' · above → ${GstService.formatGstRate(rule.highRate)}',
+                style: small,
+              ),
+              Text(
+                'Picked at billing from the price after discount',
+                style: small,
+              ),
+              for (final row in rows)
+                if (row.price != null && row.price! > 0)
+                  _priceGstRow(rule, row.label, row.price!),
+              SizedBox(height: AppResponsive.mediumSpacing(context)),
+              _buildTextField(
+                controller: _piecesPerUnitController,
+                label: 'Pairs / pieces in one unit (Optional)',
+                hint: 'e.g. 3 for a box of 3 pairs',
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _priceGstRow(PriceGstRule rule, String label, double price) {
+    final pieces = _piecesPerUnit;
+    final rate = rule.rateFor(price / pieces, isTaxInclusive: _taxInclusive);
+    final low = rate == rule.lowRate;
+    final color = low ? AppColors.success : AppColors.warning;
+    final unitGap =
+        rule.discountToLowRate(price / pieces, isTaxInclusive: _taxInclusive);
+    // Only worth saying when a normal discount could get there.
+    final gap = unitGap != null &&
+            unitGap <= rule.thresholdFor(isTaxInclusive: _taxInclusive) * 0.2
+        ? unitGap * pieces
+        : null;
+    return Padding(
+      padding: EdgeInsets.only(top: AppResponsive.smallSpacing(context)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '$label · ${formatMoney(price)}',
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.poppins(
+                    fontSize: AppResponsive.bodyFontSize(context),
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ),
+              Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: AppResponsive.smallSpacing(context),
+                  vertical: 2,
+                ),
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(
+                    AppResponsive.smallBorderRadius(context),
+                  ),
+                ),
+                child: Text(
+                  GstService.formatGstRate(rate),
+                  style: GoogleFonts.poppins(
+                    fontSize: AppResponsive.smallFontSize(context),
+                    fontWeight: FontWeight.w600,
+                    color: low ? AppColors.success : AppColors.textPrimary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (gap != null)
+            Text(
+              'A discount of ${formatMoney(gap)} or more makes it '
+              '${GstService.formatGstRate(rule.lowRate)}',
+              style: GoogleFonts.poppins(
+                fontSize: AppResponsive.smallFontSize(context),
+                color: AppColors.textSecondary,
+              ),
+            ),
+        ],
       ),
     );
   }

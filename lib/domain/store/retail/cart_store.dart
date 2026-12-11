@@ -11,6 +11,7 @@ import '../../../data/models/retail/hive_model/cart_model_202.dart';
 import '../../../data/models/retail/hive_model/billing_tab_model_173.dart';
 import '../../../data/repositories/retail/cart_repository.dart';
 import '../../services/retail/gst_service.dart';
+import '../../services/retail/price_gst_rule.dart';
 import '../../services/retail/inventory_service.dart';
 import '../../services/retail/retail_billing_service.dart';
 import '../../services/retail/line_discount_service.dart';
@@ -155,6 +156,9 @@ abstract class _CartStore with Store {
   @action
   Future<void> loadTaxMode() async {
     isTaxInclusive = await RetailBillingService.loadTaxInclusive();
+    // The bill engine is synchronous and reads the GST-by-price rule from
+    // GstService's copy, so it is loaded alongside the tax mode.
+    await _loadPriceRule();
   }
 
   Future<void> ensureTaxModeLoaded() => _taxModeLoad ??= loadTaxMode();
@@ -439,7 +443,7 @@ abstract class _CartStore with Store {
       // silent. The override fields ride along for the same reason.
       // A percentage line discount follows the new gross; a flat one is kept.
       final ld = _reResolveLineDiscount(item, item.price * updatedQty);
-      final updatedItem = CartItemModel.create(
+      final updatedItem = await _withPriceGst(CartItemModel.create(
         cartItemId: item.cartItemId,
         variantId: item.variantId,
         productId: item.productId,
@@ -460,7 +464,7 @@ abstract class _CartStore with Store {
         lineDiscountAmount: ld.amount,
         lineDiscountReason: ld.reason,
         lineDiscountNote: ld.note,
-      );
+      ));
 
       await _repository.saveCartItem(updatedItem);
 
@@ -483,7 +487,7 @@ abstract class _CartStore with Store {
       gross: price * qty,
     );
 
-    final newItem = CartItemModel.create(
+    final newItem = await _withPriceGst(CartItemModel.create(
       cartItemId: cartItemId,
       variantId: variant.varianteId,
       productId: product.productId,
@@ -508,7 +512,7 @@ abstract class _CartStore with Store {
       lineDiscountAmount: replayedDiscount > 0 ? replayedDiscount : null,
       lineDiscountReason: replayedDiscount > 0 ? lineDiscountReason : null,
       lineDiscountNote: replayedDiscount > 0 ? lineDiscountNote : null,
-    );
+    ));
 
     await _repository.saveCartItem(newItem);
 
@@ -651,7 +655,7 @@ abstract class _CartStore with Store {
     // be re-resolved against the new price — and a flat one re-capped to it.
     final ld = _reResolveLineDiscount(item, newPrice * item.qty);
 
-    final updatedItem = CartItemModel.create(
+    final updatedItem = await _withPriceGst(CartItemModel.create(
       cartItemId: item.cartItemId,
       variantId: item.variantId,
       productId: item.productId,
@@ -672,7 +676,7 @@ abstract class _CartStore with Store {
       lineDiscountAmount: ld.amount,
       lineDiscountReason: ld.reason,
       lineDiscountNote: ld.note,
-    );
+    ));
 
     await _repository.saveCartItem(updatedItem);
 
@@ -794,7 +798,7 @@ abstract class _CartStore with Store {
     final trimmedNote = (note ?? '').trim();
     final taxInclusive = await _taxMode();
 
-    final updatedItem = CartItemModel.create(
+    final updatedItem = await _withPriceGst(CartItemModel.create(
       cartItemId: item.cartItemId,
       variantId: item.variantId,
       productId: item.productId,
@@ -816,7 +820,7 @@ abstract class _CartStore with Store {
       lineDiscountAmount: clearing ? null : amount,
       lineDiscountReason: clearing ? null : reason,
       lineDiscountNote: clearing || trimmedNote.isEmpty ? null : trimmedNote,
-    );
+    ));
 
     await _repository.saveCartItem(updatedItem);
 
@@ -825,6 +829,71 @@ abstract class _CartStore with Store {
     items.removeAt(index);
     items.insert(index, updatedItem);
     return CartOperationResult.success();
+  }
+
+  PriceGstRule? _priceRule;
+
+  /// The price-based GST rule, read once and kept. [setPriceRule] is the only
+  /// writer, so the cache can never go stale.
+  Future<PriceGstRule> _loadPriceRule() async =>
+      _priceRule ??= await gstService.getPriceRule();
+
+  Future<PriceGstRule> getPriceRule() => _loadPriceRule();
+
+  /// The ONLY way to change the price-based GST rule (Settings › Tax).
+  Future<void> setPriceRule(PriceGstRule rule) async {
+    if (!rule.isValid) return;
+    await gstService.setPriceRule(rule);
+    _priceRule = rule;
+  }
+
+  /// See [GstService.priceGstApplies].
+  bool isGstByPrice(String productId) =>
+      GstService.priceGstApplies(productStore.getProductById(productId));
+
+  /// Gives [line] the rate its price per unit earns, after its own discount
+  /// (decisions R1, R5, R8). Every cart write goes through here, so a price
+  /// edit, line discount or quantity change moves the rate as it happens.
+  /// Lines of fixed-rate products come back untouched. A bill discount is not
+  /// counted here — that is the checkout pass (Phase 2).
+  Future<CartItemModel> _withPriceGst(CartItemModel line) async {
+    if (!isGstByPrice(line.productId)) return line;
+    await _loadPriceRule();
+    final p = GstService.priceGstFor(line.productId);
+    if (p == null) return line;
+    final taxInclusive = await _taxMode();
+    final unit = PriceGstRule.unitValue(
+          price: line.price,
+          qty: line.qty,
+          lineDiscount: line.lineDiscountAmount ?? 0,
+        ) /
+        p.pieces;
+    final rate = p.rule.rateFor(unit, isTaxInclusive: taxInclusive);
+    if (rate == line.gstRate) return line;
+    return CartItemModel.create(
+      cartItemId: line.cartItemId,
+      variantId: line.variantId,
+      productId: line.productId,
+      productName: line.productName,
+      attributes: line.attributes,
+      price: line.price,
+      qty: line.qty,
+      barcode: line.barcode,
+      gstRate: rate,
+      hsnCode: line.hsnCode,
+      discountAmount: line.discountAmount,
+      categoryName: line.categoryName,
+      taxInclusive: taxInclusive,
+      tabIndex: line.tabIndex,
+      originalPrice: line.originalPrice,
+      overrideReason: line.overrideReason,
+      overrideNote: line.overrideNote,
+      lineDiscountType: line.lineDiscountType,
+      lineDiscountValue: line.lineDiscountValue,
+      lineDiscountAmount: line.lineDiscountAmount,
+      lineDiscountReason: line.lineDiscountReason,
+      lineDiscountNote: line.lineDiscountNote,
+    );
   }
 
   /// Get effective GST rate using priority: Variant > Product > Default (0%)
@@ -944,7 +1013,7 @@ abstract class _CartStore with Store {
     // Percentage discounts follow the new quantity; flat ones are carried.
     final ld = _reResolveLineDiscount(item, item.price * quantity);
 
-    final updatedItem = CartItemModel.create(
+    final updatedItem = await _withPriceGst(CartItemModel.create(
       cartItemId: item.cartItemId,
       variantId: item.variantId,
       productId: item.productId,
@@ -968,7 +1037,7 @@ abstract class _CartStore with Store {
       lineDiscountAmount: ld.amount,
       lineDiscountReason: ld.reason,
       lineDiscountNote: ld.note,
-    );
+    ));
 
     await _repository.saveCartItem(updatedItem);
 
@@ -1083,7 +1152,7 @@ abstract class _CartStore with Store {
 
     final ld = _reResolveLineDiscount(item, item.price * requestedQty);
 
-    final updatedItem = CartItemModel.create(
+    final updatedItem = await _withPriceGst(CartItemModel.create(
       cartItemId: item.cartItemId,
       variantId: item.variantId,
       productId: item.productId,
@@ -1104,7 +1173,7 @@ abstract class _CartStore with Store {
       lineDiscountAmount: ld.amount,
       lineDiscountReason: ld.reason,
       lineDiscountNote: ld.note,
-    );
+    ));
 
     await _repository.saveCartItem(updatedItem);
 
@@ -1129,7 +1198,7 @@ abstract class _CartStore with Store {
 
         final ld = _reResolveLineDiscount(item, item.price * updatedQty);
 
-        final updatedItem = CartItemModel.create(
+        final updatedItem = await _withPriceGst(CartItemModel.create(
           cartItemId: item.cartItemId,
           variantId: item.variantId,
           productId: item.productId,
@@ -1150,7 +1219,7 @@ abstract class _CartStore with Store {
           lineDiscountAmount: ld.amount,
           lineDiscountReason: ld.reason,
           lineDiscountNote: ld.note,
-        );
+        ));
 
         await _repository.saveCartItem(updatedItem);
 

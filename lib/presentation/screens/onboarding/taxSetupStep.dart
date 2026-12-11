@@ -48,10 +48,10 @@ class _TaxSetupStepState extends State<TaxSetupStep> {
 
   List<Map<String, Object>> get _presets => _isIndia
       ? const [
+          // Slabs from 22 Sep 2025; 12% and 28% no longer apply to most goods.
           {'label': 'GST 5%', 'name': 'GST', 'rate': 5.0},
-          {'label': 'GST 12%', 'name': 'GST', 'rate': 12.0},
           {'label': 'GST 18%', 'name': 'GST', 'rate': 18.0},
-          {'label': 'GST 28%', 'name': 'GST', 'rate': 28.0},
+          {'label': 'GST 40%', 'name': 'GST', 'rate': 40.0},
         ]
       : const [];
 

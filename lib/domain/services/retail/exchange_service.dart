@@ -13,6 +13,7 @@ import 'package:billberrylite/domain/services/common/document_number_service.dar
 import 'package:billberrylite/domain/services/retail/inventory_service.dart';
 import 'package:billberrylite/util/common/quantity_format.dart';
 import 'package:billberrylite/domain/services/retail/retail_billing_service.dart';
+import 'package:billberrylite/domain/services/retail/gst_service.dart';
 import 'package:billberrylite/domain/services/retail/retail_day_gate.dart';
 import 'package:billberrylite/domain/services/retail/return_math.dart';
 import 'package:billberrylite/domain/services/retail/return_service.dart';
@@ -364,11 +365,17 @@ class ExchangeService {
     required double qty,
   }) async {
     final product = productStore.getProductById(variant.productId);
-    final gstRate = await gstService.getEffectiveGstRate(
-      variant: variant,
-      product: product,
-    );
     final isTaxInclusive = await RetailBillingService.loadTaxInclusive();
+    // No discount on a replacement, so its own price decides a by-price rate.
+    await gstService.getPriceRule();
+    final priceGst = GstService.priceGstFor(variant.productId);
+    final gstRate = priceGst != null
+        ? priceGst.rule.rateFor(variant.effectivePrice / priceGst.pieces,
+            isTaxInclusive: isTaxInclusive)
+        : await gstService.getEffectiveGstRate(
+            variant: variant,
+            product: product,
+          );
 
     final line = CartItemModel.create(
       cartItemId: _uuid.v4(),
@@ -638,6 +645,7 @@ class ExchangeService {
       // Cost frozen at sale time, exactly as checkout does — profit is a
       // historical fact.
       costPrice: variant.costPrice,
+      gstByPrice: line.priceGstUnitValue != null ? true : null,
     );
 
     await saleStore.addSaleWithItems(sale, [item]);

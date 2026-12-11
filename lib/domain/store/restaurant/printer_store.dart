@@ -112,12 +112,37 @@ abstract class _PrinterStore with Store {
   @action
   Future<void> loadSavedPrinters() async {
     try {
-      final printers = await _repository.getAllPrinters();
-      savedPrinters = ObservableList.of(printers);
-
+      var printers = await _repository.getAllPrinters();
       defaultKotPrinter = await _repository.getDefaultPrinterForRole('kot');
       defaultReceiptPrinter =
           await _repository.getDefaultPrinterForRole('receipt');
+
+      // Saving the same device twice used to add a second record. Drop the
+      // copies, keeping the one a slot points at (else the newest — the list
+      // is newest first).
+      final keep = <String, SavedPrinterModel>{};
+      final dropped = <String>[];
+      final inUse = {defaultKotPrinter?.id, defaultReceiptPrinter?.id};
+      for (final p in printers) {
+        if (p.address.isEmpty) continue;
+        final key = '${p.type}|${p.address}';
+        final kept = keep[key];
+        if (kept == null) {
+          keep[key] = p;
+        } else if (inUse.contains(p.id) && !inUse.contains(kept.id)) {
+          dropped.add(kept.id);
+          keep[key] = p;
+        } else {
+          dropped.add(p.id);
+        }
+      }
+      if (dropped.isNotEmpty) {
+        for (final id in dropped) {
+          await _repository.deletePrinter(id);
+        }
+        printers = await _repository.getAllPrinters();
+      }
+      savedPrinters = ObservableList.of(printers);
 
     } catch (e) {
       errorMessage = 'Failed to load printers: $e';
@@ -145,6 +170,17 @@ abstract class _PrinterStore with Store {
     await savePrinter(printer);
     await setDefaultForRole(printer.id, 'receipt');
     await setDefaultForRole(printer.id, 'kot');
+  }
+
+  /// The id of the saved printer with this transport and address, so saving
+  /// a device again updates it instead of adding a duplicate; a new id if none.
+  String _idFor(String type, String address) {
+    if (address.isNotEmpty) {
+      for (final p in savedPrinters) {
+        if (p.type == type && p.address == address) return p.id;
+      }
+    }
+    return const Uuid().v4();
   }
 
   @action
@@ -191,7 +227,7 @@ abstract class _PrinterStore with Store {
     String? assignRole,
   }) async {
     final printer = SavedPrinterModel(
-      id: const Uuid().v4(),
+      id: _idFor('wifi', '$ip:$port'),
       name: name,
       type: 'wifi',
       address: '$ip:$port',
@@ -225,7 +261,7 @@ abstract class _PrinterStore with Store {
     bool asPdfPrinter = false,
   }) async {
     final printer = SavedPrinterModel(
-      id: const Uuid().v4(),
+      id: _idFor(asPdfPrinter ? 'windows_pdf' : 'windows', queueName),
       name: name,
       type: asPdfPrinter ? 'windows_pdf' : 'windows',
       address: queueName,
@@ -331,14 +367,15 @@ abstract class _PrinterStore with Store {
     String role = 'both',
     String? assignRole,
   }) async {
+    // USB identity = "vendorId:productId" (mirrors WiFi's "ip:port"). Both are
+    // required for the native layer to match and open the device.
+    final usbAddress =
+        '${device.vendorId ?? device.address ?? ''}:${device.productId ?? ''}';
     final printer = SavedPrinterModel(
-      id: const Uuid().v4(),
+      id: _idFor('usb', usbAddress),
       name: name,
       type: 'usb',
-      // USB identity = "vendorId:productId" (mirrors WiFi's "ip:port"). Both are
-      // required for the native layer to match and open the device.
-      address:
-          '${device.vendorId ?? device.address ?? ''}:${device.productId ?? ''}',
+      address: usbAddress,
       paperSize: paperSize,
       role: role,
     );
@@ -355,7 +392,7 @@ abstract class _PrinterStore with Store {
     String? assignRole,
   }) async {
     final printer = SavedPrinterModel(
-      id: const Uuid().v4(),
+      id: _idFor('bluetooth', device.address ?? ''),
       name: name,
       type: 'bluetooth',
       address: device.address ?? '',

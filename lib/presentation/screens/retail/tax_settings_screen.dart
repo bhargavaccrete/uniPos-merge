@@ -17,6 +17,9 @@ import 'package:billberrylite/presentation/screens/retail/apply_tax_to_products_
 
 import '../../../core/di/service_locator.dart';
 import '../../../core/config/tax_feature.dart';
+import '../../../core/config/tax_label_rule.dart';
+import 'package:billberrylite/domain/services/retail/price_gst_rule.dart';
+import 'package:billberrylite/presentation/widget/componets/common/money_scope.dart';
 
 class TaxSettingsScreen extends StatefulWidget {
   const TaxSettingsScreen({super.key});
@@ -28,6 +31,7 @@ class TaxSettingsScreen extends StatefulWidget {
 class _TaxSettingsScreenState extends State<TaxSettingsScreen> {
   bool _taxInclusiveMode = false;
   double _defaultGstRate = 0;
+  PriceGstRule _priceRule = PriceGstRule.india2025;
   bool _isLoading = true;
   final GstService _gstService = GstService();
 
@@ -43,6 +47,7 @@ class _TaxSettingsScreenState extends State<TaxSettingsScreen> {
     try {
       _taxInclusiveMode = await _gstService.isTaxInclusiveMode();
       _defaultGstRate = await _gstService.getDefaultGstRate();
+      _priceRule = await retailCartStore.getPriceRule();
     } catch (e, logStack) {
       AppLogger.warning(
         module: LogModule.settings,
@@ -119,6 +124,15 @@ class _TaxSettingsScreenState extends State<TaxSettingsScreen> {
                     SizedBox(height: AppResponsive.mediumSpacing(context)),
                     _buildTaxRatesCard(),
                     SizedBox(height: AppResponsive.extraLargeSpacing(context)),
+
+                    if (TaxFeature.enabled && TaxLabelRule.isIndia) ...[
+                      _buildSectionTitle('GST by Price (Footwear, Clothing)'),
+                      SizedBox(height: AppResponsive.mediumSpacing(context)),
+                      _buildPriceGstCard(),
+                      SizedBox(
+                        height: AppResponsive.extraLargeSpacing(context),
+                      ),
+                    ],
 
                     // India-only reference: these are Indian GST slabs and the
                     // thresholds are stated in rupees, so the card is meaningless
@@ -549,6 +563,181 @@ class _TaxSettingsScreenState extends State<TaxSettingsScreen> {
     }
   }
 
+  /// The rule products marked "By price" follow. Figures are editable because
+  /// the law has changed them before; a change applies to new bills only —
+  /// saved sales keep the rate they were billed at.
+  Widget _buildPriceGstCard() {
+    final r = _priceRule;
+    final small = GoogleFonts.poppins(
+      fontSize: AppResponsive.smallFontSize(context),
+      color: AppColors.textSecondary,
+    );
+    return Container(
+      width: double.infinity,
+      padding: AppResponsive.cardPadding(context),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(
+          AppResponsive.smallBorderRadius(context),
+        ),
+        border: Border.all(color: AppColors.divider, width: 0.5),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Up to ${formatMoney(r.limit)} per unit → '
+                  '${GstService.formatGstRate(r.lowRate)} · above → '
+                  '${GstService.formatGstRate(r.highRate)}',
+                  style: GoogleFonts.poppins(
+                    fontSize: AppResponsive.bodyFontSize(context),
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                if (_taxInclusiveMode)
+                  Text(
+                    'Prices include GST: tag up to '
+                    '${formatMoney(r.thresholdFor(isTaxInclusive: true))}'
+                    ' → ${GstService.formatGstRate(r.lowRate)}',
+                    style: small,
+                  ),
+                Text(
+                  'Used by products set to "By price". The price after '
+                  'discount decides the rate.',
+                  style: small,
+                ),
+                TextButton.icon(
+                  style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const RetailApplyTaxScreen.priceGst(),
+                    ),
+                  ),
+                  icon: Icon(
+                    Icons.checklist_rounded,
+                    size: AppResponsive.smallIconSize(context),
+                    color: AppColors.primary,
+                  ),
+                  label: Text(
+                    'Choose products',
+                    style: GoogleFonts.poppins(
+                      fontSize: AppResponsive.smallFontSize(context),
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          TextButton(
+            onPressed: _editPriceRule,
+            child: Text(
+              'Edit',
+              style: GoogleFonts.poppins(
+                fontSize: AppResponsive.bodyFontSize(context),
+                fontWeight: FontWeight.w600,
+                color: AppColors.primary,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _editPriceRule() async {
+    String fmt(double v) =>
+        v == v.roundToDouble() ? v.toInt().toString() : v.toString();
+    final limitC = TextEditingController(text: fmt(_priceRule.limit));
+    final lowC = TextEditingController(text: fmt(_priceRule.lowRate));
+    final highC = TextEditingController(text: fmt(_priceRule.highRate));
+    final decimal = [FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*'))];
+
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => DialogDisposeScope(
+        disposables: [limitC, lowC, highC],
+        child: AppDialogShell(
+          title: 'GST by Price',
+          subtitle: 'Applies to new bills only',
+          icon: Icons.sell_outlined,
+          accent: AppColors.primary,
+          body: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppTextField(
+                controller: limitC,
+                label: 'Price limit per unit',
+                hint: 'e.g. 2500',
+                icon: Icons.currency_rupee_rounded,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                inputFormatters: decimal,
+                textInputAction: TextInputAction.next,
+              ),
+              SizedBox(height: AppResponsive.mediumSpacing(context)),
+              AppTextField(
+                controller: lowC,
+                label: 'Rate up to the limit %',
+                hint: 'e.g. 5',
+                icon: Icons.percent_rounded,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                inputFormatters: decimal,
+                textInputAction: TextInputAction.next,
+              ),
+              SizedBox(height: AppResponsive.mediumSpacing(context)),
+              AppTextField(
+                controller: highC,
+                label: 'Rate above the limit %',
+                hint: 'e.g. 18',
+                icon: Icons.percent_rounded,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                inputFormatters: decimal,
+                textInputAction: TextInputAction.done,
+              ),
+            ],
+          ),
+          actions: [
+            appDialogCancelButton(dialogContext),
+            SizedBox(width: AppResponsive.mediumSpacing(context)),
+            appDialogPrimaryButton(
+              label: 'Save',
+              color: AppColors.primary,
+              onPressed: () => Navigator.pop(dialogContext, true),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (saved != true) return;
+
+    final limit = double.tryParse(limitC.text.trim());
+    final low = double.tryParse(lowC.text.trim());
+    final high = double.tryParse(highC.text.trim());
+    if (limit == null || limit <= 0 || low == null || high == null ||
+        low > 100 || high > 100) {
+      NotificationService.instance.showError(
+        'Enter a price above 0 and rates between 0 and 100',
+      );
+      return;
+    }
+    final rule = PriceGstRule(limit: limit, lowRate: low, highRate: high);
+    await retailCartStore.setPriceRule(rule);
+    if (!mounted) return;
+    setState(() => _priceRule = rule);
+  }
+
   /// True when the business is registered in India. Reads the saved
   /// BusinessDetails — unlike the wizard, this screen runs after setup.
   bool get _isIndia =>
@@ -556,12 +745,22 @@ class _TaxSettingsScreenState extends State<TaxSettingsScreen> {
       'india';
 
   Widget _buildGstRateReferenceCard() {
+    // Slabs from 22 Sep 2025 (GST 2.0): 12% and 28% folded into 5% and 18%,
+    // 40% added for luxury / sin goods. A guide only — the HSN decides.
+    final limit = formatMoney(_priceRule.limit);
     final rates = [
-      {'rate': '0%', 'items': 'Essential goods, milk, vegetables, fruits'},
-      {'rate': '5%', 'items': 'Clothing under Rs.1000, footwear under Rs.500'},
-      {'rate': '12%', 'items': 'Clothing Rs.1000+, footwear Rs.500-1000'},
-      {'rate': '18%', 'items': 'Electronics, appliances, services'},
-      {'rate': '28%', 'items': 'Luxury goods, automobiles, cosmetics'},
+      {'rate': '0%', 'items': 'Fresh food, milk, unpacked staples, books'},
+      {
+        'rate': '5%',
+        'items': 'Footwear and clothing up to $limit per pair/piece, '
+            'daily-use items',
+      },
+      {
+        'rate': '18%',
+        'items': 'Footwear and clothing above $limit, most other goods, '
+            'electronics, services',
+      },
+      {'rate': '40%', 'items': 'Luxury and sin goods (tobacco, pan masala)'},
     ];
 
     return Container(

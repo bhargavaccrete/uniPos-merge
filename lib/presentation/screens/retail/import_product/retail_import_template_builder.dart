@@ -341,7 +341,7 @@ class RetailImportTemplateBuilder {
   /// screen offers no presets outside India because VAT and sales-tax rates
   /// vary far too much per country to guess, and a wrong pre-filled rate is
   /// worse than an empty sheet the owner has to fill in.
-  static const List<int> _indiaGstSlabs = [5, 12, 18, 28];
+  static const List<int> _indiaGstSlabs = [5, 18, 40];
 
   /// 1-based column on the Taxes sheet the Products dropdown reads.
   static const int _taxLabelColumn = 1;
@@ -492,6 +492,8 @@ class RetailImportTemplateBuilder {
       RetailImportColumn.mrp: 'Optional',
       RetailImportColumn.stock: 'Optional, defaults to 0',
       RetailImportColumn.minStock: 'Optional, blank uses the shop low-stock level',
+      RetailImportColumn.gstByPrice:
+          'Yes = GST by price (footwear/clothing, India). First row only',
     };
     _setInstruction(
       s,

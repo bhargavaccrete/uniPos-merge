@@ -64,6 +64,11 @@ class _GstReportScreenState extends State<GstReportScreen>
   Map<String, _ProductGstSummary> _gstByProduct = {};
   List<_HsnGstSummary> _gstByHsn = [];
 
+  /// Lines a discount moved to a lower GST-by-price rate, and the GST that
+  /// changed by. Shown only when there is any.
+  int _priceGstLines = 0;
+  double _priceGstDifference = 0;
+
   @override
   void initState() {
     super.initState();
@@ -97,8 +102,14 @@ class _GstReportScreenState extends State<GstReportScreen>
         startDate: start,
         endDate: end,
         includeHsn: true,
+        includePriceGst: true,
       );
       if (!mounted) return;
+
+      final priceGst = data['priceGstAdjusted'] as Map<String, dynamic>?;
+      _priceGstLines = (priceGst?['lineCount'] as num?)?.toInt() ?? 0;
+      _priceGstDifference =
+          (priceGst?['gstDifference'] as num?)?.toDouble() ?? 0;
 
       _saleCount = data['saleCount'] as int;
       _totalQuantity = (data['totalQuantity'] as num).toDouble();
@@ -355,6 +366,18 @@ class _GstReportScreenState extends State<GstReportScreen>
                   isBold: true,
                   fontSize: AppResponsive.subheadingFontSize(context),
                 ),
+                if (_priceGstLines > 0) ...[
+                  const Divider(height: 24),
+                  _buildSummaryRow(
+                    'Lines adjusted by price',
+                    '$_priceGstLines',
+                  ),
+                  SizedBox(height: AppResponsive.smallSpacing(context)),
+                  _buildSummaryRow(
+                    '$_taxName lower by',
+                    formatMoney(_priceGstDifference),
+                  ),
+                ],
               ],
             ),
           ),

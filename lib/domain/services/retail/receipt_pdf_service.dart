@@ -56,6 +56,13 @@ double receiptLineDiscount(SaleItemModel it) => it.lineDiscountAmount ?? 0;
 /// can never disagree with the sub-rows printed above it. Deliberately NOT read
 /// from `SaleModel.lineDiscountTotal` for that reason (that field exists for
 /// reporting, and is absent on returns and on pre-feature sales).
+/// Printed when any line's GST was picked from its price (footwear /
+/// clothing), so a 5% and an 18% shoe on one bill explain themselves.
+const String kGstByPriceFootnote = 'GST rate per unit price after discount';
+
+bool receiptHasGstByPrice(List<SaleItemModel> items) =>
+    items.any((it) => it.gstByPrice == true);
+
 double receiptLineDiscountTotal(List<SaleItemModel> items) =>
     items.fold<double>(0, (s, it) => s + receiptLineDiscount(it));
 
@@ -949,6 +956,12 @@ class ReceiptPdfService {
               style: pw.TextStyle(fontSize: isSmallMedia ? 8 : 10),
               textAlign: pw.TextAlign.center,
             ),
+          if (data.taxEnabled && receiptHasGstByPrice(data.items))
+            pw.Text(
+              kGstByPriceFootnote,
+              style: pw.TextStyle(fontSize: isSmallMedia ? 8 : 10),
+              textAlign: pw.TextAlign.center,
+            ),
           if (AppConfig.isRestaurant) ...[
             // Dynamic footer / "Thank You" message (owner-editable, multi-line).
             if (PrintSettings.footerMessage.trim().isNotEmpty)
@@ -1435,6 +1448,11 @@ class ReceiptPdfService {
               if (data.taxEnabled && _receiptIsInclusive(data))
                 pw.Text(
                   'All prices include ${TaxLabelRule.name}',
+                  style: pw.TextStyle(fontSize: 9, color: PdfColors.grey700),
+                ),
+              if (data.taxEnabled && receiptHasGstByPrice(data.items))
+                pw.Text(
+                  kGstByPriceFootnote,
                   style: pw.TextStyle(fontSize: 9, color: PdfColors.grey700),
                 ),
               pw.Text(

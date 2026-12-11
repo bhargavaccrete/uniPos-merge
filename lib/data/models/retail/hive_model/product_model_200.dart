@@ -102,6 +102,17 @@ class ProductModel extends HiveObject {
   @HiveField(19)
   final bool? allowOrderWhenOutOfStock;
 
+  /// GST is chosen by the price of one unit at billing (India: footwear,
+  /// clothing — `PriceGstRule`) instead of [gstRate]/[taxId]. Null is false,
+  /// so existing products keep their fixed rate with no migration.
+  @HiveField(20)
+  final bool? gstByPrice;
+
+  /// Pairs / pieces in one sold unit, for GST by price (decision R6): a box of
+  /// 3 pairs at ₹2,700 is ₹900 a pair. Null means 1.
+  @HiveField(21)
+  final int? piecesPerUnit;
+
   ProductModel({
     required this.productId,
     required this.productName,
@@ -123,7 +134,14 @@ class ProductModel extends HiveObject {
     this.imageBytes,
     this.stockMode,
     this.allowOrderWhenOutOfStock,
+    this.gstByPrice,
+    this.piecesPerUnit,
   });
+
+  bool get usesGstByPrice => gstByPrice ?? false;
+
+  int get effectivePiecesPerUnit =>
+      (piecesPerUnit ?? 1) < 1 ? 1 : (piecesPerUnit ?? 1);
 
   /// Check if this is a variable product
   bool get isVariable => productType == 'variable' || hasVariants;
@@ -163,6 +181,8 @@ class ProductModel extends HiveObject {
     Uint8List? imageBytes,
     String? stockMode,
     bool? allowOrderWhenOutOfStock,
+    bool? gstByPrice,
+    int? piecesPerUnit,
   }) {
     final now = DateTime.now().toIso8601String();
     return ProductModel(
@@ -186,6 +206,8 @@ class ProductModel extends HiveObject {
       imageBytes: imageBytes,
       stockMode: stockMode,
       allowOrderWhenOutOfStock: allowOrderWhenOutOfStock,
+      gstByPrice: gstByPrice,
+      piecesPerUnit: piecesPerUnit,
     );
   }
 
@@ -213,6 +235,8 @@ class ProductModel extends HiveObject {
       'imageBytes': imageBytes?.toList(),
       'stockMode': stockMode,
       'allowOrderWhenOutOfStock': allowOrderWhenOutOfStock,
+      'gstByPrice': gstByPrice,
+      'piecesPerUnit': piecesPerUnit,
     };
   }
 
@@ -239,6 +263,8 @@ class ProductModel extends HiveObject {
       imageBytes: _bytesFrom(map['imageBytes']),
       stockMode: map['stockMode'] as String?,
       allowOrderWhenOutOfStock: map['allowOrderWhenOutOfStock'] as bool?,
+      gstByPrice: map['gstByPrice'] as bool?,
+      piecesPerUnit: (map['piecesPerUnit'] as num?)?.toInt(),
     );
   }
 
@@ -272,6 +298,8 @@ class ProductModel extends HiveObject {
     Uint8List? imageBytes,
     String? stockMode,
     bool? allowOrderWhenOutOfStock,
+    bool? gstByPrice,
+    int? piecesPerUnit,
     // `x ?? this.x` can never put a nullable field back to null, so an edit
     // form has no way to clear an optional value. These say so explicitly,
     // instead of forcing callers to hand-build the model.
@@ -304,6 +332,8 @@ class ProductModel extends HiveObject {
       stockMode: clearStockMode ? null : (stockMode ?? this.stockMode),
       allowOrderWhenOutOfStock:
           allowOrderWhenOutOfStock ?? this.allowOrderWhenOutOfStock,
+      gstByPrice: gstByPrice ?? this.gstByPrice,
+      piecesPerUnit: piecesPerUnit ?? this.piecesPerUnit,
     );
   }
 }
